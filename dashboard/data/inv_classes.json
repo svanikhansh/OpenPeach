@@ -1,0 +1,30 @@
+{
+ "rows": [
+  {
+   "input_class": "Acts on x <= 4095 only",
+   "ours": 47.5,
+   "public_q33": 40.001
+  },
+  {
+   "input_class": "0.13% to 1% of inputs",
+   "ours": 21.376,
+   "public_q33": 24.5
+  },
+  {
+   "input_class": "1% to 10% of inputs",
+   "ours": 88.125,
+   "public_q33": 79.129
+  },
+  {
+   "input_class": "More than 10% of inputs",
+   "ours": 1276.256,
+   "public_q33": 1264.5
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "RESEARCH_LOG.md session 1, exp_05 / tools/invsqrt_audit.py classes (all 3,133,452 x)"
+  }
+ ]
+}

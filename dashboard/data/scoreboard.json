@@ -1,0 +1,34 @@
+{
+ "rows": [
+  {
+   "build": "OpenPeach (expected)",
+   "score": 33.62274,
+   "kind": "ours"
+  },
+  {
+   "build": "Public 33.68 build",
+   "score": 33.68,
+   "kind": "public"
+  },
+  {
+   "build": "Public 33.805 build",
+   "score": 33.80525,
+   "kind": "public"
+  },
+  {
+   "build": "Leaderboard top",
+   "score": 36.97,
+   "kind": "leader"
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "docs/next_gains.md (33.62274, 33.80525)"
+  },
+  {
+   "label": "Source",
+   "value": "docs/research_brief.md (33.68, top 36.97)"
+  }
+ ]
+}

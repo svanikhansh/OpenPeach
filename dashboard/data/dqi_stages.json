@@ -1,0 +1,34 @@
+{
+ "rows": [
+  {
+   "stage": "Key equation (forward)",
+   "toffolis": 90686.5
+  },
+  {
+   "stage": "Field 1 to 2 + D16",
+   "toffolis": 3339.0
+  },
+  {
+   "stage": "Position loop",
+   "toffolis": 76945.8
+  },
+  {
+   "stage": "Root 1330 to field 3",
+   "toffolis": 23843.9
+  },
+  {
+   "stage": "Field 3 to 4 + D16",
+   "toffolis": 14431.0
+  },
+  {
+   "stage": "Decoder return (reverse)",
+   "toffolis": 106849.2
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "docs/next_gains.md section 3, liveness profile (512 official-sampler shots)"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "rows": [
+  {
+   "part": "Outer state prep",
+   "toffolis": 335
+  },
+  {
+   "part": "Inner state prep",
+   "toffolis": 4137
+  },
+  {
+   "part": "Givens rotations",
+   "toffolis": 1950
+  },
+  {
+   "part": "Angle loaders",
+   "toffolis": 6450
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "docs/stage_chem.md (heuristic 6,422 = 335 + 4,137 + 1,950; loaders 6,450 = 3,225 per pass)"
+  }
+ ]
+}

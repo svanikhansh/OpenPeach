@@ -1,0 +1,26 @@
+{
+ "rows": [
+  {
+   "label": "OpenPeach",
+   "lambda_eff": 46.86153
+  },
+  {
+   "label": "Public 33.805",
+   "lambda_eff": 46.86203
+  },
+  {
+   "label": "Floor",
+   "lambda_eff": 46.79
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "docs/next_gains.md section 4"
+  },
+  {
+   "label": "Source",
+   "value": "docs/task_spec.md (floor ~46.79)"
+  }
+ ]
+}

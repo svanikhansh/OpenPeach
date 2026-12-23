@@ -1,0 +1,256 @@
+{
+ "rows": [
+  {
+   "id": "1",
+   "mechanism": "Carry/uncompute restructuring as compiler passes",
+   "task": "invsqrt",
+   "max_points": 0.155,
+   "status": "killed",
+   "where": "next_gains",
+   "note": "0 found; needs a design rewrite"
+  },
+  {
+   "id": "1b",
+   "mechanism": "Free a qubit q33-style, 4 carry slots",
+   "task": "invsqrt",
+   "max_points": 0.07,
+   "status": "killed",
+   "where": "next_gains",
+   "note": "superseded by #15"
+  },
+  {
+   "id": "2",
+   "mechanism": "Replace the 7 conditional T fix-ups",
+   "task": "invsqrt",
+   "max_points": 0.006,
+   "status": "killed",
+   "where": "next_gains",
+   "note": "no Clifford/CCZ form"
+  },
+  {
+   "id": "3",
+   "mechanism": "Idle-qubit borrow",
+   "task": "invsqrt",
+   "max_points": 0.013,
+   "status": "killed",
+   "where": "next_gains",
+   "note": "no idle qubit"
+  },
+  {
+   "id": "4",
+   "mechanism": "Keep wider margin while cutting Toffolis",
+   "task": "invsqrt",
+   "max_points": 0.017,
+   "status": "open",
+   "where": "next_gains",
+   "note": "follows once Toffolis drop"
+  },
+  {
+   "id": "5",
+   "mechanism": "Second salt on by default",
+   "task": "dqi",
+   "max_points": 0.06,
+   "status": "done",
+   "where": "next_gains",
+   "note": "protects ~0.06 against a failure"
+  },
+  {
+   "id": "6",
+   "mechanism": "dqi idle-qubit borrow / reverse-pass MBU",
+   "task": "dqi",
+   "max_points": 0.025,
+   "status": "killed",
+   "where": "next_gains",
+   "note": "no cheap rebuild"
+  },
+  {
+   "id": "7",
+   "mechanism": "Chemistry: 10 loader Toffolis",
+   "task": "dfthcsos",
+   "max_points": 0.0087,
+   "status": "open",
+   "where": "next_gains",
+   "note": "needs the public loaders' source"
+  },
+  {
+   "id": "8",
+   "mechanism": "Free-instruction cancellation",
+   "task": "any",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "next_gains",
+   "note": "Cliffords are free"
+  },
+  {
+   "id": "9",
+   "mechanism": "Rotation LP refit / drops",
+   "task": "invsqrt",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "next_gains",
+   "note": "already optimal"
+  },
+  {
+   "id": "10",
+   "mechanism": "42-Toffoli GF multiply / 78-Toffoli inverse",
+   "task": "dqi",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "next_gains",
+   "note": "decoder already at 42/33"
+  },
+  {
+   "id": "11",
+   "mechanism": "Horiguchi-Koetter (drop the Omega build)",
+   "task": "dqi",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "next_gains",
+   "note": "no Omega build exists"
+  },
+  {
+   "id": "12",
+   "mechanism": "invsqrt at 35 qubits",
+   "task": "invsqrt",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "next_gains",
+   "note": ">= 168 Toffolis/shot to evict"
+  },
+  {
+   "id": "13",
+   "mechanism": "Certified rotation refit, 34th rotation",
+   "task": "invsqrt",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "next_gains",
+   "note": "proved optimal"
+  },
+  {
+   "id": "14",
+   "mechanism": "dqi stages 1-3",
+   "task": "dqi",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "next_gains",
+   "note": "no provable cuts"
+  },
+  {
+   "id": "15",
+   "mechanism": "4th carry slot in uncompute adders",
+   "task": "invsqrt",
+   "max_points": 0.1,
+   "status": "killed",
+   "where": "stage_invsqrt_adder",
+   "note": "3-slot schedule is DP-optimal"
+  },
+  {
+   "id": "R13",
+   "mechanism": "Rank-13 GF(4^6) multiply formula",
+   "task": "dqi",
+   "max_points": 0.56,
+   "status": "open",
+   "where": "rank13_search",
+   "note": "searched ~1e11 flips; rank 14 best"
+  },
+  {
+   "id": "TB",
+   "mechanism": "Own chemistry loader synthesizer",
+   "task": "dfthcsos",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "track_chem / track_loader",
+   "note": "public is near the counting floor"
+  },
+  {
+   "id": "T1",
+   "mechanism": "6-bit rounding-aware chemistry fit",
+   "task": "dfthcsos",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "track_chemfit",
+   "note": "130 / 206 mHa at 6 bits"
+  },
+  {
+   "id": "TC",
+   "mechanism": "New invsqrt function family",
+   "task": "invsqrt",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "track_invsqrt",
+   "note": "none passes the model gate"
+  },
+  {
+   "id": "H1",
+   "mechanism": "Classical-condition strengthening",
+   "task": "invsqrt",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "RESEARCH_LOG s1",
+   "note": "0 structural candidates"
+  },
+  {
+   "id": "H2",
+   "mechanism": "Joint-support slot freeing",
+   "task": "invsqrt",
+   "max_points": 0.07,
+   "status": "killed",
+   "where": "RESEARCH_LOG s1",
+   "note": "0 of 30,251 subsets compress"
+  },
+  {
+   "id": "H3",
+   "mechanism": "B-adder rescheduling",
+   "task": "invsqrt",
+   "max_points": 0.0076,
+   "status": "killed",
+   "where": "RESEARCH_LOG s1",
+   "note": "exactly branch-optimal"
+  },
+  {
+   "id": "M1",
+   "mechanism": "Phase-only temporaries",
+   "task": "invsqrt",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "RESEARCH_LOG s1",
+   "note": "11 found, all minimal"
+  },
+  {
+   "id": "M2",
+   "mechanism": "Rare-path gate deletion",
+   "task": "invsqrt",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "RESEARCH_LOG s1",
+   "note": "0 of 21 deletable"
+  },
+  {
+   "id": "S1",
+   "mechanism": "Small-x normalisation rewrite",
+   "task": "invsqrt",
+   "max_points": 0.05,
+   "status": "open",
+   "where": "RESEARCH_LOG s1",
+   "note": "47.5 vs public 40.0 Toffolis/shot"
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "docs/next_gains.md section 5"
+  },
+  {
+   "label": "Source",
+   "value": "docs/rank13_search.md"
+  },
+  {
+   "label": "Source",
+   "value": "docs/track_*.md"
+  },
+  {
+   "label": "Source",
+   "value": "RESEARCH_LOG.md session 1"
+  }
+ ]
+}
