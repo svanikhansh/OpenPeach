@@ -1,0 +1,9 @@
+# Large inputs (competition data and public Kaggle datasets): re-download, never commit
+data/
+# Local build/verify outputs
+build/
+work/
+*.kmb
+__pycache__/
+.pytest_cache/
+.DS_Store

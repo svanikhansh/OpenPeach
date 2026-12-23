@@ -1,0 +1,63 @@
+"""Assemble notebooks/openpeach_vqcc_pipeline.ipynb from notebooks/cells/ and src/openpeach/.
+
+Cells are taken in file-name order (NN_name.py -> code cell, NN_name.md -> markdown cell). The helper modules in
+src/openpeach/ are embedded as `%%writefile {PIPE}/<module>.py` cells right after the inputs cell (03_*), so the
+notebook stays self-contained on Kaggle while the modules stay testable locally.
+
+    python3 tools/build_notebook.py            # writes the notebook
+    python3 tools/build_notebook.py --check    # also fails if a module listed below is missing or does not compile
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CELLS = ROOT / 'notebooks' / 'cells'
+SRC = ROOT / 'src' / 'openpeach'
+OUT = ROOT / 'notebooks' / 'openpeach_vqcc_pipeline.ipynb'
+MODULES = ['orecord_invsqrt', 'vqcc_lib', 'stage_invsqrt', 'stage_invsqrt_carry', 'stage_dqi', 'stage_chem', 'gpu', 'gpu_kernels']
+INSERT_AFTER = '03_'
+
+
+def lines(text):
+    text = text.rstrip('\n')
+    parts = text.split('\n')
+    return [p + '\n' for p in parts[:-1]] + [parts[-1]]
+
+
+def cell(kind, text):
+    c = {'cell_type': kind, 'metadata': {}, 'source': lines(text)}
+    if kind == 'code':
+        c.update(execution_count=None, outputs=[])
+    return c
+
+
+def main(check=False):
+    cells = []
+    for f in sorted(CELLS.iterdir()):
+        if f.suffix not in ('.py', '.md'):
+            continue
+        cells.append(cell('markdown' if f.suffix == '.md' else 'code', f.read_text()))
+        if f.name.startswith(INSERT_AFTER):
+            for m in MODULES:
+                p = SRC / f'{m}.py'
+                if not p.exists():
+                    if check:
+                        sys.exit(f'missing module {p}')
+                    print('warning: missing', p)
+                    continue
+                body = p.read_text()
+                compile(body, str(p), 'exec')
+                cells.append(cell('code', f'%%writefile {{PIPE}}/{m}.py\n' + body))
+    nb = {'cells': cells,
+          'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'},
+                       'language_info': {'name': 'python'}},
+          'nbformat': 4, 'nbformat_minor': 5}
+    for i, c in enumerate(nb['cells']):
+        c['id'] = f'cell-{i:02d}'
+    OUT.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + '\n')
+    print(f'wrote {OUT.relative_to(ROOT)}: {len(cells)} cells')
+
+
+if __name__ == '__main__':
+    main(check='--check' in sys.argv)
