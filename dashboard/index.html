@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenPeach progress</title>
+<meta name="description" content="OpenPeach progress on Google Quantum AI's Verifiable Quantum Circuit Compilation competition.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M22 13c7.5 0 14 5.6 14 13.5S29.8 41 22 41 8 34.4 8 26.5 14.5 13 22 13z' fill='%23e4643a'/%3E%3Cpath d='M22 14c1-6 6-10 13-10-1 7-6 11-13 10z' fill='%232f8a5a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root { color-scheme: light dark;
+  --font-anthropic-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-anthropic-serif: Fraunces, Georgia, "Times New Roman", serif;
+  --color-bg:#faf6f2; --color-panel:#ffffff; --color-fg:#1f1b18; --color-fg-muted:#6b625b; --color-border-line:#ece4dc;
+  --color-ok:#2f7d4f; --color-bad:#b8452a;
+  --cds-text-secondary:#6b625b; --cds-surface-popover:#ffffff; --cds-border:#e3d9cf; --cds-shadow-popover:0 4px 16px rgba(60,40,20,.12);
+  --cds-chart-axis:#cfc4b9; --cds-chart-grid:#efe8e1; --cds-chart-muted:#a89d93;
+  --cds-gap-sm:8px; --cds-gap-md:16px; --cds-gap-lg:32px; --cds-pad-lg:20px; --cds-radius:12px;
+  --cds-font-size-title:2.1rem; --cds-font-size-heading:1.25rem; --cds-font-size-body:1rem; --cds-font-size-caption:.82rem; --cds-font-weight-medium:600; }
+@media (prefers-color-scheme: dark) { :root {
+  --color-bg:#121212; --color-panel:#191919; --color-fg:#f1ece7; --color-fg-muted:#a69d95; --color-border-line:#2c2a28;
+  --color-ok:#5cc187; --color-bad:#f08a6c;
+  --cds-text-secondary:#a69d95; --cds-surface-popover:#242322; --cds-border:#3a3734; --cds-shadow-popover:0 4px 16px rgba(0,0,0,.5);
+  --cds-chart-axis:#4a4643; --cds-chart-grid:#262422; --cds-chart-muted:#77706a; } }
+* { box-sizing: border-box; }
+body { margin:0; background: var(--color-bg); }
+.op { max-width: 1180px; margin: 0 auto; padding: 32px 20px 48px; }
+code { font-size: .9em; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-panel);
+  border: 1px solid var(--cds-border); border-radius: 8px; padding: 6px 10px; }
+.dash-skeleton { color: transparent !important; background: var(--color-border-line); border-radius: 4px; }
+</style>
+<script>
+// Minimal runtime: loads data/<id>.json, runs the derived tables, and (re)draws every [data-draw] element.
+window.dash = (() => {
+  const loaders = {}, calcs = {}, draws = {}, store = {}, hooks = [];
+  let started = false;
+  const get = (id) => store[id] || {status: 'loading', data: []};
+  const runDraw = (n) => document.querySelectorAll(`[data-draw="${n}"]`).forEach((el) => {
+    try { draws[n](el); } catch (e) { console.error('draw', n, e); }
+  });
+  const all = () => { Object.keys(draws).forEach(runDraw); hooks.forEach((f) => f()); };
+  return {
+    loader(id, o) { loaders[id] = o; },
+    calc(id, o) { calcs[id] = o; },
+    draw(n, f) { if (f) draws[n] = f; if (draws[n] && started) runDraw(n); },
+    data: get,
+    onData(f) { hooks.push(f); },
+    async start() {
+      started = true; all();
+      await Promise.all(Object.keys(loaders).map(async (id) => {
+        try {
+          const r = await fetch(`data/${id}.json`, {cache: 'no-cache'});
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const out = loaders[id].fn({answer: await r.json()});
+          store[id] = {status: 'ok', data: out.data, meta: out.meta};
+        } catch (e) { console.error('load', id, e); store[id] = {status: 'error', data: [], error: String(e)}; }
+      }));
+      for (const [id, c] of Object.entries(calcs)) {
+        const ins = c.inputs.map(get);
+        store[id] = ins.every((i) => i.status === 'ok') ? {status: 'ok', data: c.fn(...ins.map((i) => i.data))} : {status: 'error', data: []};
+      }
+      all();
+      let w = innerWidth, t;
+      addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; clearTimeout(t); t = setTimeout(all, 150); } });
+    },
+  };
+})();
+</script>
+</head>
+<body>
+<style>
+.op { --op-peach:#e4643a; --op-plum:#7d4392; --op-leaf:#2f8a5a; --op-gold:#c48a00; --op-surface: var(--color-bg);
+  font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+@media (prefers-color-scheme: dark) { .op { --op-peach:#ee7448; --op-plum:#a873c0; --op-leaf:#26975f; --op-gold:#c8922a; } }
+.op-head { display:flex; gap: var(--cds-gap-md); align-items:center; margin-bottom: var(--cds-gap-sm); }
+.op-logo { width:44px; height:44px; flex:none; }
+.op-title { font-family: var(--font-anthropic-serif); font-weight:400; font-size: var(--cds-font-size-title); margin:0; line-height:1.15; }
+.op-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin:2px 0 0; }
+.op-band { height:4px; border-radius:2px; margin: var(--cds-gap-sm) 0 var(--cds-gap-md);
+  background: linear-gradient(90deg, var(--op-peach) 0 40%, var(--op-gold) 40% 60%, var(--op-leaf) 60% 80%, var(--op-plum) 80% 100%); }
+.op-lede { font-size: var(--cds-font-size-heading); line-height:1.45; margin: 0 0 var(--cds-gap-lg); max-width: 62em; }
+.op-lede b { font-weight: var(--cds-font-weight-medium); }
+.op-grid { display:grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: var(--cds-gap-md); }
+.op-grid2 { display:grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); margin-bottom: var(--cds-gap-md); }
+.op-card { background: var(--color-panel); border:1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width:0; }
+.op-card h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin:0 0 4px; }
+.op-card .op-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin:0 0 var(--cds-gap-sm); }
+.op-kpi-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.op-kpi { font-size: 2rem; font-weight: var(--cds-font-weight-medium); line-height:1.15; margin: 4px 0 2px; }
+.op-delta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.op-bad { color: var(--color-bad); } .op-ok { color: var(--color-ok); }
+.op-task { border-top: 4px solid var(--op-c); }
+.op-task .op-row { display:flex; justify-content:space-between; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); padding: 3px 0; border-bottom:1px solid var(--color-border-line); }
+.op-task .op-row:last-child { border-bottom:0; }
+.op-task .op-row span:first-child { color: var(--color-fg-muted); }
+.op-task .op-row span:last-child { font-variant-numeric: tabular-nums; }
+.op-section { font-family: var(--font-anthropic-serif); font-weight:400; font-size: var(--cds-font-size-heading); margin: var(--cds-gap-lg) 0 var(--cds-gap-sm); }
+.op-chart { position:relative; min-height: 150px; }
+.op-chart svg { display:block; overflow:visible; }
+.op-chart text { font-size: 12px; fill: var(--cds-text-secondary); font-family: var(--font-anthropic-sans); }
+.op-chart text.op-strong { fill: var(--color-fg); }
+.op-tip { position:absolute; pointer-events:none; background: var(--cds-surface-popover); border:1px solid var(--cds-border);
+  box-shadow: var(--cds-shadow-popover); border-radius: 6px; padding: 6px 8px; font-size: 12px; color: var(--color-fg); white-space:nowrap; z-index:5; }
+.op-tip .op-tip-sub { color: var(--cds-text-secondary); }
+.op-legend { display:flex; flex-wrap:wrap; gap: 4px 14px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 6px; }
+.op-sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+.op-controls { display:flex; gap: var(--cds-gap-sm); align-items:center; flex-wrap:wrap; margin-bottom: var(--cds-gap-sm); }
+.op-tablewrap { overflow-x:auto; }
+.op-table { width:100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); }
+.op-table th { text-align:left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 6px 8px; border-bottom:1px solid var(--color-border-line); white-space:nowrap; }
+.op-table td { padding: 6px 8px; border-bottom:1px solid var(--color-border-line); vertical-align: top; }
+.op-table td.op-num, .op-table th.op-num { text-align:right; font-variant-numeric: tabular-nums; }
+.op-pill { display:inline-flex; align-items:center; gap:4px; padding:1px 8px; border-radius: 999px; font-size: 11px; white-space:nowrap; border:1px solid var(--color-border-line); }
+.op-pill.open { border-color: var(--op-peach); } .op-pill.done { border-color: var(--color-ok); }
+.op-pill.killed { color: var(--color-fg-muted); }
+.op-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+.op-foot { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-lg); }
+.op-foot summary { cursor:pointer; }
+</style>
+
+<div class="op" id="op">
+  <header class="op-head" id="header">
+    <svg class="op-logo" viewBox="0 0 44 44" role="img" aria-label="OpenPeach logo">
+      <path d="M22 13c7.5 0 14 5.6 14 13.5S29.8 41 22 41 8 34.4 8 26.5 14.5 13 22 13z" fill="var(--op-peach)"/>
+      <path d="M22 15c1.2 6 1.2 16 0 25" stroke="var(--op-surface)" stroke-width="1.6" fill="none" opacity=".55"/>
+      <path d="M22 14c1-6 6-10 13-10-1 7-6 11-13 10z" fill="var(--op-leaf)"/>
+    </svg>
+    <div>
+      <h1 class="op-title">OpenPeach progress</h1>
+      <p class="op-sub">Google Quantum AI · Verifiable Quantum Circuit Compilation · score = geometric mean of reference cost ÷ our cost over three tasks</p>
+    </div>
+  </header>
+  <div class="op-band"></div>
+
+  <p class="op-lede" id="lede">OpenPeach projects a score of <b data-draw="lede-score" data-source="overall" data-field="score" data-row="0" class="dash-skeleton">—</b>,
+    <b data-draw="lede-gap" data-source="overall" data-field="gap_to_public" data-row="0" class="dash-skeleton">—</b> points behind the public 33.805 build.
+    invsqrt holds <b data-draw="lede-inv" data-source="task_scores" data-field="points_if_matched" data-where="task=invsqrt" class="dash-skeleton">—</b> of those points, and the newest open lead is its small-x path.</p>
+
+  <div class="op-grid" id="kpis">
+    <div class="op-card" id="kpi-score" data-embeddable>
+      <div class="op-kpi-label">Projected score (local verify)</div>
+      <div class="op-kpi" data-draw="kpi-score" data-source="overall" data-field="score" data-row="0" class="dash-skeleton">—</div>
+      <div class="op-delta"><span data-draw="kpi-score-delta" data-source="overall" data-field="gap_to_public" data-row="0">—</span> vs public 33.805</div>
+    </div>
+    <div class="op-card" id="kpi-goal" data-embeddable>
+      <div class="op-kpi-label">Points to the 35.0 goal</div>
+      <div class="op-kpi" data-draw="kpi-goal" data-source="overall" data-field="to_goal" data-row="0" class="dash-skeleton">—</div>
+      <div class="op-delta">needs every task about 4% cheaper</div>
+    </div>
+    <div class="op-card" id="kpi-open" data-embeddable>
+      <div class="op-kpi-label">Open leads</div>
+      <div class="op-kpi" data-draw="kpi-open" data-source="mech_counts" data-field="count" data-where="status=open" class="dash-skeleton">—</div>
+      <div class="op-delta">worth up to <span data-draw="kpi-open-pts" data-source="mech_counts" data-field="max_points" data-where="status=open">—</span> points if all landed</div>
+    </div>
+    <div class="op-card" id="kpi-killed" data-embeddable>
+      <div class="op-kpi-label">Ideas tested and ruled out</div>
+      <div class="op-kpi" data-draw="kpi-killed" data-source="mech_counts" data-field="count" data-where="status=killed" class="dash-skeleton">—</div>
+      <div class="op-delta">each with a measured reason in the repo docs</div>
+    </div>
+  </div>
+
+  <div class="op-grid2">
+    <div class="op-card" id="card-ladder" data-embeddable>
+      <h3>Where we stand</h3>
+      <p class="op-note">Score of each build. Higher is better; dashed line is our 35.0 goal.</p>
+      <div class="op-chart" data-draw="ladder" data-source="scoreboard overall"></div>
+    </div>
+    <div class="op-card" id="card-points" data-embeddable>
+      <h3>Points on the table per task</h3>
+      <p class="op-note">Score gained by matching the public 33.805 build's cost on that task alone.</p>
+      <div class="op-chart" data-draw="points" data-source="task_scores"></div>
+    </div>
+  </div>
+
+  <h2 class="op-section" id="tasks">The three tasks</h2>
+  <div class="op-grid" id="task-cards">
+    <div class="op-card op-task" id="task-invsqrt" style="--op-c: var(--op-peach)" data-embeddable>
+      <h3>invsqrt · phase by 1/√x</h3>
+      <div class="op-row"><span>Our cost</span><span data-draw="t-inv-cost" data-source="tasks" data-field="our_cost" data-where="task=invsqrt">—</span></div>
+      <div class="op-row"><span>Public 33.805</span><span data-draw="t-inv-pub" data-source="tasks" data-field="public_cost" data-where="task=invsqrt">—</span></div>
+      <div class="op-row"><span>Gap</span><span data-draw="t-inv-gap" data-source="task_scores" data-field="gap_pct" data-where="task=invsqrt">—</span></div>
+      <div class="op-row"><span>Qubits</span><span data-draw="t-inv-q" data-source="tasks" data-field="qubits" data-where="task=invsqrt">—</span></div>
+      <div class="op-row"><span>Toffolis/shot</span><span data-draw="t-inv-t" data-source="tasks" data-field="toffolis" data-where="task=invsqrt">—</span></div>
+      <div class="op-row"><span>Reference ÷ ours</span><span data-draw="t-inv-ratio" data-source="task_scores" data-field="ratio" data-where="task=invsqrt">—</span></div>
+    </div>
+    <div class="op-card op-task" id="task-dqi" style="--op-c: var(--op-plum)" data-embeddable>
+      <h3>dqi · syndrome decoding</h3>
+      <div class="op-row"><span>Our cost</span><span data-draw="t-dqi-cost" data-source="tasks" data-field="our_cost" data-where="task=dqi">—</span></div>
+      <div class="op-row"><span>Public 33.805</span><span data-draw="t-dqi-pub" data-source="tasks" data-field="public_cost" data-where="task=dqi">—</span></div>
+      <div class="op-row"><span>Gap</span><span data-draw="t-dqi-gap" data-source="task_scores" data-field="gap_pct" data-where="task=dqi">—</span></div>
+      <div class="op-row"><span>Qubits</span><span data-draw="t-dqi-q" data-source="tasks" data-field="qubits" data-where="task=dqi">—</span></div>
+      <div class="op-row"><span>Toffolis/shot</span><span data-draw="t-dqi-t" data-source="tasks" data-field="toffolis" data-where="task=dqi">—</span></div>
+      <div class="op-row"><span>Reference ÷ ours</span><span data-draw="t-dqi-ratio" data-source="task_scores" data-field="ratio" data-where="task=dqi">—</span></div>
+    </div>
+    <div class="op-card op-task" id="task-chem" style="--op-c: var(--op-leaf)" data-embeddable>
+      <h3>dfthcsos · FeMoCo chemistry</h3>
+      <div class="op-row"><span>Our cost</span><span data-draw="t-chem-cost" data-source="tasks" data-field="our_cost" data-where="task=dfthcsos">—</span></div>
+      <div class="op-row"><span>Public 33.805</span><span data-draw="t-chem-pub" data-source="tasks" data-field="public_cost" data-where="task=dfthcsos">—</span></div>
+      <div class="op-row"><span>Gap</span><span data-draw="t-chem-gap" data-source="task_scores" data-field="gap_pct" data-where="task=dfthcsos">—</span></div>
+      <div class="op-row"><span>Qubits</span><span data-draw="t-chem-q" data-source="tasks" data-field="qubits" data-where="task=dfthcsos">—</span></div>
+      <div class="op-row"><span>T</span><span data-draw="t-chem-t" data-source="tasks" data-field="toffolis" data-where="task=dfthcsos">—</span></div>
+      <div class="op-row"><span>Reference ÷ ours</span><span data-draw="t-chem-ratio" data-source="task_scores" data-field="ratio" data-where="task=dfthcsos">—</span></div>
+    </div>
+  </div>
+
+  <h2 class="op-section" id="invsqrt">invsqrt: where the Toffolis go</h2>
+  <div class="op-grid2">
+    <div class="op-card" id="card-segments" data-embeddable>
+      <h3>Toffolis per shot by circuit segment</h3>
+      <p class="op-note">Atlas 19ac00a3, 36 qubits, all 3.13M inputs. The forward pass and the tail dominate.</p>
+      <div class="op-chart" data-draw="segments" data-source="inv_segments"></div>
+    </div>
+    <div class="op-card" id="card-classes" data-embeddable>
+      <h3>Our extra Toffolis vs the public circuit, by input class</h3>
+      <p class="op-note">Gates grouped by how many inputs they act on. Small x (≤ 4095) alone costs us 7.5 more per shot.</p>
+      <div class="op-legend"><span><i class="op-sw" style="background:var(--op-peach)"></i>we spend more</span><span><i class="op-sw" style="background:var(--op-plum)"></i>we spend less</span></div>
+      <div class="op-chart" data-draw="classes" data-source="inv_classes"></div>
+    </div>
+  </div>
+
+  <h2 class="op-section" id="dqi-chem">dqi and chemistry</h2>
+  <div class="op-grid2">
+    <div class="op-card" id="card-dqi" data-embeddable>
+      <h3>dqi Toffolis per shot by decoder stage</h3>
+      <p class="op-note">900 qubits in every stage. The reverse pass costs more than the forward key equation.</p>
+      <div class="op-chart" data-draw="dqi" data-source="dqi_stages"></div>
+    </div>
+    <div class="op-card" id="card-chem" data-embeddable>
+      <h3>Chemistry T = <span data-draw="chem-total" data-source="chem_total" data-field="toffolis" data-row="0">—</span></h3>
+      <p class="op-note">The heuristic part is fixed by the shape (9, 127, 45). Only the angle loaders can move.</p>
+      <div class="op-chart" data-draw="chem" data-source="chem_cost" style="min-height:90px"></div>
+      <p class="op-note" style="margin-top:var(--cds-gap-sm)">λ_eff <span data-draw="chem-lambda" data-source="chem_lambda" data-field="lambda_eff" data-where="label=OpenPeach">—</span>
+        against a floor of <span data-draw="chem-floor" data-source="chem_lambda" data-field="lambda_eff" data-where="label=Floor">—</span>:
+        <span data-draw="chem-headroom" data-source="chem_headroom" data-field="headroom_pct" data-row="0">—</span> headroom left.</p>
+    </div>
+  </div>
+
+  <h2 class="op-section" id="tracker">Idea tracker</h2>
+  <div class="op-card" id="card-tracker" data-embeddable>
+    <div class="op-controls">
+      <select class="dash-select" id="f-status" aria-label="Status">
+        <option value="">All statuses</option><option value="open">Open</option><option value="done">Done</option><option value="killed">Ruled out</option>
+      </select>
+      <select class="dash-select" id="f-task" aria-label="Task">
+        <option value="">All tasks</option><option value="invsqrt">invsqrt</option><option value="dqi">dqi</option><option value="dfthcsos">dfthcsos</option><option value="any">any</option>
+      </select>
+      <span class="op-delta" data-draw="tracker-count">—</span>
+    </div>
+    <div class="op-tablewrap">
+      <table class="op-table" data-source="mechanisms" data-row-key="id">
+        <thead><tr><th data-field="id">#</th><th data-field="mechanism">Idea</th><th data-field="task">Task</th><th data-field="status">Status</th><th data-field="max_points" class="op-num">Max points</th><th data-field="note">Why</th><th data-field="where">Where</th></tr></thead>
+        <tbody data-draw="tracker"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="op-foot">Data snapshot of 23 Dec 2026 · regenerate with <code>python3 tools/make_dashboard_data.py</code></p>
+  <details class="op-foot" id="notes">
+    <summary>Definitions and sources</summary>
+    <p>Each task scores reference cost ÷ our cost; the overall score is the geometric mean of the three, so 1% off any one task adds about 0.11 points. Costs are local runs of the official verifiers (which match the Kaggle receipts). "Public 33.805" is the best public build, studied as a design reference only. "Max points" is the most an idea could add if it worked fully. Numbers come from docs/next_gains.md, the stage and track docs, and RESEARCH_LOG.md in the repo.</p>
+  </details>
+</div>
+
+<script>
+// Data files hold {rows, meta}: turn them into rows.
+['scoreboard', 'tasks', 'inv_segments', 'inv_classes', 'chem_cost', 'chem_lambda', 'dqi_stages', 'mechanisms'].forEach((id) => {
+  dash.loader(id, {
+    description: 'Reads the rows array of the JSON file.',
+    fn: ({answer}) => ({data: answer.rows, columns: Object.keys(answer.rows[0] || {}), truncated: false, meta: answer.meta}),
+  });
+});
+
+dash.calc('overall', {
+  title: 'Overall score',
+  description: 'Geometric mean of reference ÷ cost over the three tasks, for our costs and the public 33.805 costs; goal is 35.0.',
+  inputs: ['tasks'],
+  fn: (tasks) => {
+    if (!tasks.length) return [];
+    const gm = (k) => Math.exp(tasks.reduce((s, t) => s + Math.log(t.reference_cost / t[k]), 0) / tasks.length);
+    const score = gm('our_cost'), pub = gm('public_cost'), goal = 35.0;
+    return [{score, public_score: pub, gap_to_public: score - pub, goal, to_goal: goal - score}];
+  },
+});
+
+dash.calc('task_scores', {
+  title: 'Per-task ratio, gap and points',
+  description: 'ratio = reference ÷ our cost; gap_pct = our cost over public cost; points_if_matched = overall score × ((our ÷ public)^(1/3) − 1).',
+  inputs: ['tasks'],
+  fn: (tasks) => {
+    if (!tasks.length) return [];
+    const score = Math.exp(tasks.reduce((s, t) => s + Math.log(t.reference_cost / t.our_cost), 0) / tasks.length);
+    return tasks.map((t) => ({
+      task: t.task,
+      ratio: t.reference_cost / t.our_cost,
+      gap_pct: (t.our_cost / t.public_cost - 1) * 100,
+      points_if_matched: score * (Math.cbrt(t.our_cost / t.public_cost) - 1),
+    }));
+  },
+});
+
+dash.calc('mech_counts', {
+  title: 'Ideas by status',
+  description: 'Count and summed max points of the tracked ideas, per status.',
+  inputs: ['mechanisms'],
+  fn: (mechanisms) => ['open', 'done', 'killed'].map((status) => {
+    const r = mechanisms.filter((m) => m.status === status);
+    return {status, count: r.length, max_points: r.reduce((s, m) => s + (Number(m.max_points) || 0), 0)};
+  }),
+});
+
+dash.calc('chem_total', {
+  title: 'Chemistry T',
+  description: 'Sum of the four Toffoli parts of the chemistry cost.',
+  inputs: ['chem_cost'],
+  fn: (chem_cost) => chem_cost.length ? [{toffolis: chem_cost.reduce((s, r) => s + r.toffolis, 0)}] : [],
+});
+
+dash.calc('chem_headroom', {
+  title: 'λ_eff headroom',
+  description: 'How far our λ_eff sits above the floor, as a percent of the floor.',
+  inputs: ['chem_lambda'],
+  fn: (chem_lambda) => {
+    const ours = chem_lambda.find((r) => r.label === 'OpenPeach'), floor = chem_lambda.find((r) => r.label === 'Floor');
+    return ours && floor ? [{headroom_pct: (ours.lambda_eff / floor.lambda_eff - 1) * 100}] : [];
+  },
+});
+
+</script>
+
+<script>
+// Shared drawing helpers.
+window.OP = {
+  fmtCost(task, v) {
+    if (task === 'dqi') return d3.format('.4~e')(v).replace('e+', 'e');
+    if (task === 'dfthcsos') return d3.format(',.0f')(v);
+    return d3.format(',.2f')(v);
+  },
+  taskColor: {invsqrt: 'var(--op-peach)', dqi: 'var(--op-plum)', dfthcsos: 'var(--op-leaf)', any: 'var(--cds-chart-muted)'},
+  barPath(x0, x1, y, h) {
+    const r = Math.min(4, Math.abs(x1 - x0), h / 2);
+    if (x1 >= x0) return `M${x0},${y}H${x1 - r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 - r},${y + h}H${x0}Z`;
+    return `M${x0},${y}H${x1 + r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 + r},${y + h}H${x0}Z`;
+  },
+  measure(svg, texts) {
+    const t = svg.append('text').attr('x', -9999);
+    let w = 0;
+    texts.forEach((s) => { t.text(s); w = Math.max(w, t.node().getComputedTextLength()); });
+    t.remove();
+    return w;
+  },
+  tip(el) {
+    const tip = document.createElement('div');
+    tip.className = 'op-tip';
+    tip.style.display = 'none';
+    el.appendChild(tip);
+    return {
+      show(ev, title, sub) {
+        tip.replaceChildren();
+        const a = document.createElement('div'); a.textContent = title; tip.appendChild(a);
+        if (sub) { const b = document.createElement('div'); b.className = 'op-tip-sub'; b.textContent = sub; tip.appendChild(b); }
+        tip.style.display = 'block';
+        const box = el.getBoundingClientRect();
+        let x = ev.clientX - box.left + 12, y = ev.clientY - box.top + 12;
+        x = Math.min(x, el.clientWidth - tip.offsetWidth - 2);
+        tip.style.left = Math.max(0, x) + 'px';
+        tip.style.top = y + 'px';
+      },
+      hide() { tip.style.display = 'none'; },
+    };
+  },
+  placeholder(el, d, what) {
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    if (d.status === 'ok') return false;
+    el.replaceChildren();
+    if (d.status === 'error') {
+      const p = document.createElement('p'); p.className = 'op-delta'; p.textContent = `Could not load ${what}.`; el.appendChild(p);
+    } else if (d.status !== 'loading') { el.textContent = '—'; }
+    return true;
+  },
+  // Horizontal bars. rows: [{label, value, color, tip, sub}]. diverging: allow negatives around a zero line.
+  hbars(el, rows, {fmt, aria, diverging = false}) {
+    el.replaceChildren();
+    const W = Math.max(260, el.clientWidth), bar = 18, gap = 12, H = rows.length * (bar + gap) + 8;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', aria);
+    const labW = OP.measure(svg, rows.map((r) => r.label)) + 12;
+    const valW = OP.measure(svg, rows.map((r) => fmt(r.value))) + 10;
+    const lo = diverging ? Math.min(0, d3.min(rows, (r) => r.value)) : 0;
+    const hi = Math.max(0, d3.max(rows, (r) => r.value));
+    const x = d3.scaleLinear().domain([lo, hi]).range([labW + (diverging ? valW : 0), W - valW]);
+    const tip = OP.tip(el);
+    if (diverging) svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H - 4).attr('stroke', 'var(--cds-chart-axis)');
+    rows.forEach((r, i) => {
+      const y = 4 + i * (bar + gap);
+      svg.append('text').attr('x', 0).attr('y', y + bar / 2).attr('dy', '0.35em').attr('class', 'op-strong').text(r.label);
+      svg.append('path').attr('d', OP.barPath(x(0), x(r.value), y, bar)).style('fill', r.color);
+      const neg = r.value < 0;
+      svg.append('text').attr('x', x(r.value) + (neg ? -6 : 6)).attr('y', y + bar / 2).attr('dy', '0.35em')
+        .attr('text-anchor', neg ? 'end' : 'start').text(fmt(r.value));
+      svg.append('rect').attr('x', 0).attr('y', y - gap / 2).attr('width', W).attr('height', bar + gap).attr('fill', 'transparent')
+        .on('mousemove', (ev) => tip.show(ev, r.tip || `${r.label}: ${fmt(r.value)}`, r.sub)).on('mouseleave', () => tip.hide());
+    });
+  },
+};
+</script>
+
+<script>
+const kpi = (name, src, field, where, fmt, cls) => dash.draw(name, (el) => {
+  const d = dash.data(src);
+  el.classList.toggle('dash-skeleton', d.status === 'loading');
+  if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+  const row = where ? d.data.find((r) => String(r[where[0]]) === where[1]) : d.data[0];
+  if (!row) { el.textContent = '—'; return; }
+  el.textContent = fmt(row[field], row);
+  if (cls) { el.classList.remove('op-ok', 'op-bad'); const c = cls(row[field]); if (c) el.classList.add(c); }
+});
+const signed = (digits) => (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(digits);
+kpi('lede-score', 'overall', 'score', null, (v) => v.toFixed(3));
+kpi('lede-gap', 'overall', 'gap_to_public', null, (v) => Math.abs(v).toFixed(3));
+kpi('lede-inv', 'task_scores', 'points_if_matched', ['task', 'invsqrt'], (v) => v.toFixed(3));
+kpi('kpi-score', 'overall', 'score', null, (v) => v.toFixed(3));
+kpi('kpi-score-delta', 'overall', 'gap_to_public', null, signed(3), (v) => (v < 0 ? 'op-bad' : 'op-ok'));
+kpi('kpi-goal', 'overall', 'to_goal', null, (v) => '+' + v.toFixed(2));
+kpi('kpi-open', 'mech_counts', 'count', ['status', 'open'], (v) => String(v));
+kpi('kpi-open-pts', 'mech_counts', 'max_points', ['status', 'open'], (v) => v.toFixed(2));
+kpi('kpi-killed', 'mech_counts', 'count', ['status', 'killed'], (v) => String(v));
+[['inv', 'invsqrt'], ['dqi', 'dqi'], ['chem', 'dfthcsos']].forEach(([k, task]) => {
+  kpi(`t-${k}-cost`, 'tasks', 'our_cost', ['task', task], (v) => OP.fmtCost(task, v));
+  kpi(`t-${k}-pub`, 'tasks', 'public_cost', ['task', task], (v) => OP.fmtCost(task, v));
+  kpi(`t-${k}-gap`, 'task_scores', 'gap_pct', ['task', task], (v) => '+' + v.toFixed(3) + '%', () => 'op-bad');
+  kpi(`t-${k}-q`, 'tasks', 'qubits', ['task', task], (v) => d3.format(',')(v));
+  kpi(`t-${k}-t`, 'tasks', 'toffolis', ['task', task], (v) => d3.format(',.1f')(v));
+  kpi(`t-${k}-ratio`, 'task_scores', 'ratio', ['task', task], (v) => v.toFixed(3));
+});
+kpi('chem-total', 'chem_total', 'toffolis', null, (v) => d3.format(',')(v));
+kpi('chem-lambda', 'chem_lambda', 'lambda_eff', ['label', 'OpenPeach'], (v) => v.toFixed(4));
+kpi('chem-floor', 'chem_lambda', 'lambda_eff', ['label', 'Floor'], (v) => v.toFixed(2));
+kpi('chem-headroom', 'chem_headroom', 'headroom_pct', null, (v) => v.toFixed(3) + '%');
+
+// Score ladder: dot plot (a bar from zero would hide differences of 0.2).
+dash.draw('ladder', (el) => {
+  const d = dash.data('scoreboard'), o = dash.data('overall');
+  if (OP.placeholder(el, d, 'the scoreboard')) return;
+  const goal = o.status === 'ok' && o.data.length ? o.data[0].goal : null;
+  el.replaceChildren();
+  const rows = d.data, W = Math.max(260, el.clientWidth), rowH = 34, top = 22, H = top + rows.length * rowH + 22;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Dot plot of build scores: ' + rows.map((r) => `${r.build} ${r.score}`).join(', '));
+  const labW = OP.measure(svg, rows.map((r) => r.build)) + 14;
+  const x = d3.scaleLinear().domain([33, 37.5]).range([labW + 8, W - 44]);
+  const tip = OP.tip(el);
+  const ax = svg.append('g').attr('transform', `translate(0,${H - 18})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor((W - labW) / 70))).tickSize(0).tickPadding(6));
+  ax.select('.domain').attr('stroke', 'var(--cds-chart-axis)');
+  ax.selectAll('text').style('fill', 'var(--cds-text-secondary)').style('font-size', '11px');
+  if (goal != null) {
+    svg.append('line').attr('x1', x(goal)).attr('x2', x(goal)).attr('y1', top - 6).attr('y2', H - 18)
+      .attr('stroke', 'var(--cds-text-secondary)').attr('stroke-width', 1.5).attr('stroke-dasharray', '6 4');
+    svg.append('text').attr('x', x(goal)).attr('y', top - 10).attr('text-anchor', 'middle').text(`Goal ${goal.toFixed(1)}`);
+  }
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + rowH / 2;
+    svg.append('line').attr('x1', labW + 8).attr('x2', W - 44).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    svg.append('text').attr('x', 0).attr('y', y).attr('dy', '0.35em').attr('class', 'op-strong').text(r.build);
+    const ours = r.kind === 'ours';
+    svg.append('circle').attr('cx', x(r.score)).attr('cy', y).attr('r', ours ? 7 : 5.5)
+      .style('fill', ours ? 'var(--op-peach)' : 'var(--cds-chart-muted)').style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+    svg.append('text').attr('x', x(r.score) + 11).attr('y', y).attr('dy', '0.35em').attr('class', ours ? 'op-strong' : null).text(r.score.toFixed(3));
+    svg.append('rect').attr('x', 0).attr('y', y - rowH / 2).attr('width', W).attr('height', rowH).attr('fill', 'transparent')
+      .on('mousemove', (ev) => tip.show(ev, `${r.build}: ${r.score.toFixed(5)}`, goal != null ? `${signed(3)(r.score - goal)} vs the ${goal.toFixed(1)} goal` : '')).on('mouseleave', () => tip.hide());
+  });
+});
+
+dash.draw('points', (el) => {
+  const d = dash.data('task_scores');
+  if (OP.placeholder(el, d, 'the task points')) return;
+  OP.hbars(el, d.data.map((r) => ({label: r.task, value: r.points_if_matched, color: OP.taskColor[r.task],
+    sub: `our cost ${r.gap_pct.toFixed(3)}% above public`})), {fmt: (v) => '+' + v.toFixed(4), aria: 'Bar chart of points gained per task by matching the public build'});
+});
+
+dash.draw('segments', (el) => {
+  const d = dash.data('inv_segments');
+  if (OP.placeholder(el, d, 'the invsqrt profile')) return;
+  OP.hbars(el, d.data.map((r) => ({label: r.segment, value: r.toffolis, color: 'var(--op-peach)', sub: `ops ${r.ops}`})),
+    {fmt: (v) => d3.format(',.1f')(v), aria: 'Bar chart of invsqrt Toffolis per shot by circuit segment'});
+});
+
+dash.draw('classes', (el) => {
+  const d = dash.data('inv_classes');
+  if (OP.placeholder(el, d, 'the input classes')) return;
+  OP.hbars(el, d.data.map((r) => {
+    const v = r.ours - r.public_q33;
+    return {label: r.input_class, value: v, color: v >= 0 ? 'var(--op-peach)' : 'var(--op-plum)',
+      sub: `ours ${d3.format(',.2f')(r.ours)} · public ${d3.format(',.2f')(r.public_q33)}`};
+  }), {fmt: (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2), diverging: true,
+    aria: 'Diverging bar chart of our Toffolis per shot minus the public circuit, by input class'});
+});
+
+dash.draw('dqi', (el) => {
+  const d = dash.data('dqi_stages');
+  if (OP.placeholder(el, d, 'the dqi stages')) return;
+  OP.hbars(el, d.data.map((r) => ({label: r.stage, value: r.toffolis, color: 'var(--op-plum)'})),
+    {fmt: (v) => d3.format(',.0f')(v), aria: 'Bar chart of dqi Toffolis per shot by decoder stage'});
+});
+
+// Chemistry: one segmented bar; the fixed heuristic parts in muted gray, the loaders (the only lever) in leaf green.
+dash.draw('chem', (el) => {
+  const d = dash.data('chem_cost');
+  if (OP.placeholder(el, d, 'the chemistry cost')) return;
+  el.replaceChildren();
+  const rows = d.data, total = d3.sum(rows, (r) => r.toffolis), W = Math.max(260, el.clientWidth), h = 26, H = h + 40;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Segmented bar of chemistry T: ' + rows.map((r) => `${r.part} ${r.toffolis}`).join(', '));
+  const x = d3.scaleLinear().domain([0, total]).range([0, W]);
+  const tip = OP.tip(el);
+  let acc = 0;
+  rows.forEach((r, i) => {
+    const x0 = x(acc) + (i ? 1 : 0), x1 = x(acc + r.toffolis) - (i < rows.length - 1 ? 1 : 0);
+    acc += r.toffolis;
+    const lever = r.part === 'Angle loaders';
+    svg.append('rect').attr('x', x0).attr('y', 0).attr('width', Math.max(0, x1 - x0)).attr('height', h).attr('rx', i === 0 || i === rows.length - 1 ? 4 : 0)
+      .style('fill', lever ? 'var(--op-leaf)' : 'var(--cds-chart-muted)').style('opacity', lever ? 1 : 0.55 + 0.15 * i);
+    const label = d3.format(',')(r.toffolis), name = r.part;
+    const tw = OP.measure(svg, [label]);
+    if (tw + 12 < x1 - x0) svg.append('text').attr('x', (x0 + x1) / 2).attr('y', h / 2).attr('dy', '0.35em').attr('text-anchor', 'middle')
+      .style('fill', lever ? '#ffffff' : 'var(--color-fg)').text(label);
+    const nw = OP.measure(svg, [name]);
+    if (nw + 6 < x1 - x0) svg.append('text').attr('x', x0).attr('y', h + 16).text(name);
+    svg.append('rect').attr('x', x0).attr('y', 0).attr('width', Math.max(0, x1 - x0)).attr('height', h + 20).attr('fill', 'transparent')
+      .on('mousemove', (ev) => tip.show(ev, `${r.part}: ${label}`, `${(r.toffolis / total * 100).toFixed(1)}% of T`)).on('mouseleave', () => tip.hide());
+  });
+});
+
+// Tracker table with status and task filters.
+(function () {
+  const state = {status: '', task: ''};
+  document.querySelectorAll('#f-status').forEach((s) => s.addEventListener('change', () => { state.status = s.value; dash.draw('tracker'); dash.draw('tracker-count'); }));
+  document.querySelectorAll('#f-task').forEach((s) => s.addEventListener('change', () => { state.task = s.value; dash.draw('tracker'); dash.draw('tracker-count'); }));
+  const order = {open: 0, done: 1, killed: 2};
+  const rowsNow = () => {
+    const d = dash.data('mechanisms');
+    if (d.status !== 'ok') return null;
+    return d.data.filter((m) => (!state.status || m.status === state.status) && (!state.task || m.task === state.task))
+      .sort((a, b) => order[a.status] - order[b.status] || (Number(b.max_points) || 0) - (Number(a.max_points) || 0));
+  };
+  window.OP_trackerRows = rowsNow;
+  dash.draw('tracker-count', (el) => {
+    const r = rowsNow(); const all = dash.data('mechanisms');
+    el.textContent = r ? `${r.length} of ${all.data.length} ideas` : '—';
+  });
+  dash.draw('tracker', (tb) => {
+    const d = dash.data('mechanisms');
+    tb.replaceChildren();
+    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 7; td.textContent = 'Could not load the idea tracker.'; return; }
+    const r = rowsNow();
+    if (!r) return;
+    const label = {open: '◎ Open', done: '✓ Done', killed: '✕ Ruled out'};
+    r.forEach((m) => {
+      const tr = tb.insertRow();
+      tr.insertCell().textContent = m.id;
+      tr.insertCell().textContent = m.mechanism;
+      const tc = tr.insertCell();
+      const dot = document.createElement('i'); dot.className = 'op-dot'; dot.style.background = OP.taskColor[m.task] || 'var(--cds-chart-muted)';
+      tc.append(dot, document.createTextNode(m.task));
+      const sc = tr.insertCell();
+      const pill = document.createElement('span'); pill.className = `op-pill ${m.status}`; pill.textContent = label[m.status] || m.status;
+      sc.appendChild(pill);
+      const pc = tr.insertCell(); pc.className = 'op-num'; pc.textContent = Number(m.max_points) ? Number(m.max_points).toFixed(3) : '0';
+      tr.insertCell().textContent = m.note;
+      tr.insertCell().textContent = m.where;
+    });
+  });
+})();
+</script>
+
+<script>dash.start();</script>
+</body>
+</html>
