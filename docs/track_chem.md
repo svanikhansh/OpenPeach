@@ -1,7 +1,7 @@
 # Track B: our own chemistry loader synthesizer: kill gate FAILED (Dec 22)
 
 **Verdict: stop.** No loader synthesizer that we can build gets below the public's ~215 Toffolis per load
-at J = 5. Changing J or Q does not help either. Nothing was implemented: `src/openpeach/track_chem.py` and
+at J = 5. Changing J or Q does not help either. Nothing was implemented: `src/opensalt/track_chem.py` and
 `tests/test_track_chem.py` were not written, because the kill gate came first. The notebook should keep its
 current chemistry path. There is no new entry point.
 

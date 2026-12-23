@@ -1,12 +1,12 @@
 {
  "rows": [
   {
-   "label": "OpenPeach",
-   "lambda_eff": 46.86153
+   "label": "OpenSalt",
+   "lambda_eff": 46.86209
   },
   {
-   "label": "Public 33.805",
-   "lambda_eff": 46.86203
+   "label": "Public best",
+   "lambda_eff": 46.86209
   },
   {
    "label": "Floor",
@@ -16,7 +16,7 @@
  "meta": [
   {
    "label": "Source",
-   "value": "docs/next_gains.md section 4"
+   "value": "verify_chem on the J5 / Kaliden v7 set (lambda_eff 46.8620926)"
   },
   {
    "label": "Source",

@@ -1,7 +1,7 @@
-"""Assemble notebooks/openpeach_vqcc_pipeline.ipynb from notebooks/cells/ and src/openpeach/.
+"""Assemble notebooks/opensalt_vqcc_pipeline.ipynb from notebooks/cells/ and src/opensalt/.
 
 Cells are taken in file-name order (NN_name.py -> code cell, NN_name.md -> markdown cell). The helper modules in
-src/openpeach/ are embedded as `%%writefile {PIPE}/<module>.py` cells right after the inputs cell (03_*), so the
+src/opensalt/ are embedded as `%%writefile {PIPE}/<module>.py` cells right after the inputs cell (03_*), so the
 notebook stays self-contained on Kaggle while the modules stay testable locally.
 
     python3 tools/build_notebook.py            # writes the notebook
@@ -13,8 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CELLS = ROOT / 'notebooks' / 'cells'
-SRC = ROOT / 'src' / 'openpeach'
-OUT = ROOT / 'notebooks' / 'openpeach_vqcc_pipeline.ipynb'
+SRC = ROOT / 'src' / 'opensalt'
+OUT = ROOT / 'notebooks' / 'opensalt_vqcc_pipeline.ipynb'
 MODULES = ['orecord_invsqrt', 'vqcc_lib', 'stage_invsqrt', 'stage_invsqrt_carry', 'stage_dqi', 'stage_chem', 'gpu', 'gpu_kernels']
 INSERT_AFTER = '03_'
 
@@ -37,7 +37,11 @@ def main(check=False):
     for f in sorted(CELLS.iterdir()):
         if f.suffix not in ('.py', '.md'):
             continue
-        cells.append(cell('markdown' if f.suffix == '.md' else 'code', f.read_text()))
+        text = f.read_text()
+        if f.suffix == '.py':      # a syntax error in a cell would only show up on Kaggle: catch it here
+            compile('\n'.join('' if ln.lstrip().startswith(('%', '!')) else ln for ln in text.splitlines()),
+                    str(f), 'exec')
+        cells.append(cell('markdown' if f.suffix == '.md' else 'code', text))
         if f.name.startswith(INSERT_AFTER):
             for m in MODULES:
                 p = SRC / f'{m}.py'

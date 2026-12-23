@@ -1,4 +1,4 @@
-"""OpenPeach dqi stage: guarded, verifier-checked rewrites of a DQI decoder in KMX text form.
+"""OpenSalt dqi stage: guarded, verifier-checked rewrites of a DQI decoder in KMX text form.
 
 Run inside the notebook's kickmix subprocess (CPython 3.13 + the competition kickmix.so). The notebook calls
 

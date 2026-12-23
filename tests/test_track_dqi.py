@@ -1,4 +1,4 @@
-"""Checks for src/openpeach/track_dqi.py (Track A dqi cost model; pure Python, < 2 s).
+"""Checks for src/opensalt/track_dqi.py (Track A dqi cost model; pure Python, < 2 s).
 
 The kill gate failed, so there is no circuit to simulate with kickmix. These tests check that the model's
 traced key-equation solve really decodes (toy fields), that the pruned op set is sound (replaying only the
@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from openpeach import track_dqi as T  # noqa: E402
+from opensalt import track_dqi as T  # noqa: E402
 
 
 @pytest.mark.parametrize('b,t', [(4, 3), (5, 4), (6, 6), (8, 10)])

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-OpenPeach is a Kaggle entry for Google Quantum AI's *Verifiable Quantum Circuit Compilation* competition. Three tasks
+OpenSalt is a Kaggle entry for Google Quantum AI's *Verifiable Quantum Circuit Compilation* competition. Three tasks
 (`invsqrt`, `dqi`, `dfthcsos` chemistry) are each scored by an official verifier. The score is the geometric mean
 of `reference_cost / cost`. The deliverable is a Kaggle notebook that regenerates every circuit, verifies it and writes
 `submission.zip`. Background and every verified number: `docs/research_brief.md`. Current task: `docs/task_spec.md`.
@@ -12,10 +12,10 @@ of `reference_cost / cost`. The deliverable is a Kaggle notebook that regenerate
 ## Layout
 
 - `notebooks/cells/NN_name.{py,md}`: the notebook, one file per cell. **Edit these, never the .ipynb.**
-- `src/openpeach/*.py`: modules the notebook writes to disk with `%%writefile` and runs in a kickmix subprocess.
+- `src/opensalt/*.py`: modules the notebook writes to disk with `%%writefile` and runs in a kickmix subprocess.
   `vqcc_lib.py` dispatches `python vqcc_lib.py COMMAND '{json}'` to a `cmd_COMMAND` in itself or in the
   `stage_*.py` modules, and returns JSON after `@@RESULT@@`.
-- `tools/build_notebook.py`: assembles `notebooks/openpeach_vqcc_pipeline.ipynb`. It embeds the src modules after
+- `tools/build_notebook.py`: assembles `notebooks/opensalt_vqcc_pipeline.ipynb`. It embeds the src modules after
   cell `03_*`. Rerun it after any change to cells or modules.
 - `notebooks/vqcc_submission_pipeline_orig.ipynb`: the input notebook as received. It is reference only.
 - `data/` (gitignored): `data/competition` holds the verifiers, the Linux-only kickmix.so and the sample submission.
@@ -29,7 +29,7 @@ tools/setup_local.sh .venv                      # venv with the PyPI kickmix whe
 VQCC_COMP=$PWD/data/competition .venv/bin/python -m pytest tests -q
 VQCC_COMP=$PWD/data/competition .venv/bin/python -m pytest tests/test_stage_chem.py -q -k <name>   # one test
 python3 tools/build_notebook.py --check         # rebuild the .ipynb (fails if a module is missing / doesn't compile)
-VQCC_COMP=$PWD/data/competition .venv/bin/python src/openpeach/vqcc_lib.py verify_chem '{"dir": "<chem dir>"}'
+VQCC_COMP=$PWD/data/competition .venv/bin/python src/opensalt/vqcc_lib.py verify_chem '{"dir": "<chem dir>"}'
 ```
 
 Verify costs on this Mac match the Kaggle receipts (for example, the Atlas frontier chemistry set scores

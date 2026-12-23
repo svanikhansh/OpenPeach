@@ -1,14 +1,9 @@
 {
  "rows": [
   {
-   "build": "OpenPeach (expected)",
+   "build": "OpenSalt, 22 Dec",
    "score": 33.62274,
-   "kind": "ours"
-  },
-  {
-   "build": "Public 33.68 build",
-   "score": 33.68,
-   "kind": "public"
+   "kind": "history"
   },
   {
    "build": "Public 33.805 build",
@@ -16,9 +11,19 @@
    "kind": "public"
   },
   {
+   "build": "V30, #1 public",
+   "score": 33.93702,
+   "kind": "public"
+  },
+  {
    "build": "Leaderboard top",
    "score": 36.97,
    "kind": "leader"
+  },
+  {
+   "build": "OpenSalt",
+   "score": 33.93698,
+   "kind": "ours"
   }
  ],
  "meta": [
@@ -28,7 +33,15 @@
   },
   {
    "label": "Source",
-   "value": "docs/research_brief.md (33.68, top 36.97)"
+   "value": "V30 notebook (LB 33.93702)"
+  },
+  {
+   "label": "Source",
+   "value": "docs/research_brief.md (top 36.97)"
+  },
+  {
+   "label": "Source",
+   "value": "RESEARCH_LOG.md session 2 (33.93698 projected, default salt)"
   }
  ]
 }

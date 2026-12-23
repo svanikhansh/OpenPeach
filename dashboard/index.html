@@ -3,117 +3,131 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenPeach progress</title>
-<meta name="description" content="OpenPeach progress on Google Quantum AI's Verifiable Quantum Circuit Compilation challenge.">
+<title>OpenSalt progress</title>
+<meta name="description" content="OpenSalt progress on Google Quantum AI's Verifiable Quantum Circuit Compilation challenge.">
 <meta name="theme-color" content="#000000">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Crect x='6' y='6' width='20' height='20' rx='4' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Crect x='11' y='11' width='10' height='10' rx='2' fill='%23ffb088'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Crect x='5.5' y='5.5' width='21' height='21' rx='4.5' fill='none' stroke='%23D6BF94' stroke-width='1.5'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='%23EEEAE2' stroke-width='1.5'/%3E%3Crect x='12.5' y='12.5' width='7' height='7' rx='1.5' fill='%23F7B267'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <style>
 :root {
   color-scheme: dark;
-  --black: #000000;
-  --white: #ffffff;
-  --peach: #ffb088;
-  --peach-deep: #c8714f;
-  --ash: #9b9b9b;
-  --rule: #2a2a2a;
+  --bg: #000000;
+  /* Salt: text and the strongest outlines */
+  --salt: #EEEAE2;
+  /* Sand: panel outlines, rules and quiet text */
+  --sand: #D6BF94;
+  --sand-mute: #BCA986;
+  --sand-dim: #5A5244;
+  --rule: #2A251C;
+  /* Deep ocean: magnitude */
+  --navy: #03045E;
+  --blue: #0077B6;
+  /* Sunset: our marks and open work */
+  --sun: #F7B267;
+  --coral: #F4845F;
+  --ember: #F25C54;
   --font: Geist, "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--black); color: var(--white); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+html, body { margin: 0; background: var(--bg); color: var(--salt); font-family: var(--font); -webkit-font-smoothing: antialiased; }
 body { font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .pg { max-width: 1240px; margin: 0 auto; padding: 36px 28px 64px; }
-a { color: var(--white); }
-:focus-visible { outline: 2px solid var(--peach); outline-offset: 2px; }
+a { color: var(--salt); }
+:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
 
 /* Header */
 .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .wordmark { font-size: clamp(44px, 7vw, 84px); font-weight: 500; letter-spacing: -0.055em; line-height: .9; margin: 0; }
-.tagline { color: var(--ash); margin: 10px 0 0; max-width: 46ch; }
-.snap { color: var(--ash); font-size: 13px; margin: 0; border: 1px solid var(--white); border-radius: 999px; padding: 5px 12px; white-space: nowrap; }
+.wordmark span { color: var(--sand); }
+.tagline { color: var(--sand-mute); margin: 10px 0 0; max-width: 46ch; }
+.snap { color: var(--sand); font-size: 13px; margin: 0; border: 1px solid var(--sand); border-radius: 999px; padding: 5px 12px; white-space: nowrap; }
 
 /* Signature strip */
 .strip { margin: 32px 0 8px; }
-.cap { color: var(--ash); font-size: 13px; margin: 0; }
+.cap { color: var(--sand-mute); font-size: 13px; margin: 0; }
 
 /* Hero */
 .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; margin: 56px 0 64px; align-items: end; }
 .big { font-size: clamp(76px, 12vw, 148px); font-weight: 300; letter-spacing: -0.06em; line-height: .85; margin: 0; }
-.hero-label { color: var(--ash); margin: 14px 0 28px; }
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; border-top: 1px solid var(--white); }
+.hero-label { color: var(--sand-mute); margin: 14px 0 28px; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; border-top: 1px solid var(--salt); }
 .facts > div { padding: 14px 0 12px; border-bottom: 1px solid var(--rule); }
 .facts > div:nth-child(odd) { padding-right: 16px; border-right: 1px solid var(--rule); }
 .facts > div:nth-child(even) { padding-left: 16px; }
-.facts dt { color: var(--ash); font-size: 13px; }
+.facts dt { color: var(--sand-mute); font-size: 13px; }
 .facts dd { margin: 2px 0 0; font-size: 28px; font-weight: 400; letter-spacing: -0.02em; }
 
-/* Panels: the outline weight follows importance */
+/* Panels: sand outline, with a salt rim one step inside on the panels that carry a finding */
 .row { display: grid; gap: 20px; margin-bottom: 20px; }
 .r-21 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.r-12 { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 .r-11 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.panel { border: 1px solid var(--white); border-radius: 18px; padding: 24px; margin: 0; min-width: 0; background: var(--black); }
-.panel.quiet { border-color: #5a5a5a; }
+.panel { border: 1px solid var(--sand); border-radius: 18px; padding: 24px; margin: 0; min-width: 0; background: var(--bg); }
+.panel.key { box-shadow: inset 0 0 0 5px var(--bg), inset 0 0 0 6px rgba(238, 234, 226, .55); }
+.panel.quiet { border-color: var(--sand-dim); }
 .panel h3 { font-size: 19px; font-weight: 500; letter-spacing: -0.015em; margin: 0; }
-.sub { color: var(--ash); font-size: 13.5px; margin: 6px 0 18px; max-width: 70ch; }
+.sub { color: var(--sand-mute); font-size: 13.5px; margin: 6px 0 18px; max-width: 70ch; }
 .sec { font-size: clamp(26px, 3.2vw, 36px); font-weight: 400; letter-spacing: -0.035em; margin: 72px 0 6px; }
-.sec-sub { color: var(--ash); margin: 0 0 24px; max-width: 70ch; }
+.sec-sub { color: var(--sand-mute); margin: 0 0 24px; max-width: 70ch; }
+.note { color: var(--sand-mute); font-size: 13px; margin: 14px 0 0; }
+.note b { color: var(--salt); font-weight: 500; }
 
 /* Tasks */
 .tasks { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.task { border: 1px solid var(--white); border-radius: 14px; padding: 22px; min-width: 0; }
-.task-name { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin: 0; }
-.task-what { color: var(--ash); font-size: 13.5px; margin: 2px 0 18px; }
+.task { border: 1px solid var(--salt); border-radius: 14px; padding: 22px; min-width: 0; }
+.task-name { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin: 0; display: flex; align-items: center; gap: 10px; }
+.task-name i { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--salt); }
+.task-what { color: var(--sand-mute); font-size: 13.5px; margin: 2px 0 18px; }
 .task-ratio { font-size: 44px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
-.task-ratio small { font-size: 14px; color: var(--ash); letter-spacing: 0; margin-left: 6px; }
-.gapmeter { margin: 18px 0 16px; }
-.gapmeter-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--ash); margin-bottom: 6px; }
-.gapmeter-label b { color: var(--white); font-weight: 500; }
+.task-ratio small { font-size: 14px; color: var(--sand-mute); letter-spacing: 0; margin-left: 6px; }
+.task-vs { display: flex; justify-content: space-between; font-size: 13px; color: var(--sand-mute); margin: 18px 0 12px; padding: 8px 12px; border: 1px solid var(--sand); border-radius: 10px; }
+.task-vs b { color: var(--salt); font-weight: 500; }
 .task dl { margin: 0; }
 .task dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--rule); font-size: 13.5px; }
-.task dt { color: var(--ash); }
+.task dt { color: var(--sand-mute); }
 .task dd { margin: 0; }
 
 /* Charts */
 .chart { position: relative; min-height: 120px; }
 .chart svg { display: block; overflow: visible; }
-.chart text { font-family: var(--font); font-size: 12px; fill: var(--ash); }
-.chart text.w { fill: var(--white); }
-.loading { background: linear-gradient(90deg, #0d0d0d, #161616, #0d0d0d); border-radius: 10px; min-height: 160px; }
-.err { color: var(--ash); font-size: 13px; }
-.tip { position: absolute; pointer-events: none; z-index: 10; background: var(--black); border: 1px solid var(--white); border-radius: 8px;
+.chart text { font-family: var(--font); font-size: 12px; fill: var(--sand-mute); }
+.chart text.w { fill: var(--salt); }
+.loading { background: linear-gradient(90deg, #000, #0B0A08, #000); border-radius: 10px; min-height: 160px; }
+.err { color: var(--sand-mute); font-size: 13px; }
+.tip { position: absolute; pointer-events: none; z-index: 10; background: var(--bg); border: 1px solid var(--salt); border-radius: 8px;
   padding: 8px 10px; font-size: 12.5px; line-height: 1.4; white-space: nowrap; }
-.tip span { display: block; color: var(--ash); }
+.tip span { display: block; color: var(--sand-mute); }
 .legend { display: grid; gap: 0; margin-top: 18px; }
 .legend div { display: grid; grid-template-columns: 14px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule); font-size: 13.5px; }
-.legend i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--white); }
+.legend i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--salt); }
 .legend .v { text-align: right; }
-.legend .p { color: var(--ash); text-align: right; min-width: 3.5em; }
+.legend .p { color: var(--sand-mute); text-align: right; min-width: 3.5em; }
 
 /* Ideas */
 .ideas { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
-.filterline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13.5px; color: var(--ash); margin: 0 0 12px; }
-.btn { font: inherit; font-size: 13px; color: var(--white); background: var(--black); border: 1px solid var(--white); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
-.btn:hover { background: #1a1a1a; }
+.filterline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13.5px; color: var(--sand-mute); margin: 0 0 12px; }
+.btn { font: inherit; font-size: 13px; color: var(--salt); background: var(--bg); border: 1px solid var(--sand); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--salt); }
 .tablewrap { overflow-x: auto; max-height: 560px; overflow-y: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-th { position: sticky; top: 0; background: var(--black); text-align: left; font-weight: 500; color: var(--ash); padding: 8px 10px; border-bottom: 1px solid var(--white); white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--bg); text-align: left; font-weight: 500; color: var(--sand-mute); padding: 8px 10px; border-bottom: 1px solid var(--sand); white-space: nowrap; }
 td { padding: 9px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 td.n, th.n { text-align: right; }
 .st { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.st i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--white); }
-.st.open i { background: var(--peach); border-color: var(--peach); }
-.st.done i { background: var(--white); }
-.st.killed { color: var(--ash); }
-.st.killed i { border-color: #5a5a5a; }
+.st i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--salt); }
+.st.open i { background: var(--coral); border-color: var(--coral); }
+.st.done i { background: var(--salt); }
+.st.killed { color: var(--sand-mute); }
+.st.killed i { border-color: var(--sand-dim); }
 
-footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--white); color: var(--ash); font-size: 13px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--sand); color: var(--sand-mute); font-size: 13px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
 footer p { margin: 0 0 8px; max-width: 70ch; }
-code { font-size: .92em; color: var(--white); }
+code { font-size: .92em; color: var(--salt); }
 
 @media (max-width: 920px) {
-  .hero, .r-21, .r-11, .ideas, footer { grid-template-columns: minmax(0, 1fr); }
+  .hero, .r-21, .r-12, .r-11, .ideas, footer { grid-template-columns: minmax(0, 1fr); }
   .hero { gap: 32px; }
   .pg { padding: 24px 18px 48px; }
   .panel { padding: 18px; }
@@ -160,7 +174,7 @@ window.dash = (() => {
 <main class="pg">
   <header class="top">
     <div>
-      <h1 class="wordmark">openpeach</h1>
+      <h1 class="wordmark">open<span>salt</span></h1>
       <p class="tagline">Progress on Google Quantum AI's Verifiable Quantum Circuit Compilation challenge.</p>
     </div>
     <p class="snap">Snapshot of 23 Dec 2026</p>
@@ -169,14 +183,14 @@ window.dash = (() => {
   <section class="strip" aria-label="invsqrt circuit density strip">
     <div class="chart" data-draw="strip" style="min-height:70px"></div>
   </section>
-  <p class="cap">The invsqrt circuit from op 0 to op 35,426, shaded by Toffolis per op. Brighter bands are where the cost concentrates.</p>
+  <p class="cap">The invsqrt circuit we ship (V30), op 0 to op 33,447, shaded by Toffolis per shot in each stretch of ops. The bracket marks the 33 rotations.</p>
 
   <section class="hero">
     <div>
       <p class="big" data-draw="score">&nbsp;</p>
       <p class="hero-label">Projected score, the geometric mean of reference cost over our cost across three tasks</p>
       <dl class="facts">
-        <div><dt>Behind the public best</dt><dd data-draw="gap">&nbsp;</dd></div>
+        <div><dt>Against V30, the #1 public</dt><dd data-draw="gap">&nbsp;</dd></div>
         <div><dt>Short of our 35.0 goal</dt><dd data-draw="togo">&nbsp;</dd></div>
         <div><dt>Open leads</dt><dd data-draw="open">&nbsp;</dd></div>
         <div><dt>Ideas ruled out</dt><dd data-draw="killed">&nbsp;</dd></div>
@@ -184,21 +198,21 @@ window.dash = (() => {
     </div>
     <figure class="panel">
       <h3>Where the score sits</h3>
-      <p class="sub">Our projection against the public builds, the leaderboard top and the goal.</p>
+      <p class="sub">Our projection now and on 22 Dec, against the public builds, the leaderboard top and the goal.</p>
       <div class="chart" data-draw="track"></div>
     </figure>
   </section>
 
   <div class="row r-21">
-    <figure class="panel">
-      <h3>What it takes to reach 35</h3>
-      <p class="sub">Projected score if invsqrt and dqi each got cheaper by the given percent, with chemistry unchanged. The dashed line is the public best, the solid line the goal. The ring marks where matching the public costs would put us.</p>
-      <div class="chart" data-draw="sens"></div>
+    <figure class="panel key">
+      <h3>The dqi failure lottery</h3>
+      <p class="sub">The dqi test draws 102,400 random shots from a seed built from the file's bytes. Every failed shot raises the dqi cost by about 0.4%. Each cell is the score for a number of failed shots (across) and invsqrt Toffolis cut per shot (up). Cells inside the salt line beat V30's 33.93702.</p>
+      <div class="chart" data-draw="lottery"></div>
     </figure>
     <figure class="panel">
-      <h3>Where the gap sits</h3>
-      <p class="sub">Share of the gap behind the public best, by task: the points we would recover by matching its cost on that task alone.</p>
-      <div class="chart" data-draw="donut"></div>
+      <h3>Where the next points are</h3>
+      <p class="sub">What each lever is worth at V30's costs. The last row is a risk, not a lever.</p>
+      <div class="chart" data-draw="levers"></div>
     </figure>
   </div>
 
@@ -206,27 +220,42 @@ window.dash = (() => {
   <p class="sec-sub">Each task scores reference cost over our cost. Lowering any one cost by 1% adds about 0.11 points.</p>
   <div class="tasks" data-draw="tasks"></div>
 
+  <h2 class="sec">How the leaders gained</h2>
+  <p class="sec-sub">Four generations of the invsqrt circuit, profiled the same way. The gains come from rewriting whole blocks, not from tuning gates.</p>
+  <div class="row r-21">
+    <figure class="panel key">
+      <h3>Toffolis per shot by how many inputs a gate serves</h3>
+      <p class="sub">Each cell is one build's Toffolis per shot in one class of gates. Shade is the difference from V30: sunset where a build spends more, blue where it spends less.</p>
+      <div class="chart" data-draw="lineage"></div>
+    </figure>
+    <figure class="panel">
+      <h3>The V30 line, step by step</h3>
+      <p class="sub">invsqrt cost at each public step from R24 to V30.</p>
+      <div class="chart" data-draw="steps"></div>
+    </figure>
+  </div>
+
   <h2 class="sec">Inside invsqrt</h2>
-  <p class="sec-sub">invsqrt holds most of the gap, so it gets the closest look. All figures are mean executed Toffolis per shot over all 3.13 million inputs.</p>
+  <p class="sec-sub">Where V30 still spends Toffolis that most inputs never need, and what cuts it would take to reach 35.</p>
   <div class="row r-11">
     <figure class="panel">
-      <h3>Cost by circuit segment</h3>
-      <p class="sub">Area is Toffolis per shot. Shade is density, Toffolis per 1,000 ops.</p>
+      <h3>Toffolis that serve only small inputs</h3>
+      <p class="sub">The 36.0 Toffolis per shot in gates that act on 4,095 inputs or fewer, by block. Area is Toffolis per shot; sunset marks the blocks that serve the fewest inputs.</p>
       <div class="chart" data-draw="treemap"></div>
     </figure>
     <figure class="panel">
-      <h3>Our extra cost by input class</h3>
-      <p class="sub">Gates grouped by how many inputs they act on, our circuit minus the public one. Right of zero we spend more.</p>
-      <div class="chart" data-draw="lollipop"></div>
+      <h3>What it takes to reach 35</h3>
+      <p class="sub">Projected score if invsqrt and dqi each got cheaper by the given percent, with chemistry unchanged. The dashed line is 34.5, the solid line the goal.</p>
+      <div class="chart" data-draw="sens"></div>
     </figure>
   </div>
 
   <h2 class="sec">dqi and chemistry</h2>
-  <p class="sec-sub">Both sit within 0.14% of the public build. The remaining levers are small and specific.</p>
+  <p class="sec-sub">Both use the public J5 files. Chemistry takes Kaliden's refit; the dqi is identical in every top build.</p>
   <div class="row r-11">
     <figure class="panel">
       <h3>dqi cost builds up stage by stage</h3>
-      <p class="sub">Toffolis per shot added by each decoder stage, in run order. The reverse pass is the single largest step.</p>
+      <p class="sub">Toffolis per shot added by each decoder stage, in run order, profiled on Tony Li's decoder (316,095 per shot). The J5 decoder we ship runs 315,701.</p>
       <div class="chart" data-draw="waterfall"></div>
     </figure>
     <figure class="panel">
@@ -258,28 +287,29 @@ window.dash = (() => {
 
   <footer>
     <div>
-      <p>Costs are local runs of the official verifiers, which match the Kaggle receipts. The public best is the strongest public build, studied as a design reference. Max points is the most an idea could add if it worked fully.</p>
+      <p>Costs are local runs of the official verifiers with the default salt, which match the Kaggle receipts. The leaderboard draws its own salt, so a build's score there can differ, mostly through the dqi failure count. Max points is the most an idea could add if it worked fully.</p>
     </div>
     <div>
-      <p>Sources: <code>docs/next_gains.md</code>, the stage and track docs, and <code>RESEARCH_LOG.md</code> in the OpenPeach repo. Regenerate the data with <code>python3 tools/make_dashboard_data.py</code>.</p>
+      <p>Sources: <code>RESEARCH_LOG.md</code>, <code>docs/next_gains.md</code> and the stage and track docs in the OpenSalt repo. Regenerate the data with <code>python3 tools/make_dashboard_data.py</code>.</p>
     </div>
   </footer>
 </main>
 
 <script>
 // Data files hold {rows, meta}.
-['scoreboard', 'tasks', 'inv_segments', 'inv_classes', 'chem_cost', 'chem_lambda', 'dqi_stages', 'mechanisms'].forEach((id) => {
+['scoreboard', 'tasks', 'inv_strip', 'inv_strip_marks', 'inv_smallx', 'inv_lineage', 'inv_steps', 'dqi_lottery', 'dqi_salts',
+ 'levers', 'chem_cost', 'chem_lambda', 'dqi_stages', 'mechanisms'].forEach((id) => {
   dash.loader(id, {fn: ({answer}) => ({data: answer.rows, meta: answer.meta})});
 });
 const geo = (tasks, cost) => Math.exp(d3.mean(tasks, (t) => Math.log(t.reference_cost / cost(t))));
-dash.calc('overall', {inputs: ['tasks'], fn: (tasks) => {
-  const score = geo(tasks, (t) => t.our_cost), pub = geo(tasks, (t) => t.public_cost), goal = 35.0;
-  return [{score, public_score: pub, gap_to_public: score - pub, goal, to_goal: goal - score}];
+dash.calc('overall', {inputs: ['tasks', 'scoreboard'], fn: (tasks, board) => {
+  const score = geo(tasks, (t) => t.our_cost), goal = 35.0, v30 = board.find((b) => b.build.startsWith('V30')).score;
+  return [{score, v30, vs_v30: score - v30, goal, to_goal: goal - score}];
 }});
 dash.calc('task_scores', {inputs: ['tasks'], fn: (tasks) => {
   const score = geo(tasks, (t) => t.our_cost);
-  return tasks.map((t) => ({task: t.task, ratio: t.reference_cost / t.our_cost, gap_pct: (t.our_cost / t.public_cost - 1) * 100,
-    points_if_matched: score * (Math.cbrt(t.our_cost / t.public_cost) - 1)}));
+  return tasks.map((t) => ({task: t.task, ratio: t.reference_cost / t.our_cost, vs_pct: (t.our_cost / t.public_cost - 1) * 100,
+    per_pct: score * (Math.cbrt(1 / 0.99) - 1)}));
 }});
 dash.calc('mech_counts', {inputs: ['mechanisms'], fn: (m) => ['open', 'done', 'killed'].map((status) => {
   const r = m.filter((x) => x.status === status);
@@ -288,14 +318,21 @@ dash.calc('mech_counts', {inputs: ['mechanisms'], fn: (m) => ['open', 'done', 'k
 </script>
 
 <script>
-// Shared helpers.
-const RAMP = d3.interpolateRgbBasis(['#140b07', '#3d2017', '#844630', '#d47a55', '#ffb088', '#ffe3d3']);
-const ink = (c) => { const {r, g, b} = d3.rgb(c); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 150 ? '#000000' : '#ffffff'; };
+// Palette. Deep ocean for magnitude, sunset for our marks, sand and salt for outlines.
+const C = {bg: '#000000', salt: '#EEEAE2', sand: '#D6BF94', mute: '#BCA986', dim: '#5A5244', rule: '#2A251C',
+  navy: '#03045E', blue: '#0077B6', sun: '#F7B267', coral: '#F4845F', ember: '#F25C54'};
+const OCEAN = ['#03045E', '#023E8A', '#0077B6', '#0096C7', '#00B4D8'];
+const RAMP = d3.interpolateRgbBasis(OCEAN);
+const SUNSET = d3.interpolateRgbBasis(['#2B1D12', '#7A3B2A', '#F25C54', '#F4845F', '#F7B267']);
+// Diverging: deep blue (less than V30), dark sand neutral, sunset (more than V30).
+const DIVERGE = d3.interpolateRgbBasis(['#00B4D8', '#0077B6', '#03045E', '#1C1912', '#7A3B2A', '#F25C54', '#F7B267']);
+const ink = (c) => { const {r, g, b} = d3.rgb(c); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 150 ? C.bg : C.salt; };
 const W = (el) => Math.max(260, Math.floor(el.clientWidth));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const f0 = d3.format(','), f1 = d3.format(',.1f'), f2 = d3.format(',.2f');
+const signed = (v, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
 const TASK_ORDER = ['invsqrt', 'dqi', 'dfthcsos'];
-const TASK_SHADE = {invsqrt: '#ffb088', dqi: '#c8714f', dfthcsos: '#6b3624'};
+const TASK_SHADE = {invsqrt: '#F25C54', dqi: '#0096C7', dfthcsos: '#C98A3E'};   // validated on black
 
 function ready(el, ...ids) {
   const ds = ids.map((id) => dash.data(id));
@@ -344,59 +381,69 @@ function gradientLegend(svg, x, y, w, scale, lo, hi, fmt, title) {
   const id = 'g' + Math.random().toString(36).slice(2, 8);
   const g = svg.append('defs').append('linearGradient').attr('id', id);
   d3.range(0, 1.01, 0.1).forEach((t) => g.append('stop').attr('offset', t).attr('stop-color', scale(lo + t * (hi - lo))));
-  svg.append('rect').attr('x', x).attr('y', y).attr('width', w).attr('height', 8).attr('rx', 4).attr('fill', `url(#${id})`).attr('stroke', '#fff').attr('stroke-width', 1);
+  svg.append('rect').attr('x', x).attr('y', y).attr('width', w).attr('height', 8).attr('rx', 4).attr('fill', `url(#${id})`).attr('stroke', C.sand).attr('stroke-width', 1);
   svg.append('text').attr('x', x).attr('y', y + 22).text(fmt(lo));
   svg.append('text').attr('x', x + w).attr('y', y + 22).attr('text-anchor', 'end').text(fmt(hi));
   if (title) svg.append('text').attr('x', x + w / 2).attr('y', y + 22).attr('text-anchor', 'middle').text(title);
 }
-const segs = () => dash.data('inv_segments').data.map((s) => {
-  const [a, b] = s.ops.split('-').map(Number);
-  return {...s, a, b, dens: (s.toffolis / (b - a)) * 1000};
-});
+// Contour along cell edges where the grid crosses T (grid[i][j], i across, j up).
+function cellContour(grid, X, Y, cw, ch, T) {
+  let p = '';
+  const n = grid.length, m = grid[0].length;
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+    if (grid[i][j] < T) continue;
+    if (i === 0 || grid[i - 1][j] < T) p += `M${X(i)},${Y(j)}V${Y(j) + ch}`;
+    if (i === n - 1 || grid[i + 1][j] < T) p += `M${X(i) + cw},${Y(j)}V${Y(j) + ch}`;
+    if (j === 0 || grid[i][j - 1] < T) p += `M${X(i)},${Y(j) + ch}H${X(i) + cw}`;
+    if (j === m - 1 || grid[i][j + 1] < T) p += `M${X(i)},${Y(j)}H${X(i) + cw}`;
+  }
+  return p;
+}
 </script>
 
 <script>
 // Headline numbers.
 dash.draw('score', (el) => text(el, 'overall', (d) => d[0].score.toFixed(3)));
-dash.draw('gap', (el) => text(el, 'overall', (d) => Math.abs(d[0].gap_to_public).toFixed(3)));
+dash.draw('gap', (el) => text(el, 'overall', (d) => Math.abs(d[0].vs_v30) < 0.0005 ? `Tied (${signed(d[0].vs_v30, 5)})` : signed(d[0].vs_v30, 3)));
 dash.draw('togo', (el) => text(el, 'overall', (d) => d[0].to_goal.toFixed(2)));
 dash.draw('open', (el) => text(el, 'mech_counts', (d) => {
   const o = d.find((r) => r.status === 'open'); return `${o.count}, up to ${o.max_points.toFixed(2)} pts`;
 }));
 dash.draw('killed', (el) => text(el, 'mech_counts', (d) => String(d.find((r) => r.status === 'killed').count)));
 
-// Signature strip: the invsqrt circuit as a density band.
+// Signature strip: V30 as a density band, with the rotation block bracketed.
 dash.draw('strip', (el) => {
-  if (!ready(el, 'inv_segments')) return;
-  const rows = segs(), w = W(el), h = w < 640 ? 54 : 78, total = d3.max(rows, (d) => d.b);
+  const r = ready(el, 'inv_strip', 'inv_strip_marks'); if (!r) return;
+  const [rows, marks] = r, w = W(el), h = w < 640 ? 54 : 78, total = d3.max(rows, (d) => d.b);
   const x = d3.scaleLinear().domain([0, total]).range([0, w]);
-  const c = d3.scaleSequential(RAMP).domain([0, d3.max(rows, (d) => d.dens) * 1.08]);
-  const svg = svgIn(el, w, h + 34, 'Density strip of the invsqrt circuit: ' + rows.map((r) => `${r.segment} ${f1(r.dens)} Toffolis per 1,000 ops`).join(', '));
+  const c = d3.scaleSequential(RAMP).domain([0, d3.max(rows, (d) => d.toffolis)]);
+  const svg = svgIn(el, w, h + 40, `Density strip of the V30 invsqrt circuit, ${f0(total)} ops in ${rows.length} stretches`);
   const tip = tipFor(el);
-  const clipId = 'clip-strip';
-  const clip = svg.append('defs').append('clipPath').attr('id', clipId).append('rect').attr('width', reduced ? w : 0).attr('height', h + 1);
-  const g = svg.append('g').attr('clip-path', `url(#${clipId})`);
-  rows.forEach((r) => {
-    g.append('rect').attr('x', x(r.a)).attr('y', 0).attr('width', x(r.b) - x(r.a)).attr('height', h).attr('fill', c(r.dens));
-  });
-  rows.slice(1).forEach((r) => g.append('line').attr('x1', x(r.a)).attr('x2', x(r.a)).attr('y1', 0).attr('y2', h).attr('stroke', '#000').attr('stroke-width', 2));
-  svg.append('rect').attr('x', 0.5).attr('y', 0.5).attr('width', w - 1).attr('height', h - 1).attr('rx', 10).attr('fill', 'none').attr('stroke', '#fff');
+  const clip = svg.append('defs').append('clipPath').attr('id', 'clip-strip').append('rect').attr('width', reduced ? w : 0).attr('height', h + 1);
+  const g = svg.append('g').attr('clip-path', 'url(#clip-strip)');
+  rows.forEach((d) => g.append('rect').attr('x', x(d.a)).attr('y', 0).attr('width', Math.max(1, x(d.b) - x(d.a)) + 0.6).attr('height', h).attr('fill', c(d.toffolis)));
+  svg.append('rect').attr('x', 0.5).attr('y', 0.5).attr('width', w - 1).attr('height', h - 1).attr('rx', 10).attr('fill', 'none').attr('stroke', C.sand);
   if (!reduced) clip.transition().duration(1400).ease(d3.easeCubicOut).attr('width', w);
-  rows.forEach((r) => {
-    const bw = x(r.b) - x(r.a), label = r.segment;
-    if (measure(svg, [label]) + 10 < bw) svg.append('text').attr('x', x(r.a) + 6).attr('y', h + 18).text(label);
-    svg.append('rect').attr('x', x(r.a)).attr('y', 0).attr('width', bw).attr('height', h + 24).attr('fill', 'transparent')
-      .on('mousemove', (ev) => tip.show(ev, r.segment, `ops ${f0(r.a)} to ${f0(r.b)}`, `${f2(r.toffolis)} Toffolis per shot`, `${f1(r.dens)} per 1,000 ops`))
+  marks.forEach((m) => {
+    const a = x(m.a), b = x(m.b), y = h + 8;
+    svg.append('path').attr('d', `M${a},${y - 4}V${y}H${b}V${y - 4}`).attr('fill', 'none').attr('stroke', C.salt).attr('stroke-width', 1.5);
+    svg.append('text').attr('class', 'w').attr('x', (a + b) / 2).attr('y', y + 18).attr('text-anchor', 'middle').text(m.label);
+  });
+  svg.append('text').attr('x', 2).attr('y', h + 26).text('op 0');
+  svg.append('text').attr('x', w - 2).attr('y', h + 26).attr('text-anchor', 'end').text(`op ${f0(total)}`);
+  rows.forEach((d) => {
+    svg.append('rect').attr('x', x(d.a)).attr('y', 0).attr('width', Math.max(1, x(d.b) - x(d.a))).attr('height', h).attr('fill', 'transparent')
+      .on('mousemove', (ev) => tip.show(ev, `ops ${f0(d.a)} to ${f0(d.b)}`, `${f2(d.toffolis)} Toffolis per shot`, d.small_x ? `${f2(d.small_x)} of them serve only x ≤ 4,095` : null))
       .on('mouseleave', () => tip.hide());
   });
 });
 
-// Score track with staggered labels.
+// Score track with staggered labels; the 22 Dec projection is a hollow mark.
 dash.draw('track', (el) => {
   const r = ready(el, 'scoreboard', 'overall'); if (!r) return;
-  const [rows, [o]] = r, w = W(el), line = 64;
-  const x = d3.scaleLinear().domain([33, 37.5]).range([14, w - 14]);
-  const items = rows.map((d) => ({...d, x: x(d.score), label: `${({'Public 33.68 build': 'Public build', 'Public 33.805 build': 'Public best'})[d.build] || d.build.replace(' (expected)', '')} ${d.score.toFixed(3)}`})).sort((a, b) => a.x - b.x);
+  const [rows, [o]] = r, w = W(el), line = 64, lo = 33.5, hi = 37.5;
+  const x = d3.scaleLinear().domain([lo, hi]).range([14, w - 14]);
+  const items = rows.map((d) => ({...d, x: x(d.score), label: `${d.build} ${d.score.toFixed(3)}`})).sort((a, b) => a.x - b.x);
   const svg0 = svgIn(el, w, 10, '');
   items.forEach((d) => { d.tw = measure(svg0, [d.label]); });
   svg0.remove();
@@ -409,33 +456,212 @@ dash.draw('track', (el) => {
   const h = line + 44 + ends.length * 20;
   const svg = svgIn(el, w, h, 'Score track: ' + rows.map((d) => `${d.build} ${d.score}`).join(', ') + `; goal ${o.goal}`);
   const tip = tipFor(el);
-  svg.append('line').attr('x1', x(33)).attr('x2', x(37.5)).attr('y1', line).attr('y2', line).attr('stroke', '#fff');
-  d3.range(33, 37.6, 0.5).forEach((t) => {
+  svg.append('line').attr('x1', x(lo)).attr('x2', x(hi)).attr('y1', line).attr('y2', line).attr('stroke', C.sand);
+  d3.range(lo, hi + 0.01, 0.5).forEach((t) => {
     const major = Number.isInteger(t);
-    svg.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', line - (major ? 6 : 3)).attr('y2', line).attr('stroke', '#fff');
+    svg.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', line - (major ? 6 : 3)).attr('y2', line).attr('stroke', C.sand);
     if (major) svg.append('text').attr('x', x(t)).attr('y', line - 12).attr('text-anchor', 'middle').text(t);
   });
-  svg.append('line').attr('x1', x(o.goal)).attr('x2', x(o.goal)).attr('y1', 6).attr('y2', h - 6).attr('stroke', '#fff').attr('stroke-dasharray', '2 4');
+  svg.append('line').attr('x1', x(o.goal)).attr('x2', x(o.goal)).attr('y1', 6).attr('y2', h - 6).attr('stroke', C.salt).attr('stroke-dasharray', '2 4');
   svg.append('text').attr('class', 'w').attr('x', x(o.goal) + 8).attr('y', 14).text(`Goal ${o.goal.toFixed(1)}`);
-  const ours = items.find((d) => d.kind === 'ours');
-  svg.append('rect').attr('x', x(33)).attr('y', line - 3).attr('width', ours.x - x(33)).attr('height', 6).attr('rx', 3).attr('fill', '#ffb088');
+  const ours = items.find((d) => d.kind === 'ours'), past = items.find((d) => d.kind === 'history');
+  if (past) svg.append('rect').attr('x', past.x).attr('y', line - 3).attr('width', ours.x - past.x).attr('height', 6).attr('rx', 3).attr('fill', C.sun);
   items.forEach((d) => {
     if (d.kind !== 'ours') {
       const ly = line + 30 + d.lvl * 20;
-      svg.append('line').attr('x1', d.x).attr('x2', d.x).attr('y1', line + 8).attr('y2', ly - 12).attr('stroke', '#5a5a5a');
+      svg.append('line').attr('x1', d.x).attr('x2', d.x).attr('y1', line + 8).attr('y2', ly - 12).attr('stroke', C.dim);
       svg.append('text').attr('x', d.lx).attr('y', ly).text(d.label);
     }
   });
   items.forEach((d) => {
-    const isOurs = d.kind === 'ours';
+    const isOurs = d.kind === 'ours', isPast = d.kind === 'history';
     svg.append('circle').attr('cx', d.x).attr('cy', line).attr('r', isOurs ? 9 : 6)
-      .attr('fill', isOurs ? '#ffb088' : '#000').attr('stroke', '#fff').attr('stroke-width', isOurs ? 2.5 : 1.5);
+      .attr('fill', isOurs ? C.sun : C.bg).attr('stroke', isPast ? C.sun : C.salt).attr('stroke-width', isOurs ? 2.5 : 1.5);
     svg.append('circle').attr('cx', d.x).attr('cy', line).attr('r', 16).attr('fill', 'transparent')
-      .on('mousemove', (ev) => tip.show(ev, `${d.build}: ${d.score.toFixed(5)}`, `${(d.score - o.goal >= 0 ? '+' : '−')}${Math.abs(d.score - o.goal).toFixed(3)} against the goal`))
+      .on('mousemove', (ev) => tip.show(ev, `${d.build}: ${d.score.toFixed(5)}`, `${signed(d.score - o.goal, 3)} against the goal`))
       .on('mouseleave', () => tip.hide());
   });
-  svg.append('text').attr('class', 'w').attr('x', Math.max(0, ours.x - 6)).attr('y', line + 30 + (ends.length) * 20).style('font-weight', 500)
-    .text(`OpenPeach ${ours.score.toFixed(3)}`);
+  svg.append('text').attr('class', 'w').attr('x', Math.max(0, ours.x - 6)).attr('y', line + 30 + ends.length * 20).style('font-weight', 500)
+    .text(`OpenSalt ${ours.score.toFixed(3)}`);
+});
+
+// The dqi failure lottery: score by failed dqi shots (across) and invsqrt Toffolis cut per shot (up).
+dash.draw('lottery', (el) => {
+  const r = ready(el, 'tasks', 'dqi_lottery', 'dqi_salts', 'overall'); if (!r) return;
+  const [tasks, R, salts, [o]] = r, ks = R.map((d) => d.k), cuts = d3.range(0, 24.1, 2);
+  const inv = tasks.find((t) => t.task === 'invsqrt'), r0 = R[0].R;
+  const score = (k, s) => geo(tasks, (t) => t.task === 'invsqrt' ? t.our_cost - inv.qubits * s : t.task === 'dqi' ? t.our_cost * R[k].R / r0 : t.our_cost);
+  const grid = ks.map((k) => cuts.map((s) => score(k, s)));
+  const w = W(el), ml = 46, mr = 6, mt = 8;
+  const cw = (w - ml - mr) / ks.length, ch = Math.max(16, Math.min(26, cw * 0.5)), gh = ch * cuts.length, h = mt + gh + 100;
+  const lo = d3.min(grid.flat()), hi = d3.max(grid.flat());
+  const c = d3.scaleSequential(RAMP).domain([lo, hi]);
+  const svg = svgIn(el, w, h, 'Heatmap of projected score by failed dqi shots and invsqrt Toffolis cut per shot');
+  const tip = tipFor(el);
+  const X = (i) => ml + i * cw, Y = (j) => mt + gh - (j + 1) * ch;
+  ks.forEach((k, i) => cuts.forEach((s, j) => {
+    const v = grid[i][j], beats = v > o.v30;
+    svg.append('rect').attr('x', X(i) + 0.5).attr('y', Y(j) + 0.5).attr('width', cw - 1).attr('height', ch - 1).attr('rx', 3).attr('fill', c(v))
+      .on('mousemove', (ev) => tip.show(ev, `Score ${v.toFixed(4)}`, `${k} failed dqi shot${k === 1 ? '' : 's'}, ${s} Toffolis cut per shot`,
+        `${signed(v - o.v30, 4)} against V30's 33.93702`, `dqi penalty R = ${R[i].R.toFixed(4)}`))
+      .on('mouseleave', () => tip.hide());
+    if (cw > 52 && ch > 18) svg.append('text').attr('x', X(i) + cw / 2).attr('y', Y(j) + ch / 2).attr('dy', '0.35em').attr('text-anchor', 'middle')
+      .style('fill', beats ? C.salt : ink(c(v))).style('opacity', beats ? 1 : 0.7).style('font-size', '11px').style('pointer-events', 'none').text(v.toFixed(3));
+  }));
+  svg.append('path').attr('d', cellContour(grid, X, Y, cw, ch, o.v30 + 1e-9)).attr('fill', 'none').attr('stroke', C.salt).attr('stroke-width', 2.5).attr('stroke-linecap', 'round');
+  salts.forEach((s) => {
+    const i = ks.indexOf(s.failures); if (i < 0) return;
+    const cx = X(i) + cw / 2, cy = Y(0) + ch / 2;
+    svg.append('circle').attr('cx', cx).attr('cy', cy + ch / 2 + 14).attr('r', 5).attr('fill', C.sun).attr('stroke', C.bg).attr('stroke-width', 2);
+  });
+  ks.forEach((k, i) => svg.append('text').attr('x', X(i) + cw / 2).attr('y', mt + gh + 36).attr('text-anchor', 'middle').text(k));
+  cuts.forEach((s, j) => { if (s % 4 === 0) svg.append('text').attr('x', ml - 8).attr('y', Y(j) + ch / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(s); });
+  svg.append('text').attr('class', 'w').attr('x', ml).attr('y', mt + gh + 56).text('failed dqi shots out of 102,400 →');
+  svg.append('text').attr('class', 'w').attr('transform', `translate(10,${mt + gh / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('invsqrt Toffolis cut per shot →');
+  gradientLegend(svg, ml, mt + gh + 74, Math.min(260, w - ml - mr), c, lo, hi, (v) => v.toFixed(2), 'score');
+  const p = document.createElement('p'); p.className = 'note';
+  const sd = salts.map((s) => `${s.salt} salt: ${s.failures} failed`).join(', ');
+  p.innerHTML = `<b>Measured on the shipped dqi:</b> ${sd} (dots). One failed shot costs about as much as 7.5 invsqrt Toffolis per shot.`;
+  el.appendChild(p);
+});
+
+// Levers: what each one is worth, with the dqi risk to the left of zero.
+dash.draw('levers', (el) => {
+  const r = ready(el, 'levers'); if (!r) return;
+  const rows = r[0], w = W(el), rowH = 58, bar = 12;
+  const lim = d3.max(rows, (d) => Math.abs(d.points)) * 1.15;
+  const x = d3.scaleLinear().domain([-lim, lim]).range([0, w]);
+  const svg = svgIn(el, w, rows.length * rowH + 30, 'Bar chart of points per lever: ' + rows.map((d) => `${d.lever} ${d.points}`).join(', '));
+  const tip = tipFor(el);
+  rows.forEach((d, i) => {
+    const y = i * rowH, neg = d.points < 0;
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', y + 20).attr('y2', y + 40).attr('stroke', C.sand);
+    svg.append('text').attr('class', 'w').attr('x', 0).attr('y', y + 14).text(d.lever).call((t) => {
+      if (t.node().getComputedTextLength() > w) t.style('font-size', '11px');
+    });
+    const x0 = Math.min(x(0), x(d.points)), bw = Math.abs(x(d.points) - x(0));
+    svg.append('rect').attr('x', x0).attr('y', y + 24).attr('width', Math.max(2, bw)).attr('height', bar).attr('rx', 4)
+      .attr('fill', neg ? C.bg : d.points > 0.04 ? C.coral : C.sun).attr('stroke', neg ? C.ember : C.salt).attr('stroke-width', neg ? 1.5 : 1)
+      .attr('stroke-dasharray', neg ? '3 2' : null);
+    svg.append('text').attr('class', 'w').attr('x', neg ? x0 - 6 : x0 + bw + 6).attr('y', y + 24 + bar / 2).attr('dy', '0.35em')
+      .attr('text-anchor', neg ? 'end' : 'start').text(signed(d.points, 3));
+    svg.append('rect').attr('x', 0).attr('y', y).attr('width', w).attr('height', rowH).attr('fill', 'transparent')
+      .on('mousemove', (ev) => tip.show(ev, d.lever, `${signed(d.points, 4)} points`, neg ? 'a risk on each new file: the test redraws' : 'at V30 costs'))
+      .on('mouseleave', () => tip.hide());
+  });
+  svg.append('text').attr('x', x(0)).attr('y', rows.length * rowH + 20).attr('text-anchor', 'middle').text('0 points');
+});
+
+// Task cards.
+dash.draw('tasks', (el) => {
+  const r = ready(el, 'tasks', 'task_scores'); if (!r) return;
+  const [tasks, scores] = r;
+  const what = {invsqrt: 'Applies a phase of 1/√x to every input', dqi: 'Syndrome decoding for decoded quantum interferometry', dfthcsos: 'Chemistry block encoding, scored on λ, T and qubits'};
+  const src = {invsqrt: 'V30 (lijiancheng123)', dqi: 'J5 / M15 (Ertuğrul Özer)', dfthcsos: 'J5, Kaliden v7 refit'};
+  const cost = (task, v) => task === 'dqi' ? d3.format('.5~e')(v).replace('e+', ' × 10^') : task === 'dfthcsos' ? f2(v) : f2(v);
+  TASK_ORDER.forEach((name) => {
+    const t = tasks.find((d) => d.task === name), s = scores.find((d) => d.task === name);
+    const card = document.createElement('article'); card.className = 'task';
+    card.innerHTML = `<h3 class="task-name"><i></i><span></span></h3><p class="task-what"></p><div class="task-ratio"></div>
+      <div class="task-vs"><span>Against V30</span><b></b></div><dl></dl>`;
+    card.querySelector('.task-name i').style.background = TASK_SHADE[name];
+    card.querySelector('.task-name span').textContent = name;
+    card.querySelector('.task-what').textContent = what[name];
+    const ratio = card.querySelector('.task-ratio');
+    ratio.textContent = s.ratio.toFixed(2) + '×';
+    const sm = document.createElement('small'); sm.textContent = 'cheaper than reference'; ratio.appendChild(sm);
+    card.querySelector('.task-vs b').textContent = Math.abs(s.vs_pct) < 1e-6 ? 'same file' : `${signed(s.vs_pct, 7)}% cost`;
+    const dl = card.querySelector('dl');
+    [['Our cost', cost(name, t.our_cost)], ['Circuit', src[name]], ['Qubits', f0(t.qubits)],
+     [name === 'dfthcsos' ? 'T count' : 'Toffolis per shot', f1(t.toffolis)], ['1% cheaper adds', '+' + s.per_pct.toFixed(3) + ' pts']].forEach(([k, v]) => {
+      const div = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v;
+      div.append(dt, dd); dl.appendChild(div);
+    });
+    el.appendChild(card);
+  });
+});
+
+// Lineage heatmap: builds (rows) by input class (columns), shaded by the difference from V30.
+dash.draw('lineage', (el) => {
+  const r = ready(el, 'inv_lineage'); if (!r) return;
+  const rows = r[0], v30 = rows.find((d) => d.step === 'V30');
+  const cols = [['x_small', 'x ≤ 4,095 only'], ['lt1', 'under 1%'], ['lt10', '1 to 10%'], ['lt50', '10 to 50%'], ['ge50', 'over 50%'], ['toffolis', 'All']];
+  const w = W(el), ml = Math.min(150, w * 0.28), top = 40, ch = 62, cw = (w - ml) / cols.length;
+  const diffs = rows.flatMap((d) => cols.slice(0, -1).map(([k]) => d[k] - v30[k]));
+  const lim = d3.max(diffs, Math.abs);
+  const c = (v) => DIVERGE(0.5 + Math.max(-1, Math.min(1, v / lim)) / 2);
+  const svg = svgIn(el, w, top + rows.length * ch + 60, 'Heatmap of Toffolis per shot by build and input class, shaded by difference from V30');
+  const tip = tipFor(el);
+  svg.append('text').attr('x', ml).attr('y', 12).text('share of inputs a gate acts on →');
+  cols.forEach(([, label], j) => svg.append('text').attr('class', 'w').attr('x', ml + j * cw + cw / 2).attr('y', top - 8).attr('text-anchor', 'middle').style('font-size', cw < 80 ? '11px' : '12px').text(label));
+  rows.forEach((d, i) => {
+    const y0 = top + i * ch;
+    svg.append('text').attr('class', 'w').attr('x', 0).attr('y', y0 + ch / 2 - 4).style('font-weight', d === v30 ? 600 : 400).text(d.step);
+    svg.append('text').attr('x', 0).attr('y', y0 + ch / 2 + 12).style('font-size', '11px').text(`${f0(Math.round(d.cost))} cost`);
+    cols.forEach(([k, label], j) => {
+      const diff = d[k] - v30[k], isTotal = k === 'toffolis';
+      const fill = isTotal ? C.bg : c(diff), col = isTotal ? C.salt : ink(fill);
+      const x0 = ml + j * cw + 2, bw = cw - 4, bh = ch - 4;
+      svg.append('rect').attr('x', x0).attr('y', y0 + 2).attr('width', bw).attr('height', bh).attr('rx', 8).attr('fill', fill)
+        .attr('stroke', isTotal ? C.salt : d === v30 ? C.sand : C.bg).attr('stroke-width', isTotal ? 1 : d === v30 ? 1.5 : 1)
+        .on('mousemove', (ev) => tip.show(ev, `${d.step}, ${label}`, `${f1(d[k])} Toffolis per shot`, d === v30 ? 'the reference row' : `${signed(diff, 1)} against V30`))
+        .on('mouseleave', () => tip.hide());
+      svg.append('text').attr('x', x0 + 10).attr('y', y0 + 24).style('fill', col).style('font-size', bw < 70 ? '13px' : '16px').style('pointer-events', 'none').text(f1(d[k]));
+      if (d !== v30 && bw > 56) svg.append('text').attr('x', x0 + 10).attr('y', y0 + 42).style('fill', col).style('opacity', 0.85).style('font-size', '11px').style('pointer-events', 'none').text(signed(diff, 1));
+    });
+  });
+  const gy = top + rows.length * ch + 22, gw = Math.min(280, w - ml);
+  gradientLegend(svg, ml, gy, gw, (v) => c(v), -lim, lim, (v) => signed(v, 0), 'Toffolis per shot against V30');
+});
+
+// The V30 line as a dot plot: each step's cost, joined to the step before (no zero baseline, so no bars).
+dash.draw('steps', (el) => {
+  const r = ready(el, 'inv_steps'); if (!r) return;
+  const rows = r[0], w = W(el), rowH = 62, top = 8;
+  const x = d3.scaleLinear().domain([d3.min(rows, (d) => d.cost) - 60, d3.max(rows, (d) => d.cost) + 60]).nice().range([10, w - 10]);
+  const H = top + rows.length * rowH + 30;
+  const svg = svgIn(el, w, H, 'Dot plot of invsqrt cost from R24 to V30: ' + rows.map((d) => `${d.step} ${d.cost}`).join(', '));
+  const tip = tipFor(el);
+  x.ticks(4).forEach((t) => {
+    svg.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', top).attr('y2', top + rows.length * rowH).attr('stroke', C.rule);
+    svg.append('text').attr('x', x(t)).attr('y', H - 8).attr('text-anchor', 'middle').text(f0(t));
+  });
+  rows.forEach((d, i) => {
+    const y = top + i * rowH + 40, prev = rows[i - 1], last = i === rows.length - 1;
+    svg.append('text').attr('class', 'w').attr('x', 0).attr('y', y - 22).style('font-weight', last ? 600 : 400).text(d.step);
+    if (prev) {
+      svg.append('line').attr('x1', x(prev.cost)).attr('x2', x(d.cost)).attr('y1', y - rowH).attr('y2', y).attr('stroke', C.sand).attr('stroke-dasharray', '3 3');
+    }
+    svg.append('circle').attr('cx', x(d.cost)).attr('cy', y).attr('r', last ? 8 : 6).attr('fill', last ? C.coral : OCEAN[2]).attr('stroke', C.salt).attr('stroke-width', 1.5);
+    const lab = prev ? `${f0(Math.round(d.cost))}  ${signed(d.cost - prev.cost, 0)}` : f0(Math.round(d.cost));
+    const lw = measure(svg, [lab]), right = x(d.cost) + 14 + lw < w;
+    svg.append('text').attr('class', last ? 'w' : null).attr('x', right ? x(d.cost) + 14 : x(d.cost) - 14).attr('y', y).attr('dy', '0.35em')
+      .attr('text-anchor', right ? 'start' : 'end').text(lab);
+    svg.append('rect').attr('x', 0).attr('y', y - rowH + 18).attr('width', w).attr('height', rowH).attr('fill', 'transparent')
+      .on('mousemove', (ev) => tip.show(ev, `${d.step}: ${f2(d.cost)}`, d.why, prev ? `${signed((d.cost / prev.cost - 1) * 100, 2)}% on the step before` : null))
+      .on('mouseleave', () => tip.hide());
+  });
+});
+
+// Treemap of V30's small-input Toffolis by block.
+dash.draw('treemap', (el) => {
+  const r = ready(el, 'inv_smallx'); if (!r) return;
+  const rows = r[0], w = W(el), h = w < 520 ? 280 : 320;
+  const lg = d3.scaleLog().domain([3, 4095]).range([1, 0]);   // fewer inputs served = brighter sunset
+  const fillOf = (d) => SUNSET(0.12 + 0.88 * lg(Math.max(3, d.max_inputs)));
+  const root = d3.treemap().size([w, h]).paddingInner(3).round(true)(d3.hierarchy({children: rows}).sum((d) => d.toffolis || 0).sort((a, b) => b.value - a.value));
+  const svg = svgIn(el, w, h + 40, 'Treemap of V30 small-input Toffolis per shot by block: ' + rows.map((d) => `${d.block} ${d.toffolis}`).join(', '));
+  const tip = tipFor(el);
+  root.leaves().forEach((n) => {
+    const d = n.data, bw = n.x1 - n.x0, bh = n.y1 - n.y0, fill = fillOf(d), col = ink(fill);
+    svg.append('rect').attr('x', n.x0 + 0.5).attr('y', n.y0 + 0.5).attr('width', bw - 1).attr('height', bh - 1).attr('rx', 6).attr('fill', fill).attr('stroke', C.sand)
+      .on('mousemove', (ev) => tip.show(ev, d.block, `${f2(d.toffolis)} Toffolis per shot`, `acts on at most ${f0(d.max_inputs)} inputs`, `ops ${d.ops}`))
+      .on('mouseleave', () => tip.hide());
+    const nameFits = measure(svg, [d.block], '12.5px') + 18 < bw && bh > 44;
+    if (nameFits) svg.append('text').attr('x', n.x0 + 9).attr('y', n.y0 + 19).style('fill', col).style('font-size', '12.5px').style('font-weight', 500).style('pointer-events', 'none').text(d.block);
+    if (bw > 34 && bh > 22) svg.append('text').attr('x', n.x0 + 9).attr('y', nameFits ? n.y0 + 36 : n.y0 + bh / 2 + 4).style('fill', col).style('pointer-events', 'none').text(f1(d.toffolis));
+  });
+  gradientLegend(svg, 0, h + 14, Math.min(260, w), (v) => SUNSET(v), 0.12, 1, (v) => v < 0.5 ? '4,095 inputs' : '3 inputs', 'serves at most');
 });
 
 // What-it-takes heatmap.
@@ -445,8 +671,9 @@ dash.draw('sens', (el) => {
   const score = (a, b) => geo(tasks, (t) => t.our_cost * (t.task === 'invsqrt' ? 1 - a / 100 : t.task === 'dqi' ? 1 - b / 100 : 1));
   const grid = steps.map((a) => steps.map((b) => score(a, b)));
   const w = W(el), ml = 46, mr = 6, mt = 6;
-  const cw = (w - ml - mr) / n, ch = Math.max(14, Math.min(24, cw * 0.72)), gh = ch * n, h = mt + gh + 96;
-  const c = d3.scaleSequential(RAMP).domain([33.5, 35.7]);
+  const cw = (w - ml - mr) / n, ch = Math.max(12, Math.min(20, cw * 0.72)), gh = ch * n, h = mt + gh + 96;
+  const lo = grid[0][0], hi = grid[n - 1][n - 1];
+  const c = d3.scaleSequential(RAMP).domain([lo, hi]);
   const svg = svgIn(el, w, h, 'Heatmap of projected score by percent cut on invsqrt (x) and dqi (y)');
   const tip = tipFor(el);
   const X = (i) => ml + i * cw, Y = (j) => mt + gh - (j + 1) * ch;
@@ -456,139 +683,20 @@ dash.draw('sens', (el) => {
       .on('mousemove', (ev) => tip.show(ev, `Score ${v.toFixed(3)}`, `invsqrt ${a}% cheaper, dqi ${b}% cheaper`, v >= 35 ? 'Reaches the goal' : `${(35 - v).toFixed(2)} short of the goal`))
       .on('mouseleave', () => tip.hide());
   }));
-  [[33.80525, '4 3', 1.5], [35, null, 2.5]].forEach(([T, dash_, sw]) => {
+  [[34.5, '4 3', 1.5], [35, null, 2.5]].forEach(([T, dash_, sw]) => {
     let p = '';
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
       if (grid[i][j] < T) continue;
       if (i > 0 && grid[i - 1][j] < T) p += `M${X(i)},${Y(j)}V${Y(j) + ch}`;
       if (j > 0 && grid[i][j - 1] < T) p += `M${X(i)},${Y(j) + ch}H${X(i) + cw}`;
     }
-    svg.append('path').attr('d', p).attr('fill', 'none').attr('stroke', '#fff').attr('stroke-width', sw).attr('stroke-linecap', 'round').attr('stroke-dasharray', dash_);
+    svg.append('path').attr('d', p).attr('fill', 'none').attr('stroke', C.salt).attr('stroke-width', sw).attr('stroke-linecap', 'round').attr('stroke-dasharray', dash_);
   });
-  const inv = tasks.find((t) => t.task === 'invsqrt'), dq = tasks.find((t) => t.task === 'dqi');
-  const pa = (1 - inv.public_cost / inv.our_cost) * 100, pb = (1 - dq.public_cost / dq.our_cost) * 100;
-  const px = ml + (pa / 0.5 + 0.5) * cw, py = mt + gh - (pb / 0.5 + 0.5) * ch;
-  svg.append('circle').attr('cx', px).attr('cy', py).attr('r', 6).attr('fill', 'none').attr('stroke', '#000').attr('stroke-width', 4);
-  svg.append('circle').attr('cx', px).attr('cy', py).attr('r', 6).attr('fill', 'none').attr('stroke', '#fff').attr('stroke-width', 2);
-  steps.forEach((s, i) => { if (s % 1 === 0) svg.append('text').attr('x', X(i) + cw / 2).attr('y', mt + gh + 16).attr('text-anchor', 'middle').text(s + '%'); });
+  steps.forEach((s, i) => { if (s % 2 === 0) svg.append('text').attr('x', X(i) + cw / 2).attr('y', mt + gh + 16).attr('text-anchor', 'middle').text(s + '%'); });
   steps.forEach((s, j) => { if (s % 2 === 0) svg.append('text').attr('x', ml - 8).attr('y', Y(j) + ch / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(s + '%'); });
   svg.append('text').attr('class', 'w').attr('x', ml).attr('y', mt + gh + 36).text('invsqrt cheaper by →');
   svg.append('text').attr('class', 'w').attr('transform', `translate(10,${mt + gh / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('dqi cheaper by →');
-  gradientLegend(svg, ml, mt + gh + 56, Math.min(280, w - ml - mr), c, 33.5, 35.7, (v) => v.toFixed(1), 'score');
-});
-
-// Donut of the gap by task.
-dash.draw('donut', (el) => {
-  const r = ready(el, 'task_scores', 'overall'); if (!r) return;
-  const rows = TASK_ORDER.map((t) => r[0].find((d) => d.task === t)), total = d3.sum(rows, (d) => d.points_if_matched), gap = Math.abs(r[1][0].gap_to_public);
-  const w = W(el), size = Math.min(w, 250), R = size / 2;
-  const svg = svgIn(el, w, size, 'Donut of points recoverable per task: ' + rows.map((d) => `${d.task} ${d.points_if_matched.toFixed(4)}`).join(', '));
-  const tip = tipFor(el);
-  const g = svg.append('g').attr('transform', `translate(${w / 2},${R})`);
-  const arcs = d3.pie().sort(null).value((d) => d.points_if_matched)(rows);
-  const arc = d3.arc().innerRadius(R * 0.64).outerRadius(R - 2).cornerRadius(3);
-  g.selectAll('path').data(arcs).join('path').attr('d', arc).attr('fill', (d) => TASK_SHADE[d.data.task]).attr('stroke', '#fff').attr('stroke-width', 1.5)
-    .on('mousemove', (ev, d) => tip.show(ev, `${d.data.task}: +${d.data.points_if_matched.toFixed(4)} points`, `${(d.data.points_if_matched / total * 100).toFixed(1)}% of the gap`, `cost ${d.data.gap_pct.toFixed(3)}% above public`))
-    .on('mouseleave', () => tip.hide());
-  g.append('text').attr('class', 'w').attr('text-anchor', 'middle').attr('dy', '0.1em').style('font-size', `${Math.round(R * 0.34)}px`).style('font-weight', 300).style('letter-spacing', '-0.04em').text(gap.toFixed(3));
-  g.append('text').attr('text-anchor', 'middle').attr('dy', '1.9em').text('point gap');
-  const lg = document.createElement('div'); lg.className = 'legend';
-  rows.forEach((d) => {
-    const row = document.createElement('div');
-    const sw = document.createElement('i'); sw.style.background = TASK_SHADE[d.task];
-    const name = document.createElement('span'); name.textContent = d.task;
-    const v = document.createElement('span'); v.className = 'v'; v.textContent = '+' + d.points_if_matched.toFixed(4);
-    const p = document.createElement('span'); p.className = 'p'; p.textContent = (d.points_if_matched / total * 100).toFixed(0) + '%';
-    row.append(sw, name, v, p); lg.appendChild(row);
-  });
-  el.appendChild(lg);
-});
-
-// Task cards.
-dash.draw('tasks', (el) => {
-  const r = ready(el, 'tasks', 'task_scores'); if (!r) return;
-  const [tasks, scores] = r;
-  const what = {invsqrt: 'Applies a phase of 1/√x to every input', dqi: 'Syndrome decoding for decoded quantum interferometry', dfthcsos: 'Chemistry block encoding, scored on λ, T and qubits'};
-  const cost = (task, v) => task === 'dqi' ? d3.format('.4~e')(v).replace('e+', ' × 10^') : task === 'dfthcsos' ? f0(Math.round(v)) : f2(v);
-  const maxGap = 1.5;
-  TASK_ORDER.forEach((name) => {
-    const t = tasks.find((d) => d.task === name), s = scores.find((d) => d.task === name);
-    const card = document.createElement('article'); card.className = 'task';
-    card.innerHTML = `<h3 class="task-name"></h3><p class="task-what"></p>
-      <div class="task-ratio"></div>
-      <div class="gapmeter"><div class="gapmeter-label"><span>Cost above the public best</span><b></b></div><svg width="100%" height="10" role="img"></svg></div>
-      <dl></dl>`;
-    card.querySelector('.task-name').textContent = name;
-    card.querySelector('.task-what').textContent = what[name];
-    const ratio = card.querySelector('.task-ratio');
-    ratio.textContent = s.ratio.toFixed(2) + '×';
-    const sm = document.createElement('small'); sm.textContent = 'cheaper than reference'; ratio.appendChild(sm);
-    card.querySelector('.gapmeter b').textContent = '+' + s.gap_pct.toFixed(3) + '%';
-    const svgEl = card.querySelector('svg'); svgEl.setAttribute('aria-label', `Gap ${s.gap_pct.toFixed(3)}% on a 0 to ${maxGap}% scale`);
-    const ns = 'http://www.w3.org/2000/svg';
-    const track = document.createElementNS(ns, 'rect');
-    Object.entries({x: 0.5, y: 0.5, width: '99%', height: 9, rx: 4.5, fill: 'none', stroke: '#fff'}).forEach(([k, v]) => track.setAttribute(k, v));
-    const bar = document.createElementNS(ns, 'rect');
-    Object.entries({x: 2, y: 2, width: Math.max(4, (s.gap_pct / maxGap) * 96) + '%', height: 6, rx: 3, fill: '#ffb088'}).forEach(([k, v]) => bar.setAttribute(k, v));
-    svgEl.append(track, bar);
-    const dl = card.querySelector('dl');
-    [['Our cost', cost(name, t.our_cost)], ['Public best', cost(name, t.public_cost)], ['Qubits', f0(t.qubits)],
-     [name === 'dfthcsos' ? 'T count' : 'Toffolis per shot', f1(t.toffolis)], ['Points if matched', '+' + s.points_if_matched.toFixed(4)]].forEach(([k, v]) => {
-      const div = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v;
-      div.append(dt, dd); dl.appendChild(div);
-    });
-    el.appendChild(card);
-  });
-});
-
-// Treemap of invsqrt segments.
-dash.draw('treemap', (el) => {
-  if (!ready(el, 'inv_segments')) return;
-  const rows = segs(), w = W(el), h = w < 520 ? 280 : 320;
-  const c = d3.scaleSequential(RAMP).domain([0, d3.max(rows, (d) => d.dens) * 1.08]);
-  const root = d3.treemap().size([w, h]).paddingInner(3).round(true)(d3.hierarchy({children: rows}).sum((d) => d.toffolis || 0).sort((a, b) => b.value - a.value));
-  const svg = svgIn(el, w, h + 40, 'Treemap of invsqrt Toffolis per shot by segment: ' + rows.map((r) => `${r.segment} ${r.toffolis}`).join(', '));
-  const tip = tipFor(el);
-  root.leaves().forEach((n) => {
-    const d = n.data, bw = n.x1 - n.x0, bh = n.y1 - n.y0, fill = c(d.dens), col = ink(fill);
-    svg.append('rect').attr('x', n.x0 + 0.5).attr('y', n.y0 + 0.5).attr('width', bw - 1).attr('height', bh - 1).attr('rx', 6).attr('fill', fill).attr('stroke', '#fff')
-      .on('mousemove', (ev) => tip.show(ev, d.segment, `${f2(d.toffolis)} Toffolis per shot`, `${f1(d.dens)} per 1,000 ops`, `ops ${f0(d.a)} to ${f0(d.b)}`))
-      .on('mouseleave', () => tip.hide());
-    const nameFits = measure(svg, [d.segment], '13px') + 20 < bw && bh > 46;
-    if (nameFits) svg.append('text').attr('x', n.x0 + 10).attr('y', n.y0 + 20).style('fill', col).style('font-size', '13px').style('font-weight', 500).style('pointer-events', 'none').text(d.segment);
-    if (bw > 44 && bh > 24) svg.append('text').attr('x', n.x0 + 10).attr('y', nameFits ? n.y0 + 38 : n.y0 + bh / 2 + 4).style('fill', col).style('pointer-events', 'none').text(f1(d.toffolis));
-  });
-  gradientLegend(svg, 0, h + 14, Math.min(260, w), c, 0, d3.max(rows, (d) => d.dens) * 1.08, (v) => f0(Math.round(v)), 'per 1,000 ops');
-});
-
-// Lollipop of our extra Toffolis by input class.
-dash.draw('lollipop', (el) => {
-  const r = ready(el, 'inv_classes'); if (!r) return;
-  const rows = r[0].map((d) => ({...d, diff: d.ours - d.public_q33})), w = W(el), rowH = 62;
-  const svg = svgIn(el, w, rows.length * rowH + 40, 'Lollipop chart of our Toffolis per shot minus the public circuit, by input class');
-  const tip = tipFor(el);
-  const lim = Math.ceil(d3.max(rows, (d) => Math.abs(d.diff)) / 5) * 5;
-  const x = d3.scaleLinear().domain([-lim, lim]).range([12, w - 12]);
-  const total = d3.sum(rows, (d) => d.diff);
-  [-lim, -lim / 2, 0, lim / 2, lim].forEach((t) => {
-    svg.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', 6).attr('y2', rows.length * rowH + 4).attr('stroke', t === 0 ? '#fff' : '#2a2a2a');
-    svg.append('text').attr('x', x(t)).attr('y', rows.length * rowH + 22).attr('text-anchor', 'middle').text((t > 0 ? '+' : t < 0 ? '−' : '') + Math.abs(t));
-  });
-  rows.forEach((d, i) => {
-    const y = i * rowH + 40, worse = d.diff > 0;
-    svg.append('text').attr('class', 'w').attr('x', 12).attr('y', i * rowH + 18).text(d.input_class);
-    svg.append('text').attr('x', w - 12).attr('y', i * rowH + 18).attr('text-anchor', 'end').text(`${f1(d.ours)} vs ${f1(d.public_q33)}`);
-    svg.append('line').attr('x1', x(0)).attr('x2', x(d.diff)).attr('y1', y).attr('y2', y).attr('stroke', worse ? '#ffb088' : '#fff').attr('stroke-width', 2);
-    svg.append('circle').attr('cx', x(d.diff)).attr('cy', y).attr('r', 7).attr('fill', worse ? '#ffb088' : '#000').attr('stroke', '#fff').attr('stroke-width', 1.5);
-    svg.append('text').attr('class', 'w').attr('x', x(d.diff) + (worse ? 14 : -14)).attr('y', y).attr('dy', '0.35em').attr('text-anchor', worse ? 'start' : 'end')
-      .text((worse ? '+' : '−') + Math.abs(d.diff).toFixed(2));
-    svg.append('rect').attr('x', 0).attr('y', i * rowH).attr('width', w).attr('height', rowH).attr('fill', 'transparent')
-      .on('mousemove', (ev) => tip.show(ev, d.input_class, `ours ${f2(d.ours)}, public ${f2(d.public_q33)}`, `${worse ? 'we spend' : 'we save'} ${Math.abs(d.diff).toFixed(2)} Toffolis per shot`))
-      .on('mouseleave', () => tip.hide());
-  });
-  const p = document.createElement('p'); p.className = 'sub'; p.style.margin = '14px 0 0';
-  p.textContent = `Net: we spend ${total.toFixed(1)} more Toffolis per shot than the public circuit. Small inputs (x up to 4,095) are the clearest target.`;
-  el.appendChild(p);
+  gradientLegend(svg, ml, mt + gh + 56, Math.min(260, w - ml - mr), c, lo, hi, (v) => v.toFixed(2), 'score');
 });
 
 // dqi waterfall.
@@ -602,8 +710,8 @@ dash.draw('waterfall', (el) => {
   rows.forEach((d, i) => {
     const y = i * rowH, x0 = x(cum), x1 = x(cum + d.toffolis);
     svg.append('text').attr('class', 'w').attr('x', 0).attr('y', y + 12).text(d.stage);
-    if (i) svg.append('line').attr('x1', x0).attr('x2', x0).attr('y1', y - rowH + 18 + bar).attr('y2', y + 18).attr('stroke', '#5a5a5a').attr('stroke-dasharray', '2 3');
-    svg.append('rect').attr('x', x0).attr('y', y + 18).attr('width', Math.max(2, x1 - x0)).attr('height', bar).attr('rx', 4).attr('fill', '#ffb088').attr('stroke', '#fff');
+    if (i) svg.append('line').attr('x1', x0).attr('x2', x0).attr('y1', y - rowH + 18 + bar).attr('y2', y + 18).attr('stroke', C.dim).attr('stroke-dasharray', '2 3');
+    svg.append('rect').attr('x', x0).attr('y', y + 18).attr('width', Math.max(2, x1 - x0)).attr('height', bar).attr('rx', 4).attr('fill', OCEAN[2 + (i % 3)]).attr('stroke', C.salt);
     const lab = '+' + f0(Math.round(d.toffolis)), lw = measure(svg, [lab]);
     const right = x1 + 8 + lw < w;
     svg.append('text').attr('x', right ? x1 + 8 : x0 - 8).attr('y', y + 18 + bar / 2).attr('dy', '0.35em').attr('text-anchor', right ? 'start' : 'end').text(lab);
@@ -613,7 +721,7 @@ dash.draw('waterfall', (el) => {
     cum += d.toffolis;
   });
   const y = rows.length * rowH + 6;
-  svg.append('line').attr('x1', 0).attr('x2', w).attr('y1', y).attr('y2', y).attr('stroke', '#fff');
+  svg.append('line').attr('x1', 0).attr('x2', w).attr('y1', y).attr('y2', y).attr('stroke', C.sand);
   svg.append('text').attr('class', 'w').attr('x', 0).attr('y', y + 20).style('font-weight', 500).text('Total per shot');
   svg.append('text').attr('class', 'w').attr('x', w - 2).attr('y', y + 20).attr('text-anchor', 'end').style('font-weight', 500).text(f0(Math.round(total)));
 });
@@ -629,18 +737,18 @@ dash.draw('sunburst', (el) => {
   const g = svg.append('g').attr('transform', `translate(${w / 2},${R})`);
   const a = d3.scaleLinear().domain([0, total]).range([0, 2 * Math.PI]);
   const r0 = R * 0.42, r1 = R * 0.68, r2 = R - 2;
-  const grays = ['#1e1e1e', '#333333', '#4d4d4d'];
+  const blues = [OCEAN[1], OCEAN[2], OCEAN[3]];
   const seg = (s, e, ri, ro, fill, title, lines) => g.append('path').attr('d', d3.arc().innerRadius(ri).outerRadius(ro).startAngle(a(s)).endAngle(a(e)).cornerRadius(3)())
-    .attr('fill', fill).attr('stroke', '#fff').attr('stroke-width', 1.5)
+    .attr('fill', fill).attr('stroke', C.sand).attr('stroke-width', 1.5)
     .on('mousemove', (ev) => tip.show(ev, title, ...lines)).on('mouseleave', () => tip.hide());
-  seg(0, H, r0, r1, '#0d0d0d', `Heuristic part: ${f0(H)}`, ['fixed by the shape (9, 127, 45)', `${(H / total * 100).toFixed(1)}% of T`]);
+  seg(0, H, r0, r1, OCEAN[0], `Heuristic part: ${f0(H)}`, ['fixed by the shape (9, 127, 45)', `${(H / total * 100).toFixed(1)}% of T`]);
   let acc = 0;
-  heur.forEach((d, i) => { seg(acc, acc + d.toffolis, r1, r2, grays[i % 3], `${d.part}: ${f0(d.toffolis)}`, [`${(d.toffolis / total * 100).toFixed(1)}% of T`]); acc += d.toffolis; });
-  seg(H, total, r0, r2, '#ffb088', `Angle loaders: ${f0(loaders.toffolis)}`, ['the only part still open', `${(loaders.toffolis / total * 100).toFixed(1)}% of T`]);
+  heur.forEach((d, i) => { seg(acc, acc + d.toffolis, r1, r2, blues[i % 3], `${d.part}: ${f0(d.toffolis)}`, [`${(d.toffolis / total * 100).toFixed(1)}% of T`]); acc += d.toffolis; });
+  seg(H, total, r0, r2, C.sun, `Angle loaders: ${f0(loaders.toffolis)}`, ['the only part still open', `${(loaders.toffolis / total * 100).toFixed(1)}% of T`]);
   g.append('text').attr('class', 'w').attr('text-anchor', 'middle').attr('dy', '0.15em').style('font-size', `${Math.round(R * 0.2)}px`).style('font-weight', 300).style('letter-spacing', '-0.03em').text(f0(total));
   g.append('text').attr('text-anchor', 'middle').attr('dy', '1.7em').text('T count');
   const lg = document.createElement('div'); lg.className = 'legend';
-  [...heur.map((d, i) => [grays[i % 3], d.part, d.toffolis]), ['#ffb088', 'Angle loaders', loaders.toffolis]].forEach(([fill, name, v]) => {
+  [...heur.map((d, i) => [blues[i % 3], d.part, d.toffolis]), [C.sun, 'Angle loaders', loaders.toffolis]].forEach(([fill, name, v]) => {
     const row = document.createElement('div');
     const sw = document.createElement('i'); sw.style.background = fill;
     const n = document.createElement('span'); n.textContent = name;
@@ -655,21 +763,19 @@ dash.draw('sunburst', (el) => {
 dash.draw('lambda', (el) => {
   const r = ready(el, 'chem_lambda'); if (!r) return;
   const rows = r[0], get = (l) => rows.find((d) => d.label === l).lambda_eff;
-  const ours = get('OpenPeach'), pub = get('Public 33.805'), floor = get('Floor');
+  const ours = get('OpenSalt'), floor = get('Floor');
   const w = W(el), y = 34;
-  const svg = svgIn(el, w, 70, `lambda_eff: ours ${ours}, public ${pub}, floor ${floor}`);
+  const svg = svgIn(el, w, 70, `lambda_eff: ours ${ours}, floor ${floor}`);
   const tip = tipFor(el);
   const x = d3.scaleLinear().domain([46.78, 46.875]).range([8, w - 8]);
   svg.append('text').attr('class', 'w').attr('x', 0).attr('y', 12).style('font-weight', 500).text('λ_eff against its floor');
   svg.append('text').attr('x', w).attr('y', 12).attr('text-anchor', 'end').text(`${((ours / floor - 1) * 100).toFixed(3)}% above the floor`);
-  svg.append('rect').attr('x', x(floor)).attr('y', y - 5).attr('width', x(ours) - x(floor)).attr('height', 10).attr('rx', 5).attr('fill', '#ffb088');
-  svg.append('line').attr('x1', x(46.78)).attr('x2', x(46.875)).attr('y1', y).attr('y2', y).attr('stroke', '#5a5a5a');
-  svg.append('line').attr('x1', x(floor)).attr('x2', x(floor)).attr('y1', y - 12).attr('y2', y + 12).attr('stroke', '#fff').attr('stroke-width', 2);
+  svg.append('rect').attr('x', x(floor)).attr('y', y - 5).attr('width', x(ours) - x(floor)).attr('height', 10).attr('rx', 5).attr('fill', C.sun);
+  svg.append('line').attr('x1', x(46.78)).attr('x2', x(46.875)).attr('y1', y).attr('y2', y).attr('stroke', C.dim);
+  svg.append('line').attr('x1', x(floor)).attr('x2', x(floor)).attr('y1', y - 12).attr('y2', y + 12).attr('stroke', C.salt).attr('stroke-width', 2);
   svg.append('text').attr('x', x(floor)).attr('y', y + 28).attr('text-anchor', 'middle').text(`floor ${floor.toFixed(2)}`);
-  [[ours, 'ours', true], [pub, 'public', false]].forEach(([v, name, isOurs]) => {
-    svg.append('circle').attr('cx', x(v)).attr('cy', y).attr('r', isOurs ? 7 : 5).attr('fill', isOurs ? '#ffb088' : '#000').attr('stroke', '#fff').attr('stroke-width', 1.5)
-      .on('mousemove', (ev) => tip.show(ev, `${name} λ_eff ${v.toFixed(5)}`)).on('mouseleave', () => tip.hide());
-  });
+  svg.append('circle').attr('cx', x(ours)).attr('cy', y).attr('r', 7).attr('fill', C.sun).attr('stroke', C.salt).attr('stroke-width', 1.5)
+    .on('mousemove', (ev) => tip.show(ev, `ours λ_eff ${ours.toFixed(5)}`, 'the same as the best public set')).on('mouseleave', () => tip.hide());
   svg.append('text').attr('class', 'w').attr('x', x(ours) - 4).attr('y', y + 28).attr('text-anchor', 'end').text(`ours ${ours.toFixed(4)}`);
 });
 
@@ -689,7 +795,7 @@ dash.draw('ideamap', (el) => {
     const ms = m.filter((x) => x.task === t && x.status === s);
     return {task: t, status: s, count: ms.length, pts: d3.sum(ms, (x) => +x.max_points || 0)};
   }));
-  const c = d3.scaleSequential(RAMP).domain([0, d3.max(cells, (d) => d.count) * 1.1]);
+  const c = d3.scaleSequential(RAMP).domain([0, d3.max(cells, (d) => d.count)]);
   const svg = svgIn(el, w, top + IDEA_TASKS.length * ch + 4, 'Heatmap of idea counts by task and status');
   const tip = tipFor(el);
   STATUS.forEach(([, label], j) => svg.append('text').attr('x', ml + j * cw + cw / 2).attr('y', 14).attr('text-anchor', 'middle').text(label));
@@ -697,12 +803,12 @@ dash.draw('ideamap', (el) => {
   cells.forEach((d) => {
     const i = IDEA_TASKS.indexOf(d.task), j = STATUS.findIndex(([s]) => s === d.status);
     const x0 = ml + j * cw + 2, y0 = top + i * ch + 2, bw = cw - 4, bh = ch - 4;
-    const fill = d.count ? c(d.count) : '#000', col = d.count ? ink(fill) : '#5a5a5a';
+    const fill = d.count ? c(d.count) : C.bg, col = d.count ? ink(fill) : C.dim;
     const sel = ideaFilter.task === d.task && ideaFilter.status === d.status;
     const g = svg.append('g').style('cursor', d.count ? 'pointer' : 'default').attr('tabindex', d.count ? 0 : null).attr('role', d.count ? 'button' : null)
       .attr('aria-label', `${d.count} ${d.task} ideas ${d.status}`);
     g.append('rect').attr('x', x0).attr('y', y0).attr('width', bw).attr('height', bh).attr('rx', 8).attr('fill', fill)
-      .attr('stroke', sel ? '#fff' : d.count ? '#000' : '#2a2a2a').attr('stroke-width', sel ? 2.5 : 1);
+      .attr('stroke', sel ? C.salt : d.count ? C.bg : C.rule).attr('stroke-width', sel ? 2.5 : 1);
     g.append('text').attr('x', x0 + 12).attr('y', y0 + 28).style('fill', col).style('font-size', '22px').style('font-weight', 400).text(d.count);
     if (d.count && bw > 74) g.append('text').attr('x', x0 + 12).attr('y', y0 + 48).style('fill', col).text(`≤ ${d.pts.toFixed(2)} pts`);
     if (d.count) {

@@ -1,4 +1,4 @@
-# invsqrt carry / fix-up stage (`src/openpeach/stage_invsqrt_carry.py`)
+# invsqrt carry / fix-up stage (`src/opensalt/stage_invsqrt_carry.py`)
 
 Goal: cut expected Toffolis on our invsqrt circuit (Atlas 19ac00a3, 36 qubits, modelled cost 60,128.01,
 receipt 60,127.79) with compiler passes in our own code, guarded by the official verifier. The public
@@ -96,7 +96,7 @@ This follows the pattern of `notebooks/cells/32_invsqrt_optimize.py`, as a new g
 
 ```python
 def propose_invsqrt_carry(budget_s):
-    out = INV_DIR / 'openpeach_carry.kmb'
+    out = INV_DIR / 'opensalt_carry.kmb'
     r = lib('invsqrt_carry', path=INV_WIN['target'], out=str(out), budget_s=budget_s, workers=WORKERS,
             passes=['region', 'tgroup'], delay=0, screen=True, verify=False, min_gain=1.0)
     save_json('invsqrt_carry.json', r)

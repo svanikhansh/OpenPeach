@@ -1,0 +1,30 @@
+{
+ "rows": [
+  {
+   "step": "R24 (maoxin123)",
+   "cost": 59321.1,
+   "why": "the base of the V30 line"
+  },
+  {
+   "step": "Fourth carry wire",
+   "cost": 59249.14,
+   "why": "a measured-early qubit gives 16 adders a fourth work wire"
+  },
+  {
+   "step": "Archive build",
+   "cost": 59153.36,
+   "why": "67 fewer Toffoli units, wider angle margin"
+  },
+  {
+   "step": "V30",
+   "cost": 58597.44,
+   "why": "shared products, threshold code, 11 products for 12; spends T to cut Toffolis"
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "RESEARCH_LOG.md session 2b cost split"
+  }
+ ]
+}

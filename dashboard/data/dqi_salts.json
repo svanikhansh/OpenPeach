@@ -1,0 +1,25 @@
+{
+ "rows": [
+  {
+   "salt": "default",
+   "failures": 0,
+   "cost": 304626614249.2581
+  },
+  {
+   "salt": "-alt",
+   "failures": 1,
+   "cost": 306023636156.8994
+  },
+  {
+   "salt": "x1",
+   "failures": 1,
+   "cost": 306023213532.45605
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "official dqi verifier on J5 a245d193, 102,400 shots per salt (RESEARCH_LOG.md session 2b)"
+  }
+ ]
+}

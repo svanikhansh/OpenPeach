@@ -1,4 +1,4 @@
-"""Unit checks for src/openpeach/stage_invsqrt.py.
+"""Unit checks for src/opensalt/stage_invsqrt.py.
 
 Run (macOS venv with the kickmix wheel, or the Kaggle kickmix subprocess):
     VQCC_COMP=<competition root> python -m pytest -q tests/test_stage_invsqrt.py
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 os.environ.setdefault('VQCC_COMP', str(ROOT / 'data' / 'competition'))
 
-from openpeach import stage_invsqrt as S  # noqa: E402
+from opensalt import stage_invsqrt as S  # noqa: E402
 
 km = S._km()
 ATLAS_19AC = ROOT / 'data' / 'ext' / 'atlas' / 'kmx' / 'invsqrt' / '19ac00a3612d.kmx'

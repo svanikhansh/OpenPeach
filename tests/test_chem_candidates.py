@@ -28,7 +28,7 @@ def namespace(atlas, build, lib):
     from concurrent.futures import ThreadPoolExecutor
     saved = {}
     g = dict(csv=_csv, hashlib=hashlib, math=math, Path=Path, ThreadPoolExecutor=ThreadPoolExecutor,
-             ATLAS=atlas, TONY_OUT=build / 'tony', BUILD=build, SALT='', lib=lib, saved=saved,
+             ATLAS=atlas, TONY_OUT=build / 'tony', ensure_tony=lambda: build / 'tony', FAST=False, need=lambda root, what: root, BUILD=build, SALT='', lib=lib, saved=saved,
              CHEM_TOF_SLACK=config_value('CHEM_TOF_SLACK'), CHEM_MAX_FAMILIES=config_value('CHEM_MAX_FAMILIES'),
              CHEM_PARALLEL=2, extra_chem_dirs=lambda: [], elapsed=lambda: '0 min',
              save_json=lambda n, d: saved.__setitem__(n, json.loads(json.dumps(d, default=str))),

@@ -14,13 +14,17 @@
   },
   {
    "part": "Angle loaders",
-   "toffolis": 6450
+   "toffolis": 6440
   }
  ],
  "meta": [
   {
    "label": "Source",
-   "value": "docs/stage_chem.md (heuristic 6,422 = 335 + 4,137 + 1,950; loaders 6,450 = 3,225 per pass)"
+   "value": "docs/stage_chem.md (heuristic 6,422 = 335 + 4,137 + 1,950)"
+  },
+  {
+   "label": "Source",
+   "value": "chem_optimize on the J5 set: angles_T 6,440, T 12,862"
   }
  ]
 }

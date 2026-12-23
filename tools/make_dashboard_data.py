@@ -11,51 +11,96 @@ def write(name, rows, sources):
     (OUT / name).write_text(json.dumps({"rows": rows, "meta": meta}, indent=1))
 
 write("scoreboard.json", [
-    {"build": "OpenPeach (expected)", "score": 33.62274, "kind": "ours"},
-    {"build": "Public 33.68 build", "score": 33.68, "kind": "public"},
+    {"build": "OpenSalt, 22 Dec", "score": 33.62274, "kind": "history"},
     {"build": "Public 33.805 build", "score": 33.80525, "kind": "public"},
+    {"build": "V30, #1 public", "score": 33.93702, "kind": "public"},
     {"build": "Leaderboard top", "score": 36.97, "kind": "leader"},
-], ["docs/next_gains.md (33.62274, 33.80525)", "docs/research_brief.md (33.68, top 36.97)"])
+    {"build": "OpenSalt", "score": 33.93698, "kind": "ours"},
+], ["docs/next_gains.md (33.62274, 33.80525)", "V30 notebook (LB 33.93702)", "docs/research_brief.md (top 36.97)",
+    "RESEARCH_LOG.md session 2 (33.93698 projected, default salt)"])
 
+# Our build now = V30 invsqrt + Kaliden v7 chemistry + J5 dqi; public best = V30's own output.
 write("tasks.json", [
-    {"task": "invsqrt", "reference_cost": 2076774.233715282, "our_cost": 60127.79, "public_cost": 59285.14,
-     "qubits": 36, "toffolis": 1433.2505, "unit": "Toffolis/shot"},
-    {"task": "dqi", "reference_cost": 24439474177519.598, "our_cost": 3.050416e11, "public_cost": 3.046266e11,
-     "qubits": 900, "toffolis": 316095.4, "unit": "Toffolis/shot"},
-    {"task": "dfthcsos", "reference_cost": 3355599588.3155365, "our_cost": 244296642.568, "public_cost": 244109794.9,
-     "qubits": 405, "toffolis": 12872, "unit": "T (Toffolis)"},
-], ["notebooks/cells/01_config.py (REFERENCE_COSTS)", "docs/next_gains.md section 1 (ours vs public 33.805)",
-    "docs/stage_invsqrt.md (receipt 1433.2505)", "docs/next_gains.md section 3 (dqi 316,095)", "docs/stage_chem.md (T = 12,872, Q = 405)"])
+    {"task": "invsqrt", "reference_cost": 2076774.233715282, "our_cost": 58597.44, "public_cost": 58597.44,
+     "qubits": 36, "toffolis": 1388.656, "unit": "Toffolis/shot"},
+    {"task": "dqi", "reference_cost": 24439474177519.598, "our_cost": 304626614249.2581, "public_cost": 304626614249.2581,
+     "qubits": 900, "toffolis": 315701.1, "unit": "Toffolis/shot"},
+    {"task": "dfthcsos", "reference_cost": 3355599588.3155365, "our_cost": 244109794.93688515, "public_cost": 244109795.18104935,
+     "qubits": 405, "toffolis": 12862, "unit": "T (Toffolis)"},
+], ["notebooks/cells/01_config.py (REFERENCE_COSTS)", "RESEARCH_LOG.md session 2 (official verifiers, default salt)"])
 
-write("inv_segments.json", [
-    {"segment": "Forward pass", "ops": "0-10151", "toffolis": 622.50},
-    {"segment": "Rotation window", "ops": "10151-11620", "toffolis": 87.00},
-    {"segment": "Uncompute head", "ops": "11620-12230", "toffolis": 34.50},
-    {"segment": "Adders A1-A4", "ops": "12230-12940", "toffolis": 29.49},
-    {"segment": "Adders A5-A18", "ops": "12940-21110", "toffolis": 143.51},
-    {"segment": "Adders B1-B4 and glue", "ops": "21110-23690", "toffolis": 43.63},
-    {"segment": "Tail (un-normalise)", "ops": "23690-35426", "toffolis": 472.63},
-], ["RESEARCH_LOG.md session 1, Step 1 profile of Atlas 19ac00a3 (B1-B4 row = total 1433.26 minus the others)"])
+STRIP = json.loads((Path(__file__).resolve().parent / "dashboard_v30_strip.json").read_text())
+write("inv_strip.json", STRIP["rows"], ["tools/dashboard_v30_strip.json: exact simulation of V30 064a11bf on every 7th input, "
+      f"{STRIP['ops']} ops in 140 bins, total {STRIP['total']} Toffolis/shot, rotations at ops {STRIP['rot_first']}-{STRIP['rot_last']}"])
+write("inv_strip_marks.json", [
+    {"label": "Rotation block", "a": STRIP["rot_first"], "b": STRIP["rot_last"]},
+], ["V30 064a11bf: the 33 rotations"])
 
-write("inv_classes.json", [
-    {"input_class": "Acts on x <= 4095 only", "ours": 47.5, "public_q33": 40.001},
-    {"input_class": "0.13% to 1% of inputs", "ours": 21.376, "public_q33": 24.5},
-    {"input_class": "1% to 10% of inputs", "ours": 88.125, "public_q33": 79.129},
-    {"input_class": "More than 10% of inputs", "ours": 1276.256, "public_q33": 1264.5},
-], ["RESEARCH_LOG.md session 1, exp_05 / tools/invsqrt_audit.py classes (all 3,133,452 x)"])
+write("inv_smallx.json", [
+    {"block": "Head normalise", "ops": "36-76", "toffolis": 5.0, "max_inputs": 4095},
+    {"block": "Rotation prep 1", "ops": "12111-12114", "toffolis": 2.0, "max_inputs": 255},
+    {"block": "x = 1, 2, 3 compute", "ops": "12293-12385", "toffolis": 4.0, "max_inputs": 15},
+    {"block": "Rotation window A", "ops": "12486-12609", "toffolis": 5.0, "max_inputs": 192},
+    {"block": "Rotation window B", "ops": "12692-12745", "toffolis": 3.0, "max_inputs": 768},
+    {"block": "Rotation window C", "ops": "12820", "toffolis": 1.0, "max_inputs": 507},
+    {"block": "Rotation window D", "ops": "12892-12984", "toffolis": 6.0, "max_inputs": 3072},
+    {"block": "Rotation window E", "ops": "13053-13086", "toffolis": 2.0, "max_inputs": 2064},
+    {"block": "x = 1, 2, 3 restore", "ops": "13317-13358", "toffolis": 3.0, "max_inputs": 3},
+    {"block": "Middle CCZ", "ops": "21900", "toffolis": 0.5, "max_inputs": 40},
+    {"block": "Tail single", "ops": "32364", "toffolis": 1.0, "max_inputs": 192},
+    {"block": "Tail un-normalise", "ops": "32872-33426", "toffolis": 3.531, "max_inputs": 4013},
+], ["RESEARCH_LOG.md session 2: Toffolis that act on at most 4,095 inputs, V30 064a11bf, all 3,133,452 x (36.03/shot)"])
 
+write("inv_lineage.json", [
+    {"step": "OpenSalt, 22 Dec", "sha": "19ac00a3", "cost": 60127.79, "toffolis": 1433.26,
+     "x_small": 47.5, "lt1": 21.4, "lt10": 88.1, "lt50": 1275.3, "ge50": 1.0},
+    {"step": "Public 70.8 build", "sha": "6b4fea0d", "cost": 60057.88, "toffolis": 1431.32,
+     "x_small": 48.2, "lt1": 23.4, "lt10": 88.4, "lt50": 1270.2, "ge50": 1.0},
+    {"step": "Archive build", "sha": "d7c2b757", "cost": 59153.36, "toffolis": 1405.26,
+     "x_small": 41.5, "lt1": 25.9, "lt10": 111.8, "lt50": 1224.0, "ge50": 2.0},
+    {"step": "V30", "sha": "064a11bf", "cost": 58597.44, "toffolis": 1388.66,
+     "x_small": 36.1, "lt1": 25.6, "lt10": 74.0, "lt50": 1253.0, "ge50": 0.0},
+], ["RESEARCH_LOG.md session 2b profile (Toffolis/shot by how many inputs a gate acts on, stride-7 exact simulation)"])
+
+write("inv_steps.json", [
+    {"step": "R24 (maoxin123)", "cost": 59321.10, "why": "the base of the V30 line"},
+    {"step": "Fourth carry wire", "cost": 59249.14, "why": "a measured-early qubit gives 16 adders a fourth work wire"},
+    {"step": "Archive build", "cost": 59153.36, "why": "67 fewer Toffoli units, wider angle margin"},
+    {"step": "V30", "cost": 58597.44, "why": "shared products, threshold code, 11 products for 12; spends T to cut Toffolis"},
+], ["RESEARCH_LOG.md session 2b cost split"])
+
+write("dqi_lottery.json", [
+    {"k": k, "eps_plus": e, "R": r} for k, e, r in [
+        (0, 0.00087, 1.1913), (1, 0.00091, 1.1967), (2, 0.00095, 1.2014), (3, 0.00098, 1.2056), (4, 0.00102, 1.2095),
+        (5, 0.00105, 1.2131), (6, 0.00108, 1.2166), (7, 0.00111, 1.2199), (8, 0.00113, 1.2230)]
+], ["data/competition/verifiers/dqi: clopper_pearson_upper_bound(k, 102400) and repetition_overhead"])
+write("dqi_salts.json", [
+    {"salt": "default", "failures": 0, "cost": 304626614249.2581},
+    {"salt": "-alt", "failures": 1, "cost": 306023636156.8994},
+    {"salt": "x1", "failures": 1, "cost": 306023213532.45605},
+], ["official dqi verifier on J5 a245d193, 102,400 shots per salt (RESEARCH_LOG.md session 2b)"])
+
+PER_TOF = 0.00695
+write("levers.json", [
+    {"lever": "Cut the 6 Toffolis that serve only x = 1, 2, 3", "points": round(6 * PER_TOF, 4), "status": "open"},
+    {"lever": "Remove one of the 33 rotations", "points": 0.0502, "status": "open"},
+    {"lever": "Double the angle margin", "points": 0.0322, "status": "open"},
+    {"lever": "Cut 1 Toffoli per shot anywhere", "points": PER_TOF, "status": "open"},
+    {"lever": "One more dqi failed shot (a bad draw)", "points": -0.052, "status": "risk"},
+], ["RESEARCH_LOG.md session 2b marginal values at V30 (1 Toffoli/shot = 0.00695 points)",
+    "dqi: -alt salt, 1 failure, 3.0602e11 vs 3.0463e11"])
 write("chem_cost.json", [
     {"part": "Outer state prep", "toffolis": 335},
     {"part": "Inner state prep", "toffolis": 4137},
     {"part": "Givens rotations", "toffolis": 1950},
-    {"part": "Angle loaders", "toffolis": 6450},
-], ["docs/stage_chem.md (heuristic 6,422 = 335 + 4,137 + 1,950; loaders 6,450 = 3,225 per pass)"])
+    {"part": "Angle loaders", "toffolis": 6440},
+], ["docs/stage_chem.md (heuristic 6,422 = 335 + 4,137 + 1,950)", "chem_optimize on the J5 set: angles_T 6,440, T 12,862"])
 
 write("chem_lambda.json", [
-    {"label": "OpenPeach", "lambda_eff": 46.86153},
-    {"label": "Public 33.805", "lambda_eff": 46.86203},
+    {"label": "OpenSalt", "lambda_eff": 46.86209},
+    {"label": "Public best", "lambda_eff": 46.86209},
     {"label": "Floor", "lambda_eff": 46.79},
-], ["docs/next_gains.md section 4", "docs/task_spec.md (floor ~46.79)"])
+], ["verify_chem on the J5 / Kaliden v7 set (lambda_eff 46.8620926)", "docs/task_spec.md (floor ~46.79)"])
 
 write("dqi_stages.json", [
     {"stage": "Key equation (forward)", "toffolis": 90686.5},
@@ -94,5 +139,15 @@ m("H2", "Joint-support slot freeing", "invsqrt", 0.07, "killed", "RESEARCH_LOG s
 m("H3", "B-adder rescheduling", "invsqrt", 0.0076, "killed", "RESEARCH_LOG s1", "exactly branch-optimal")
 m("M1", "Phase-only temporaries", "invsqrt", 0.0, "killed", "RESEARCH_LOG s1", "11 found, all minimal")
 m("M2", "Rare-path gate deletion", "invsqrt", 0.0, "killed", "RESEARCH_LOG s1", "0 of 21 deletable")
-m("S1", "Small-x normalisation rewrite", "invsqrt", 0.05, "open", "RESEARCH_LOG s1", "47.5 vs public 40.0 Toffolis/shot")
-write("mechanisms.json", M, ["docs/next_gains.md section 5", "docs/rank13_search.md", "docs/track_*.md", "RESEARCH_LOG.md session 1"])
+m("S1", "Small-x rewrite of V30 (x = 1, 2, 3 first)", "invsqrt", 0.042, "open", "RESEARCH_LOG s2", "V30 spends 36.0/shot on x <= 4095")
+m("V1", "Take V30 + Kaliden v7 + J5 into the notebook", "any", 0.314, "done", "RESEARCH_LOG s2", "33.62 to 33.937, tie with #1")
+m("V2", "Symbolic checker (measurements as variables)", "invsqrt", 0.0, "open", "RESEARCH_LOG s2b", "how V25-V30 were validated")
+m("V3", "Condition audit on V30", "invsqrt", 0.0, "killed", "RESEARCH_LOG s2", "0 hits stable across seeds")
+m("V4", "Rare-gate deletion on V30", "invsqrt", 0.0, "killed", "RESEARCH_LOG s2", "0 of 50 deletable")
+m("V5", "Our chemistry optimizer on J5", "dfthcsos", 0.0, "killed", "RESEARCH_LOG s2", "0 peephole, 0 pool swaps")
+m("V6", "QCC dataset circuits", "any", 0.0, "killed", "RESEARCH_LOG s2", "worse on every task")
+m("V7", "dqi draw: keep 0 failed shots", "dqi", 0.052, "done", "RESEARCH_LOG s2b", "default salt draws 0 failures")
+m("V8", "Expected-cost dqi choice in the notebook", "dqi", 0.052, "done", "RESEARCH_LOG s3", "confirmed file pinned; others mean of 3 salts")
+m("V9", "Keep the x <= 3 flag across the rotations", "invsqrt", 0.007, "killed", "RESEARCH_LOG s3", "no clean wire in ops 12320-13317")
+m("V10", "x <= 3 ANDs as free CNOTs", "invsqrt", 0.0, "killed", "RESEARCH_LOG s3", "clean ANDs, no implied control")
+write("mechanisms.json", M, ["docs/next_gains.md section 5", "docs/rank13_search.md", "docs/track_*.md", "RESEARCH_LOG.md sessions 1-2"])

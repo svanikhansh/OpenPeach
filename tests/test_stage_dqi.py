@@ -1,4 +1,4 @@
-"""Fast checks for src/openpeach/stage_dqi.py (toy sizes only; about 10 s in total).
+"""Fast checks for src/opensalt/stage_dqi.py (toy sizes only; about 10 s in total).
 
 Run: python -m pytest tests/test_stage_dqi.py -q
 Needs kickmix importable (macOS/Linux wheel, or the competition kickmix.so on Linux via VQCC_COMP).
@@ -14,7 +14,7 @@ os.environ.setdefault('VQCC_COMP', str(ROOT / 'data' / 'competition'))
 sys.path.insert(0, str(ROOT / 'src'))
 
 km = pytest.importorskip('kickmix')
-from openpeach import stage_dqi as S  # noqa: E402
+from opensalt import stage_dqi as S  # noqa: E402
 
 TOY = dict(m=31, n=6, degree=5)
 

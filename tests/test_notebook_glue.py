@@ -20,9 +20,10 @@ def run_cell(g, name):
 def test_driver_cells_dry_run(tmp_path, monkeypatch):
     monkeypatch.setenv('VQCC_WORK', str(tmp_path / 'work'))
     monkeypatch.setenv('VQCC_INPUT', str(tmp_path / 'input'))
+    monkeypatch.setenv('VQCC_FAST', '0')   # this test drives the guarded stages
     g = {}
     run_cell(g, '01_config.py')
-    shutil.copyfile(ROOT / 'src' / 'openpeach' / 'vqcc_lib.py', g['PIPE'] / 'vqcc_lib.py')
+    shutil.copyfile(ROOT / 'src' / 'opensalt' / 'vqcc_lib.py', g['PIPE'] / 'vqcc_lib.py')
     g.update(PY=sys.executable, COMP=ROOT / 'data' / 'competition', ATLAS=tmp_path / 'atlas', TONY=tmp_path / 'tony',
              SYED=None)
     run_cell(g, '10_runner.py')
@@ -79,7 +80,7 @@ def test_driver_cells_dry_run(tmp_path, monkeypatch):
     g['INV_DIR'] = build / 'invsqrt'
     run_cell(g, '32_invsqrt_optimize.py')
     run_cell(g, '34_invsqrt_full.py')
-    assert g['CHOSEN']['invsqrt']['path'].endswith('openpeach_optimized.kmb')
+    assert g['CHOSEN']['invsqrt']['path'].endswith('opensalt_optimized.kmb')
 
     g['CHOSEN']['dqi'] = dict(name='tony', path=touch(build / 'dqi' / 'tony.kmb'), source='tony')
     g['RESULTS']['dqi'] = dict(status='PASS', score=costs['dqi_tony'],
@@ -93,6 +94,7 @@ def test_driver_cells_dry_run(tmp_path, monkeypatch):
     assert g['RESULTS']['dfthcsos']['score'] == 244.1e6
 
     g['STAGES'] = dict(g['STAGES'], gpu_dqi_failsim=dict(on=False, minutes=5))   # keep the dry run fast
+    g['GPU_STAGES_ON_CPU'] = True      # exercise the stage on machines without CUDA
     run_cell(g, '54_gpu_search.py')     # the stub chemistry file has no words: the stage must fail softly
     assert 'error' in g['GPU_REPORT']['gpu_chem_fit']
 
@@ -103,3 +105,58 @@ def test_driver_cells_dry_run(tmp_path, monkeypatch):
     assert kept == {'invsqrt_optimize': True, 'invsqrt_carry': False, 'dqi_optimize': False, 'chem_optimize': True,
                     'chem_weight_refit': False, 'gpu_chem_fit': False, 'gpu_dqi_failsim': False}
     assert (g['WORK'] / 'submission.zip').exists()
+
+
+def test_fast_mode_trusts_published_runs_and_verifies_only_chemistry(tmp_path, monkeypatch):
+    """FAST: trusted invsqrt/dqi files are never re-run, the cheapest trusted dqi wins (also from an auto-found
+    output beside the listed dataset), no Tony/Atlas work happens, and the chemistry is verified under both salts."""
+    monkeypatch.setenv('VQCC_WORK', str(tmp_path / 'work'))
+    monkeypatch.setenv('VQCC_INPUT', str(tmp_path / 'input'))
+    monkeypatch.delenv('VQCC_FAST', raising=False)
+    g = {}
+    run_cell(g, '01_config.py')
+    assert g['FAST'] and not any(v['on'] for v in g['STAGES'].values())
+    shutil.copyfile(ROOT / 'src' / 'opensalt' / 'vqcc_lib.py', g['PIPE'] / 'vqcc_lib.py')
+
+    def touch(p, text):
+        p = Path(p)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+        return p
+
+    ds = g['OPENSALT_INPUTS'] / 'v30'
+    inv = touch(ds / 'invsqrt.kmb', 'inv')
+    dqi_old = touch(ds / 'dqi.kmb', 'dqi-old')
+    for k in range(2):
+        touch(ds / 'dfthcsos' / f'angle_k_{k}.kmb', f'L{k}')
+    np.savez(ds / 'dfthcsos' / 'submission.npz', W=np.zeros(1))
+    dqi_new = touch(tmp_path / 'input' / 'notebooks' / 'atakan' / 'v13' / 'dqi.kmb', 'dqi-new')   # auto root
+    g.update(PY=sys.executable, COMP=ROOT / 'data' / 'competition', ATLAS=tmp_path / 'atlas', TONY=tmp_path / 'tony',
+             SYED=None)
+    run_cell(g, '10_runner.py')
+    s = g['sha']
+    g['TRUSTED'] = {s(inv): dict(task='invsqrt', score=58597.44, num_qubits=36, toffoli_count=1388.7, note='inv'),
+                    s(dqi_old): dict(task='dqi', score=3.0463e11, num_qubits=900, note='old'),
+                    s(dqi_new): dict(task='dqi', score=3.0459e11, num_qubits=900, note='new')}
+    g['LB_CONFIRMED'] = {'dqi': {s(dqi_old): 'old', s(dqi_new): 'new'}}
+    calls = []
+
+    def fake_lib(command, quiet=False, **a):
+        calls.append((command, a.get('salt')))
+        if command == 'verify_chem':
+            return dict(status='PASS', score=2.4399e8, lambda_eff=46.86, num_qubits=405, toffoli_count=12856.0)
+        if command == 'preflight':
+            root = Path(a['root'])
+            return dict(members=['invsqrt.kmb', 'dqi.kmb'] + sorted(f'dfthcsos/{p.name}' for p in
+                                                                    (root / 'dfthcsos').iterdir()))
+        raise AssertionError(f'FAST mode ran {command}')
+
+    g['lib'] = fake_lib
+    for cell in ('21_tony.py', '31_invsqrt_candidates.py', '32_invsqrt_optimize.py', '34_invsqrt_full.py',
+                 '41_dqi_candidates.py', '42_dqi_optimize.py', '51_chem_candidates.py', '52_chem_refit.py',
+                 '53_chem_final.py', '54_gpu_search.py', '61_package.py', '62_summary.py'):
+        run_cell(g, cell)
+    assert g['RESULTS']['invsqrt']['score'] == 58597.44 and g['RESULTS']['invsqrt']['trusted'] == 'inv'
+    assert g['RESULTS']['dqi']['score'] == 3.0459e11 and g['CHOSEN']['dqi']['path'] == str(dqi_new)
+    assert calls == [('verify_chem', ''), ('preflight', None), ('verify_chem', g['SECOND_SALT'])]
+    assert not (g['BUILD'] / 'tony').exists() and (g['WORK'] / 'submission.zip').exists()

@@ -1,7 +1,7 @@
 """Exact audits of an invsqrt circuit (analysis only; nothing here edits a submission).
 
 Built in the Dec 22 research loop (RESEARCH_LOG.md, session 1). Every audit simulates the circuit on legal x with
-the packed simulator semantics of `src/openpeach/stage_invsqrt.py` (64 shots per uint64 word).
+the packed simulator semantics of `src/opensalt/stage_invsqrt.py` (64 shots per uint64 word).
 
 Subcommands (output is JSON lines on stdout):
 
@@ -33,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src' / 'openpeach'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src' / 'opensalt'))
 import stage_invsqrt as S  # noqa: E402
 
 DIAG = ('Z', 'CZ', 'CCZ')

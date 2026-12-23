@@ -1,4 +1,4 @@
-"""OpenPeach Track A (dqi): analytic Toffoli/qubit model for a new key-equation solve, plus the kill gate.
+"""OpenSalt Track A (dqi): analytic Toffoli/qubit model for a new key-equation solve, plus the kill gate.
 
 This module does NOT emit a circuit. The Track A kill gate (docs/track_dqi.md) failed: no design we can
 substantiate reaches <= 0.90x of the public dqi cost (3.0504e11), so no full-size circuit is built and the

@@ -1,4 +1,4 @@
-"""Unit checks for src/openpeach/stage_invsqrt_carry.py (phase-resynthesis passes).
+"""Unit checks for src/opensalt/stage_invsqrt_carry.py (phase-resynthesis passes).
 
 Run: VQCC_COMP=<competition root> python -m pytest -q tests/test_stage_invsqrt_carry.py
 
@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 os.environ.setdefault('VQCC_COMP', str(ROOT / 'data' / 'competition'))
 
-from openpeach import stage_invsqrt as S  # noqa: E402
-from openpeach import stage_invsqrt_carry as C  # noqa: E402
+from opensalt import stage_invsqrt as S  # noqa: E402
+from opensalt import stage_invsqrt_carry as C  # noqa: E402
 
 km = S._km()
 ATLAS_19AC = ROOT / 'data' / 'ext' / 'atlas' / 'kmx' / 'invsqrt' / '19ac00a3612d.kmx'

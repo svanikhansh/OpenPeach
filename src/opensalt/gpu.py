@@ -1,4 +1,4 @@
-"""OpenPeach GPU helpers: device discovery, CPU fallback, seeding, OOM back-off and checkpoints.
+"""OpenSalt GPU helpers: device discovery, CPU fallback, seeding, OOM back-off and checkpoints.
 
 The GPUs (Kaggle: 2 x T4) are used ONLY for search and fitting. The official verifiers and kickmix are CPU-only, and
 every candidate found on a GPU is re-checked in float64 on the CPU (and then by the official verifier) before it can

@@ -3,28 +3,28 @@
   {
    "task": "invsqrt",
    "reference_cost": 2076774.233715282,
-   "our_cost": 60127.79,
-   "public_cost": 59285.14,
+   "our_cost": 58597.44,
+   "public_cost": 58597.44,
    "qubits": 36,
-   "toffolis": 1433.2505,
+   "toffolis": 1388.656,
    "unit": "Toffolis/shot"
   },
   {
    "task": "dqi",
    "reference_cost": 24439474177519.598,
-   "our_cost": 305041600000.0,
-   "public_cost": 304626600000.0,
+   "our_cost": 304626614249.2581,
+   "public_cost": 304626614249.2581,
    "qubits": 900,
-   "toffolis": 316095.4,
+   "toffolis": 315701.1,
    "unit": "Toffolis/shot"
   },
   {
    "task": "dfthcsos",
    "reference_cost": 3355599588.3155365,
-   "our_cost": 244296642.568,
-   "public_cost": 244109794.9,
+   "our_cost": 244109794.93688515,
+   "public_cost": 244109795.18104935,
    "qubits": 405,
-   "toffolis": 12872,
+   "toffolis": 12862,
    "unit": "T (Toffolis)"
   }
  ],
@@ -35,19 +35,7 @@
   },
   {
    "label": "Source",
-   "value": "docs/next_gains.md section 1 (ours vs public 33.805)"
-  },
-  {
-   "label": "Source",
-   "value": "docs/stage_invsqrt.md (receipt 1433.2505)"
-  },
-  {
-   "label": "Source",
-   "value": "docs/next_gains.md section 3 (dqi 316,095)"
-  },
-  {
-   "label": "Source",
-   "value": "docs/stage_chem.md (T = 12,872, Q = 405)"
+   "value": "RESEARCH_LOG.md session 2 (official verifiers, default salt)"
   }
  ]
 }

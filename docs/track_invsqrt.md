@@ -1,10 +1,10 @@
 # Track C: a different invsqrt family (verdict: killed at the model gate)
 
-Goal: an OpenPeach-generated invsqrt circuit from a different function-approximation family, at 36 qubits or fewer, cheaper than the public circuit.
+Goal: an OpenSalt-generated invsqrt circuit from a different function-approximation family, at 36 qubits or fewer, cheaper than the public circuit.
 
 Kill gate: a modelled cost of 58,300 or less, about 3% under the fallback (Atlas 19ac00a3, 36 qubits, cost 60,127.79). Any Q/Toffoli trade that beats 58,300 also counts.
 
-**Verdict: no family passes, and none comes close. No generator was built. `src/openpeach/track_invsqrt.py` and `tests/test_track_invsqrt.py` were not created. The notebook should keep the current invsqrt path (Atlas 19ac00a3 plus `stage_invsqrt`).**
+**Verdict: no family passes, and none comes close. No generator was built. `src/opensalt/track_invsqrt.py` and `tests/test_track_invsqrt.py` were not created. The notebook should keep the current invsqrt path (Atlas 19ac00a3 plus `stage_invsqrt`).**
 
 ## What the verifier asks for
 
@@ -60,7 +60,7 @@ The brief's figure of "160 per octave" is consistent with this.
 
 | family | Q (lower bound) | C (lower bound) | cost (lower bound) | arithmetic allowed by the gate at that Q | verdict |
 |---|---|---|---|---|---|
-| A. Normalise + 206-interval quadratic (QROM) + Horner + unshift + rotate (brief's OpenPeach-Inv) | 78 | 1,329 | 103,600 | ≤ 512 | FAIL (1.7x) |
+| A. Normalise + 206-interval quadratic (QROM) + Horner + unshift + rotate (brief's OpenSalt-Inv) | 78 | 1,329 | 103,600 | ≤ 512 | FAIL (1.7x) |
 | A′. Same with a 48-interval cubic | 84 | 1,290 | 108,300 | ≤ 458 | FAIL |
 | A at 36 qubits | — | — | — | — | impossible: x (22) + y (26) = 48 > 36 |
 | B. Newton-Raphson on a cubic seed: the official reference, built and measured (7,735 Toffolis, 260 qubits) | 260 | 7,971 | 2,072,000 | — | FAIL (34x) |
@@ -102,4 +102,4 @@ Within the rules, the only lever left is a cheaper forward computation inside fa
 - **Reference circuit:** the official NR reference circuit (`nr_reference_circuit.py`), Google Quantum AI.
 - **Simulator semantics:** asteriospanoras' QCC Circuit Atlas `kmsim`.
 
-All of these are Apache-2.0. No public circuit, table or code was copied into OpenPeach.
+All of these are Apache-2.0. No public circuit, table or code was copied into OpenSalt.

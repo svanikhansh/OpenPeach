@@ -6,7 +6,7 @@ his release SHA-256 `4b572141…e77d52` with the macOS kickmix 1.0.0 wheel as we
 69,836,333 KMX lines, 900 qubits, 318,972 static Toffoli-like gates (CCX 312,254 + CCZ 6,718),
 **316,059 mean executed Toffolis** on our 64-shot simulation, which matches the public figure. Its cost is about 3.05e11.
 
-Code: `src/openpeach/stage_dqi.py`. Tests: `tests/test_stage_dqi.py` (12 tests, about 6 s).
+Code: `src/opensalt/stage_dqi.py`. Tests: `tests/test_stage_dqi.py` (12 tests, about 6 s).
 
 **Summary: none of (a), (b) or (c) gives a sound saving on Tony's decoder. `cmd_dqi_optimize` returns
 `{'changed': False}`, and the notebook should keep Tony's dqi.** The passes do work on circuits that
@@ -183,7 +183,7 @@ about 4 minutes.
 ## Interface for the notebook (run in the kickmix subprocess)
 
 ```python
-import stage_dqi as D          # copy src/openpeach/stage_dqi.py next to vqcc_lib.py; reads VQCC_COMP
+import stage_dqi as D          # copy src/opensalt/stage_dqi.py next to vqcc_lib.py; reads VQCC_COMP
 r = D.cmd_dqi_optimize({'tony_dir': TONY_DQI, 'out': WORK + '/dqi_opt.kmb', 'budget_s': 900,
                         'width': True, 'reverse': True, 'gf_mul': False})
 # r['changed'] is False for Tony's build -> keep the current winner. If True: verify r['out'] with the official
@@ -208,7 +208,7 @@ this decoder. Stage 1(a) assumes there is an inverse to replace; there isn't one
 about 18 Toffolis per position; it costs 11. The third stage finds no gate that can be cut with a proven failure
 rate below 1e-6.
 
-Code (analysis only, nothing rewrites the circuit), in `src/openpeach/stage_dqi.py`:
+Code (analysis only, nothing rewrites the circuit), in `src/opensalt/stage_dqi.py`:
 * `block_operand_spans`, `single_word_blocks`: operand-span census of each Toffoli block;
 * `ccx_between_ccz`: structure of the position loop;
 * `gate_activity`, `activity_summary`: per-gate executed and active shot counts on verifier-distributed or

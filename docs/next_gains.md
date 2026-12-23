@@ -1,8 +1,8 @@
 # Next gains: where the public 33.805 build beats us, and what each mechanism is worth
 
-Baseline: `notebooks/openpeach_vqcc_pipeline.ipynb`, expected **33.62274**. The public build reports **33.80525** by the same
+Baseline: `notebooks/opensalt_vqcc_pipeline.ipynb`, expected **33.62274**. The public build reports **33.80525** by the same
 formula. All costs below are measured locally with the official cost formula on all 3,133,452 invsqrt inputs (our
-packed simulator in `src/openpeach/stage_invsqrt.py`; it matches the verifier's screen to ~1e-4).
+packed simulator in `src/opensalt/stage_invsqrt.py`; it matches the verifier's screen to ~1e-4).
 
 Score arithmetic: a cost ratio r on one task moves the total by r^(1/3). At our baseline, **1% on any one task ≈ +0.113**.
 Unit values: 1 invsqrt Toffoli/shot = 36 cost units = **+0.0067**; 1 dqi qubit (Q² term) = **+0.025**;
@@ -45,7 +45,7 @@ The pasted notebook's own mechanisms, measured against its parent (J5 V7 at 59,3
 
 ### Rotation-margin LP (handoff task)
 
-The handoff files (`openpeach/invsqrt_handoff/NOTES.md`, `probe.py`, `lp.py`) were not on this machine, so they could not
+The handoff files (`opensalt/invsqrt_handoff/NOTES.md`, `probe.py`, `lp.py`) were not on this machine, so they could not
 be debugged. The same job is already done in our own code: `stage_invsqrt.RotModel.solve` is a cutting-plane HiGHS LP that
 checks the margin in exact int64 units, adds violated rows in batches, and stops only when the exact integer margin equals
 the LP margin. It converges on our circuit:
@@ -59,7 +59,7 @@ Why a better fit is not available: the margin is set by the arithmetic's roundin
 **Doubling the margin is worth only 4.6 Toffoli-equivalents** (166 cost units). The only lever is the
 Toffoli/precision trade the public build made in the other direction.
 
-### What our own passes found on 19ac00a3 (`src/openpeach/stage_invsqrt_carry.py`, `docs/stage_invsqrt_carry.md`)
+### What our own passes found on 19ac00a3 (`src/opensalt/stage_invsqrt_carry.py`, `docs/stage_invsqrt_carry.md`)
 
 **Saving 0.** The passes run and the guard works: a planted redundant CCZ pair is found, removed and accepted by the
 official screen (60,199.77 → 60,127.72). But nothing is removable on our circuit:
@@ -106,7 +106,7 @@ official screen (60,199.77 → 60,127.72). But nothing is removable on our circu
 - Narrowing dqi below 900 qubits would take an algorithm-level change (cheap nonlinear rebuild of register data), not a
   compiler pass.
 - **Second-salt risk.** A dqi failure costs about 0.5% of dqi (−0.06 points). Run locally on the Tony build with salt
-  `openpeach-second-salt`: **PASS, 0 failures in 102,400 shots**, cost 3.050420e11 (+0.0001% vs the default salt), peak memory
+  `opensalt-second-salt`: **PASS, 0 failures in 102,400 shots**, cost 3.050420e11 (+0.0001% vs the default salt), peak memory
   about 9.3 GB for 87 s. `SECOND_SALT` is now on by default for dqi and chemistry: about 3 extra minutes on Kaggle, printing
   the failure count and the cost against the default salt.
 

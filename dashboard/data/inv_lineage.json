@@ -1,0 +1,54 @@
+{
+ "rows": [
+  {
+   "step": "OpenSalt, 22 Dec",
+   "sha": "19ac00a3",
+   "cost": 60127.79,
+   "toffolis": 1433.26,
+   "x_small": 47.5,
+   "lt1": 21.4,
+   "lt10": 88.1,
+   "lt50": 1275.3,
+   "ge50": 1.0
+  },
+  {
+   "step": "Public 70.8 build",
+   "sha": "6b4fea0d",
+   "cost": 60057.88,
+   "toffolis": 1431.32,
+   "x_small": 48.2,
+   "lt1": 23.4,
+   "lt10": 88.4,
+   "lt50": 1270.2,
+   "ge50": 1.0
+  },
+  {
+   "step": "Archive build",
+   "sha": "d7c2b757",
+   "cost": 59153.36,
+   "toffolis": 1405.26,
+   "x_small": 41.5,
+   "lt1": 25.9,
+   "lt10": 111.8,
+   "lt50": 1224.0,
+   "ge50": 2.0
+  },
+  {
+   "step": "V30",
+   "sha": "064a11bf",
+   "cost": 58597.44,
+   "toffolis": 1388.66,
+   "x_small": 36.1,
+   "lt1": 25.6,
+   "lt10": 74.0,
+   "lt50": 1253.0,
+   "ge50": 0.0
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "RESEARCH_LOG.md session 2b profile (Toffolis/shot by how many inputs a gate acts on, stride-7 exact simulation)"
+  }
+ ]
+}

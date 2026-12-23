@@ -1,0 +1,39 @@
+{
+ "rows": [
+  {
+   "lever": "Cut the 6 Toffolis that serve only x = 1, 2, 3",
+   "points": 0.0417,
+   "status": "open"
+  },
+  {
+   "lever": "Remove one of the 33 rotations",
+   "points": 0.0502,
+   "status": "open"
+  },
+  {
+   "lever": "Double the angle margin",
+   "points": 0.0322,
+   "status": "open"
+  },
+  {
+   "lever": "Cut 1 Toffoli per shot anywhere",
+   "points": 0.00695,
+   "status": "open"
+  },
+  {
+   "lever": "One more dqi failed shot (a bad draw)",
+   "points": -0.052,
+   "status": "risk"
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "RESEARCH_LOG.md session 2b marginal values at V30 (1 Toffoli/shot = 0.00695 points)"
+  },
+  {
+   "label": "Source",
+   "value": "dqi: -alt salt, 1 failure, 3.0602e11 vs 3.0463e11"
+  }
+ ]
+}

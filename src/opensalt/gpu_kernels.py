@@ -1,4 +1,4 @@
-"""OpenPeach GPU kernels (PyTorch): search and fitting only. Every function runs on any torch device, CPU included.
+"""OpenSalt GPU kernels (PyTorch): search and fitting only. Every function runs on any torch device, CPU included.
 
 Nothing here writes a circuit or a submission. Candidates found with these kernels must be re-checked in float64 on
 the CPU (`chem_official_metrics` calls the official verifier's own numpy metric code) and then by the official

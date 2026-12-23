@@ -6,7 +6,9 @@ best = chem_jobs[0]
 CHEM_DIR0 = BUILD / 'chem_start'
 shutil.rmtree(CHEM_DIR0, ignore_errors=True)
 shutil.copytree(best['dir'], CHEM_DIR0)
-r0 = lib('verify_chem', quiet=True, dir=str(CHEM_DIR0), salt=SALT)
+r0 = best.get('result') if FAST else None   # FAST: the candidate pass already verified these exact files
+if not r0 or r0.get('status') != 'PASS':
+    r0 = lib('verify_chem', quiet=True, dir=str(CHEM_DIR0), salt=SALT)
 assert r0['status'] == 'PASS', r0
 CHEM_WIN = dict(name=best['name'], target=str(CHEM_DIR0), cost=float(r0['score']), result=r0, source=best['source'])
 verify_chem_dir = lambda d: lib('verify_chem', quiet=True, dir=str(d), salt=SALT)

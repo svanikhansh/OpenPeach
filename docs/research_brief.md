@@ -1,4 +1,4 @@
-# OpenPeach: Google Quantum AI Kaggle competition research brief
+# OpenSalt: Google Quantum AI Kaggle competition research brief
 
 Dec 21, 2026 · @Jagan. Saved from the brief pasted into the Claude Code session on Dec 21. Most sections are
 verbatim. Some of the later plan, fallback and task-detail sections are condensed, with every number kept. Tables are
@@ -15,11 +15,11 @@ State of play:
   - invsqrt rotations and workspace are already tight. [inferred, AustenLynn tracker]
 - Nobody in public has changed the chemistry angle words or loaders, so the chemistry shape (9 ranks, 127 bases, 45 columns) has never been re-opened. [verified for the top notebook, inferred for the rest]
 
-The plan in one line: OpenPeach builds its own method for each task from the verifier rules and the papers, not from public circuits or tables (see OpenPeach architecture below). For any task where our circuit is not yet ahead, the incremental plan further down is the fallback.
+The plan in one line: OpenSalt builds its own method for each task from the verifier rules and the papers, not from public circuits or tables (see OpenSalt architecture below). For any task where our circuit is not yet ahead, the incremental plan further down is the fallback.
 
 Honest odds: no single bet is better than a coin flip. 35 is reachable if chemistry reaches about 0.88x, or if chemistry reaches 0.9x and invsqrt 0.93x. The current leaderboard top (36.97) most likely comes from a different dqi decoder. Matching it would need roughly 0.76x on dqi, which this plan does not count on.
 
-## OpenPeach architecture: our own method
+## OpenSalt architecture: our own method
 Ground rules:
 - Nothing is copied from public circuits or tables. The only inputs are the verifier source, the reference FCIDUMP and starter baseline, kickmix, and the papers.
 - Public results are used only as the bar to beat.
@@ -29,13 +29,13 @@ Sequence: 1. Chemistry first (most open; our verified findings point straight at
 
 Summary of the three designs:
 ```
-Task	OpenPeach design	What is new vs the public lineage	First-version estimate vs public	Where it could end up
+Task	OpenSalt design	What is new vs the public lineage	First-version estimate vs public	Where it could end up
 Chemistry	Score-native factorization with co-designed loaders	Trains for the score, not for accuracy; per-bit precision allocation; free choice of words per loader; our own loader synthesizer	0.95 to 1.3x (depends on synthesizer quality)	0.75 to 0.95x
 invsqrt	Normalise, interpolate, rotate (no Newton step)	Floating-point normalisation plus a parity-folded quadratic table, no Newton multiplications	1.5 to 2.5x worse (width is the problem)	0.9 to 1.2x
 dqi	Window-specialised in-place decoder	Our own key-equation schedule, built for the tested weight range 18 to 35, with the reverse pass designed together with the forward one	1.5 to 3x worse	0.85 to 1.1x
 ```
 
-### Chemistry: score-native factorization (OpenPeach-Chem)
+### Chemistry: score-native factorization (OpenSalt-Chem)
 Concept: the public tables were fitted for accuracy, and loaders were then built for whatever words came out. We do it the other way round and train the factorization directly for the score.
 
 We can do this because we know the score's structure exactly. [verified]
@@ -69,8 +69,8 @@ Risks:
 - The synthesizer is the hard part. At 1.5x public per-bit cost, chemistry ends about 1.2x worse, unless precision and J make up the difference.
 - The 20 mHa budget may leave few bits to drop, because the public fit is at the limit.
 
-### invsqrt: normalise, interpolate, rotate (OpenPeach-Inv)
-Concept: the public circuits and the reference all use a polynomial first guess plus a Newton step, whose three multiplications drive the cost. OpenPeach-Inv drops Newton entirely:
+### invsqrt: normalise, interpolate, rotate (OpenSalt-Inv)
+Concept: the public circuits and the reference all use a polynomial first guess plus a Newton step, whose three multiplications drive the cost. OpenSalt-Inv drops Newton entirely:
 1. Normalise: write x = 2^e x m with m in [1, 2). This needs a priority encoder for e and a CSWAP barrel shift.
 2. Interpolate: look up a quadratic g(m) = m^-1/2 on about 160 intervals per octave. The table doubles to about 320 entries, with e's parity folded in, so the √2 for odd e is free. It is erased by measurement.
 3. Evaluate: Horner-evaluate g at reduced width.
@@ -87,7 +87,7 @@ Estimate:
 
 Gate (Dec 30): a cost model at or below 1.1x public before we build. If not, invsqrt stays on the fallback.
 
-### dqi: window-specialised in-place decoder (OpenPeach-DQI)
+### dqi: window-specialised in-place decoder (OpenSalt-DQI)
 Concept: write our own in-place key-equation solver and reverse pass, designed together.
 
 Three things that are new:
@@ -101,13 +101,13 @@ Gate (Jan 6): a small-n prototype (n = 10 to 20) whose projected cost at n = 70 
 
 ### Honest comparison with the incremental plan
 - All three new designs on day one: the score most likely drops below 33.68 for the first one to two weeks, mainly through invsqrt width and dqi. That is because the score multiplies the three tasks, so one weak task costs more than one strong task gains.
-- Per task, submit whichever circuit is better, ours or the fallback: every OpenPeach design can only add to the score. Chemistry is the most likely to be ours first, then invsqrt.
+- Per task, submit whichever circuit is better, ours or the fallback: every OpenSalt design can only add to the score. Chemistry is the most likely to be ours first, then invsqrt.
 - Time: about 30 days remain. All three original builds plus verification is roughly 25 working days for one person-plus-Claude team, so there is little slack.
 
-Decision (Dec 21, Svanik): submit OpenPeach circuits only. No public circuit or table is used in any submission, and we accept that the score may sit below 33.68 until our invsqrt and dqi catch up. The incremental plan stays in this brief for reference, not for submission.
+Decision (Dec 21, Svanik): submit OpenSalt circuits only. No public circuit or table is used in any submission, and we accept that the score may sit below 33.68 until our invsqrt and dqi catch up. The incremental plan stays in this brief for reference, not for submission.
 
 ## Fast path from public (Dec 22)
-Headline: starting from the public 33.68 build, the likely result by about Jan 3 is 34.5 to 35.0. 36 is possible but not likely: we'd need about 18% off the product of the three cost ratios, for example 6 to 7% off every task. I put the odds of 36 by early January at about 1 in 5. Matching the top 36.97 needs about 24% off, and the leaders almost certainly have a dqi idea we haven't found (dren712's audit implied about 0.61x of public dqi). Starting from public lifts our first score by about 7 points over the own-circuits first build (about 27.6). The OpenPeach own-circuits track continues in parallel as the long track.
+Headline: starting from the public 33.68 build, the likely result by about Jan 3 is 34.5 to 35.0. 36 is possible but not likely: we'd need about 18% off the product of the three cost ratios, for example 6 to 7% off every task. I put the odds of 36 by early January at about 1 in 5. Matching the top 36.97 needs about 24% off, and the leaders almost certainly have a dqi idea we haven't found (dren712's audit implied about 0.61x of public dqi). Starting from public lifts our first score by about 7 points over the own-circuits first build (about 27.6). The OpenSalt own-circuits track continues in parallel as the long track.
 
 Score is 33.68 divided by the cube root of the product of cost ratios.
 ```
@@ -167,9 +167,9 @@ Dec 25 to 27	Claude	Rounding and loader recompile for the chemistry refit; build
 Dec 28	Claude, then Svanik	Assemble, verify all three locally with two seeds; Svanik submits	First fast-path score, expected 34.3 to 35.0
 Dec 29 to Jan 2	Claude	dqi reverse-pass work on the public generator; second chemistry iteration	Gate B (Jan 2): prototype at or below the public's cost per key-equation step
 Jan 3	Claude, then Svanik	Second submission with whatever passed	35 to 36 if two or three tweaks land
-From Jan 3	Claude	OpenPeach own-circuits track continues, now able to reuse lessons from the public generators	Own-only build at 31 or more around Jan 12 to 15
+From Jan 3	Claude	OpenSalt own-circuits track continues, now able to reuse lessons from the public generators	Own-only build at 31 or more around Jan 12 to 15
 ```
-Decision (Dec 22): run both tracks. Svanik chose to run the fast path from public for the leaderboard, with the OpenPeach own-circuits track continuing in parallel. The "OpenPeach circuits only" rule now applies to the OpenPeach track, not to leaderboard submissions.
+Decision (Dec 22): run both tracks. Svanik chose to run the fast path from public for the leaderboard, with the OpenSalt own-circuits track continuing in parallel. The "OpenSalt circuits only" rule now applies to the OpenSalt track, not to leaderboard submissions.
 
 ## dqi deep dive (Dec 22)
 Headline: three realistic levers together could bring dqi to about 0.82x of public (score about 36.0 with the other tasks at public). The biggest is width, because cost goes with Q². Expect about 0.90x by mid-January (score about 34.9). The leaders' implied 0.61x needs a further structural cut in the key-equation solve that we have not identified; it is listed as an open problem, not a plan.
@@ -225,7 +225,7 @@ Plan for the dqi track:
 Gate: no dqi edit ships unless the full verify shows 0 new failures and a lower R × Q² × T.
 
 ## Breakthrough analysis (Dec 22)
-Bottom line (revised after the Dec 22 audit): with OpenPeach circuits only, a first submission at or above the public level (33.7) is not realistic before mid-January. The audit lowered our chemistry estimate, because our own loaders are not yet near the public's. Expected first own-only archive (about Jan 8): chemistry 1.0x, invsqrt 1.3x, dqi 1.4x, product 1.82, score about 27.6 (range 26 to 29). The 31 gate stays and is now likely to be met around Jan 12 to 15, not Jan 8.
+Bottom line (revised after the Dec 22 audit): with OpenSalt circuits only, a first submission at or above the public level (33.7) is not realistic before mid-January. The audit lowered our chemistry estimate, because our own loaders are not yet near the public's. Expected first own-only archive (about Jan 8): chemistry 1.0x, invsqrt 1.3x, dqi 1.4x, product 1.82, score about 27.6 (range 26 to 29). The 31 gate stays and is now likely to be met around Jan 12 to 15, not Jan 8.
 
 After the audit, no task has a design proven to beat the public outright. Chemistry's gain now depends on our loader synthesizer first matching the public's, which our simple construction misses by 3.6x. For dqi and invsqrt, our designs aim at the public's own floors. The 31 gate stays.
 
@@ -234,7 +234,7 @@ Fresh research, Dec 22:
 - No new dqi decoder paper since Gu et al. (arXiv:2610.22367) and Khattar et al. (arXiv:2510.10967).
 - GF(2^m) multipliers are near their floor (arXiv:2511.20618).
 
-Ranked breakthrough candidates (OpenPeach circuits only):
+Ranked breakthrough candidates (OpenSalt circuits only):
 ```
 Rank	Task	Candidate	Kind	Effect vs public if proven	Confidence	What proves it, and by when
 1	Chemistry	Score-native fit and per-bit precision masks	Gain	Small T cut on the 6,422 non-loader Toffolis, size not yet measured	Medium	Fit harness at 20 mHa (Dec 26 to 31)
@@ -263,10 +263,10 @@ Chemistry	invsqrt	dqi	Product	Score
 0.85x	1.0x	1.0x	0.85	35.6
 0.75x	1.05x	1.05x	0.83	35.9
 ```
-The top of the board (36.97) needs a product of about 0.76. With OpenPeach circuits only, that means chemistry near 0.75x and dqi and invsqrt both at or below public. Chemistry is the one place where our method is already ahead in design. dqi and invsqrt are where the months of public engineering must be matched before anything beats it.
+The top of the board (36.97) needs a product of about 0.76. With OpenSalt circuits only, that means chemistry near 0.75x and dqi and invsqrt both at or below public. Chemistry is the one place where our method is already ahead in design. dqi and invsqrt are where the months of public engineering must be matched before anything beats it.
 
 ## Assumption audit (Dec 22)
-Svanik asked for six checks before any synthesizer or circuit code. Scripts are in /mnt/project-files/openpeach/analysis/audit/.
+Svanik asked for six checks before any synthesizer or circuit code. Scripts are in /mnt/project-files/opensalt/analysis/audit/.
 
 1. Loader scaling law: not confirmed, and the J lever is now unproven. We built real loaders in kickmix on genuine random tables (1,219 entries, 7 bits per word, 128-qubit cap), checked them correct on 8 of 8 test addresses, and counted their Toffolis:
 ```
@@ -297,14 +297,14 @@ The fitted exponent is J^−0.17 to J^−0.22 for J = 1 to 5, not J^−0.5. Abov
 - gf2_phase_by_product: phase of a product with zero Toffolis.
 Nothing either build assumes is missing.
 
-6. Rule note. OpenPeach may implement any algorithm published in a paper (Khattar et al.'s synchronized Euclid, Gu et al., Low et al., Berry et al.), and may call kickmix library routines. It may not copy, slice, or load any part of a public notebook's circuit, table or words. Every circuit must be produced by OpenPeach generator code that is in our notebook, which is also what the milestone rule requires.
+6. Rule note. OpenSalt may implement any algorithm published in a paper (Khattar et al.'s synchronized Euclid, Gu et al., Low et al., Berry et al.), and may call kickmix library routines. It may not copy, slice, or load any part of a public notebook's circuit, table or words. Every circuit must be produced by OpenSalt generator code that is in our notebook, which is also what the milestone rule requires.
 
-## OpenPeach build plans (all circuits our own)
+## OpenSalt build plans (all circuits our own)
 Shared rules for all three plans:
 - Every circuit is generated by our own Python code with the kickmix CircuitBuilder.
 - The official reference circuits and the verifier source are allowed inputs: they are the hosts' spec, not the public lineage. No public notebook circuit, table or loader is used.
 - Every candidate passes its official verifier locally, with two salts, before it goes into a submission.
-- Generators live in openpeach/src/ in the project folder, one module per task, each with a small-size mode for fast iteration. The dqi verifier takes --m, --n and --degree, so decoders can be tested at toy sizes.
+- Generators live in opensalt/src/ in the project folder, one module per task, each with a small-size mode for fast iteration. The dqi verifier takes --m, --n and --degree, so decoders can be tested at toy sizes.
 
 Expected overall score, ours only (cost ratios vs the public build: chemistry, invsqrt, dqi):
 ```
@@ -351,7 +351,7 @@ Jan 19	Final archive frozen and verified with three salts
 Jan 20	Final submission deadline (11:59 PM UTC)
 ```
 
-### Plan 1: chemistry (dfthcsos), OpenPeach-Chem
+### Plan 1: chemistry (dfthcsos), OpenSalt-Chem
 Design: train our own factorization for the score, not for accuracy, and load it with our own loader circuits.
 - The score is λ_eff x T x Q. λ_eff is pinned near its 46.79 floor when E_gap sits at its floor [verified], so the job is to minimise T x Q while keeping error_1 and error_2 at 19 mHa or below.
 
@@ -385,7 +385,7 @@ Expected contribution: 0.75 to 0.95x of the public chemistry cost by Jan 20, wor
 
 Needed from Svanik: the official dfthc-sos starter kit dataset (the trainer and baselines named in SCORING_README). It is the hosts' own material, not public lineage.
 
-### Plan 2: invsqrt, OpenPeach-Inv
+### Plan 2: invsqrt, OpenSalt-Inv
 Design: normalise, interpolate and rotate, with no Newton step.
 1. Normalise: find e = floor(log2 x) with a priority encoder; shift x into a mantissa m in [1, 2) with a CSWAP barrel shifter, in place in the 22-qubit x register, which is restored at the end.
 2. Interpolate: evaluate g(m) = m^-1/2 as a piecewise quadratic. The table holds about 160 intervals per octave, doubled to about 320 with e's parity as an address bit, so the √2 for odd e is built into the table. Coefficients are loaded by our own synthesized lookup and erased by measurement. Horner evaluation uses two narrow multiplies.
@@ -407,7 +407,7 @@ Compute: CPU only. Risks: width (public 36 qubits is very tight; our first build
 
 Expected contribution: 0.9 to 1.2x of public by Jan 20, worth −2.0 to +1.2 on the score.
 
-### Plan 3: dqi, OpenPeach-DQI
+### Plan 3: dqi, OpenSalt-DQI
 Design: an in-place decoder in three stages, with the forward solve and reverse pass designed together.
 1. Key equation, in place on the syndrome qubits: a synchronised extended Euclid gives the locator Λ and evaluator Ω. A second half-degree Euclid gives Ψ = (Λ')^-1 mod Λ. Then a product gives P = ΩΨ mod Λ, a polynomial whose value at each error location is the error value.
 2. Position loop: step Λ and P to each position with CNOT-only constant multiplies; test Λ(x) = 0 with an 11-Toffoli OR tree, erased by measurement; the phase bit Tr(μ_j P(x)) is a CNOT parity, so the conditional phase is one CZ: about 11 Toffolis per position.

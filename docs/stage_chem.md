@@ -1,4 +1,4 @@
-# Chemistry stage (dfthcsos): `src/openpeach/stage_chem.py`
+# Chemistry stage (dfthcsos): `src/opensalt/stage_chem.py`
 
 **Bottom line.** On the notebook's current chemistry winner (the Atlas frontier set from the 33.62344
 notebook: cost 244,296,642, T = 12,872, Q = 405, λ_eff = 46.8615), none of the knobs below found a gain

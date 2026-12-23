@@ -355,11 +355,11 @@ def cmd_preflight(a):
 
 
 COMMANDS = {k[4:]: v for k, v in globals().items() if k.startswith('cmd_')}
-STAGE_MODULES = ('stage_invsqrt', 'stage_invsqrt_carry', 'stage_dqi', 'stage_chem')   # OpenPeach optimizer stages, written next to this file
+STAGE_MODULES = ('stage_invsqrt', 'stage_invsqrt_carry', 'stage_dqi', 'stage_chem')   # OpenSalt optimizer stages, written next to this file
 
 
 def find_command(name):
-    """A cmd_* of this module, or of one of the OpenPeach stage modules."""
+    """A cmd_* of this module, or of one of the OpenSalt stage modules."""
     if name in COMMANDS:
         return COMMANDS[name]
     import importlib

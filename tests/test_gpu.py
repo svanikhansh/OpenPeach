@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'src' / 'openpeach'))
+sys.path.insert(0, str(ROOT / 'src' / 'opensalt'))
 torch = pytest.importorskip('torch')
 import gpu  # noqa: E402
 import gpu_kernels as GK  # noqa: E402

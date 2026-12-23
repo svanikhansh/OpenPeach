@@ -1,11 +1,11 @@
-# invsqrt stage (`src/openpeach/stage_invsqrt.py`)
+# invsqrt stage (`src/opensalt/stage_invsqrt.py`)
 
 The invsqrt stage is a guarded optimiser that works on any invsqrt circuit (`.kmx` or `.kmb`). Each pass is kept only when two things hold. First, an exhaustive model check over every legal x passes and the modelled cost drops by at least `min_gain` (default 1.0 cost unit). Second, the official verifier screen passes (`verify_submission_invsqrt.verify` at 1 shot per x, 3,133,452 shots) and its score is strictly below the current winner's screen score. If no pass is kept, `out` holds the input unchanged. A `.kmx` input is re-encoded to `.kmb`; this is byte-identical for Atlas 19ac00a3 (SHA-256 `19ac00a3612d…`). The stage never modifies its input.
 
 ## Notebook call
 
 ```python
-from openpeach.stage_invsqrt import cmd_invsqrt_optimize
+from opensalt.stage_invsqrt import cmd_invsqrt_optimize
 r = cmd_invsqrt_optimize({'path': WINNER_INVSQRT,          # .kmb or .kmx; never modified
                           'out': '/kaggle/working/cand/invsqrt_stage.kmb',
                           'budget_s': 900, 'workers': 4,

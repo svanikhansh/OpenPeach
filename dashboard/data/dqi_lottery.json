@@ -1,0 +1,55 @@
+{
+ "rows": [
+  {
+   "k": 0,
+   "eps_plus": 0.00087,
+   "R": 1.1913
+  },
+  {
+   "k": 1,
+   "eps_plus": 0.00091,
+   "R": 1.1967
+  },
+  {
+   "k": 2,
+   "eps_plus": 0.00095,
+   "R": 1.2014
+  },
+  {
+   "k": 3,
+   "eps_plus": 0.00098,
+   "R": 1.2056
+  },
+  {
+   "k": 4,
+   "eps_plus": 0.00102,
+   "R": 1.2095
+  },
+  {
+   "k": 5,
+   "eps_plus": 0.00105,
+   "R": 1.2131
+  },
+  {
+   "k": 6,
+   "eps_plus": 0.00108,
+   "R": 1.2166
+  },
+  {
+   "k": 7,
+   "eps_plus": 0.00111,
+   "R": 1.2199
+  },
+  {
+   "k": 8,
+   "eps_plus": 0.00113,
+   "R": 1.223
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "data/competition/verifiers/dqi: clopper_pearson_upper_bound(k, 102400) and repetition_overhead"
+  }
+ ]
+}

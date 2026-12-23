@@ -5,6 +5,14 @@ Third-party work is used under its original licence (Apache-2.0) and credited he
 * **Syed Asad Ali** is the original builder of the inverse-square-root lineage. The 36-qubit invsqrt circuits in the
   Atlas descend from his builder, then from Moran Zavdi's work and Atakan Aldemir's borrowed-qubit work. His NOTICE is
   copied to `credits/` as his licence requires, and he is named first here.
+* **The 33.937 public lineage** (used when its notebook outputs are attached; their NOTICE, LICENSE and CREDITS files
+  are copied to `credits/extra_inputs/`): **lijiancheng123**'s V30 inverse (VQCC Private Review V30: joint conditional
+  additions in the middle lane, the 7-bit threshold code with its subspace dynamic program, eleven products on ten
+  working lines, the 33-angle LP fit), which credits **areebbb** (QAI Hidden Costs of Quantum Circuits v47, the DIV2
+  product reuse), **wellkilo** (the Apache-2.0 V11 inverse and the compressed flags), **Atakan Aldemir** (V6) and
+  **Roman M**, after maoxin123's R24 and M15; **Kaliden Aiarys** (v7: the 529 phase-block to CZ collapse, the
+  Clifford pair cancellation and the minimax angle refit) with **KozyKappa** (V33 phase controls); and **Ertuğrul
+  Özer** (ozertuu, J5: the M15 decoder and the chemistry set) with Moran Zavdi.
 * **Tony Li**: the 32.85306 task generators. The invsqrt is built from v90 KMX with Geremie Yeo's v50 divider and
   jackvd's v220 carry. The dqi is built from recovered stages with the D16 product synthesis, on Youich Wada's
   two-window and coset work. The chemistry loaders come from team ThemBones and Almond Labs. Stage 4 rebuilds Tony's
@@ -15,5 +23,5 @@ Third-party work is used under its original licence (Apache-2.0) and credited he
   Atlas rows. The Atlas frontier set is goodpjw2008's 33.62344 notebook.
 * **orecord**: the pipeline structure, the time-multiplexed invsqrt generator, the fixed-word chemistry refit
   (Stage 2b) and the pre-flight checks.
-* **OpenPeach** (this notebook): the guarded stage framework and the Stage 2a, 3 and 4 optimizers.
+* **OpenSalt** (this notebook): the guarded stage framework and the Stage 2a, 3 and 4 optimizers.
 * The verifiers and kickmix are the competition's own (Google Quantum AI), used unchanged.

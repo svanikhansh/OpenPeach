@@ -67,7 +67,17 @@ def gpu_dqi_failsim(budget_min):
     return dict(seed=seed, shots=int(batch), max_L=int(res['L'].max()),
                 discrepancy_nonzero=[float(v) for v in res['stats']['discrepancy_nonzero']])
 
+try:
+    import torch as _torch
+    _cuda = bool(_torch.cuda.is_available())
+except Exception:  # noqa: BLE001
+    _cuda = False
 for _name, _fn in (('gpu_chem_fit', gpu_chem_fit), ('gpu_dqi_failsim', gpu_dqi_failsim)):
+    if STAGES[_name]['on'] and not _cuda and not GPU_STAGES_ON_CPU:
+        STAGE_LOG.append(dict(stage=_name, task='gpu', before=None, after=None, kept=False,
+                              note='skipped: no CUDA device (GPU_STAGES_ON_CPU=False)', minutes=0.0))
+        print(f'[{_name}] skipped: no CUDA device; it is report-only, and on CPU it spent 20 min for nothing')
+        continue
     if not stage_allowed(_name, 'gpu'):
         continue
     _t = time.monotonic()

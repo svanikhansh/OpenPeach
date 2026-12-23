@@ -8,7 +8,7 @@ trick that was costed but not built. The two counting floors make it worse:
 - Even a perfect joint (output-sharing) MC circuit has a floor of **235**. Getting near it would mean solving
   random GF(2) tensor decompositions close to their generic rank, and nobody knows how to do that.
 
-So a 6-bit fit alone cannot win with loaders we can build. No `src/openpeach/loader_synth.py` or test was
+So a 6-bit fit alone cannot win with loaders we can build. No `src/opensalt/loader_synth.py` or test was
 added, because the gate came first. Notebook, cells and build tool are untouched.
 
 Scripts (scratchpad, not in the repo): `/private/tmp/claude-501/s/366890145034/scratchpad/trackL/`

@@ -6,8 +6,8 @@ a lower bound that gets error values for free, and a hypothetical edit of the pu
 Neither is a design. No circuit was built and the official verifier was not run. The notebook should keep its
 current dqi winner (Tony Li's build, 3.0504e11).
 
-Code: `src/openpeach/track_dqi.py` (model only, pure Python). Tests: `tests/test_track_dqi.py` (9 pass, 0.03 s).
-Reproduce: `python src/openpeach/track_dqi.py` prints the table below.
+Code: `src/opensalt/track_dqi.py` (model only, pure Python). Tests: `tests/test_track_dqi.py` (9 pass, 0.03 s).
+Reproduce: `python src/opensalt/track_dqi.py` prints the table below.
 
 ## 1. The problem (from `verify_submission_dqi.py`)
 

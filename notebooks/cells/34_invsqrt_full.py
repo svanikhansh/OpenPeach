@@ -1,6 +1,10 @@
 # Full official check (200,540,928 shots) of the winner; on failure, the next cheapest screened circuit.
 RESULTS, CHOSEN = {}, {}
 for c in [c for c in inv_cands if c['status'] == 'PASS']:
+    if c.get('trusted'):   # FAST: the published full run of this exact file (200,540,928 shots)
+        print(c['name'], 'PASS', c['trusted']['score'], '(trusted:', c['trusted']['trusted'] + ')', flush=True)
+        RESULTS['invsqrt'], CHOSEN['invsqrt'] = dict(c['trusted']), c
+        break
     if not FULL_VERIFY:
         RESULTS['invsqrt'] = dict(status='NOT_VERIFIED', score=c['screen_cost']); CHOSEN['invsqrt'] = c; break
     print('full check of', c['name'], '...', flush=True)

@@ -10,3 +10,5 @@ __pycache__/
 
 .vercel
 !dashboard/data/
+/*.zip
+/kaggle_upload/

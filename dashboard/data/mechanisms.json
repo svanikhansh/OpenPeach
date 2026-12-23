@@ -227,12 +227,102 @@
   },
   {
    "id": "S1",
-   "mechanism": "Small-x normalisation rewrite",
+   "mechanism": "Small-x rewrite of V30 (x = 1, 2, 3 first)",
    "task": "invsqrt",
-   "max_points": 0.05,
+   "max_points": 0.042,
    "status": "open",
-   "where": "RESEARCH_LOG s1",
-   "note": "47.5 vs public 40.0 Toffolis/shot"
+   "where": "RESEARCH_LOG s2",
+   "note": "V30 spends 36.0/shot on x <= 4095"
+  },
+  {
+   "id": "V1",
+   "mechanism": "Take V30 + Kaliden v7 + J5 into the notebook",
+   "task": "any",
+   "max_points": 0.314,
+   "status": "done",
+   "where": "RESEARCH_LOG s2",
+   "note": "33.62 to 33.937, tie with #1"
+  },
+  {
+   "id": "V2",
+   "mechanism": "Symbolic checker (measurements as variables)",
+   "task": "invsqrt",
+   "max_points": 0.0,
+   "status": "open",
+   "where": "RESEARCH_LOG s2b",
+   "note": "how V25-V30 were validated"
+  },
+  {
+   "id": "V3",
+   "mechanism": "Condition audit on V30",
+   "task": "invsqrt",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "RESEARCH_LOG s2",
+   "note": "0 hits stable across seeds"
+  },
+  {
+   "id": "V4",
+   "mechanism": "Rare-gate deletion on V30",
+   "task": "invsqrt",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "RESEARCH_LOG s2",
+   "note": "0 of 50 deletable"
+  },
+  {
+   "id": "V5",
+   "mechanism": "Our chemistry optimizer on J5",
+   "task": "dfthcsos",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "RESEARCH_LOG s2",
+   "note": "0 peephole, 0 pool swaps"
+  },
+  {
+   "id": "V6",
+   "mechanism": "QCC dataset circuits",
+   "task": "any",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "RESEARCH_LOG s2",
+   "note": "worse on every task"
+  },
+  {
+   "id": "V7",
+   "mechanism": "dqi draw: keep 0 failed shots",
+   "task": "dqi",
+   "max_points": 0.052,
+   "status": "done",
+   "where": "RESEARCH_LOG s2b",
+   "note": "default salt draws 0 failures"
+  },
+  {
+   "id": "V8",
+   "mechanism": "Expected-cost dqi choice in the notebook",
+   "task": "dqi",
+   "max_points": 0.052,
+   "status": "done",
+   "where": "RESEARCH_LOG s3",
+   "note": "confirmed file pinned; others mean of 3 salts"
+  },
+  {
+   "id": "V9",
+   "mechanism": "Keep the x <= 3 flag across the rotations",
+   "task": "invsqrt",
+   "max_points": 0.007,
+   "status": "killed",
+   "where": "RESEARCH_LOG s3",
+   "note": "no clean wire in ops 12320-13317"
+  },
+  {
+   "id": "V10",
+   "mechanism": "x <= 3 ANDs as free CNOTs",
+   "task": "invsqrt",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "RESEARCH_LOG s3",
+   "note": "clean ANDs, no implied control"
   }
  ],
  "meta": [
@@ -250,7 +340,7 @@
   },
   {
    "label": "Source",
-   "value": "RESEARCH_LOG.md session 1"
+   "value": "RESEARCH_LOG.md sessions 1-2"
   }
  ]
 }

@@ -1,4 +1,4 @@
-"""Unit checks for src/openpeach/stage_chem.py (chemistry stage).
+"""Unit checks for src/opensalt/stage_chem.py (chemistry stage).
 
 Run: <venv>/bin/python -m pytest tests/test_stage_chem.py -q   (about 1 minute; uses the local kickmix wheel)
 Input: the Atlas frontier chemistry set (33.62344 notebook); skipped when the dataset is absent.
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COMP = ROOT / 'data' / 'competition'
 FRONTIER = ROOT / 'data' / 'ext' / 'atlas' / 'frontier' / 'qcc_33_62344_submission' / 'dfthcsos'
 os.environ.setdefault('VQCC_COMP', str(COMP))
-sys.path.insert(0, str(ROOT / 'src' / 'openpeach'))
+sys.path.insert(0, str(ROOT / 'src' / 'opensalt'))
 
 pytestmark = pytest.mark.skipif(not FRONTIER.is_dir(), reason='Atlas frontier chemistry set not present')
 

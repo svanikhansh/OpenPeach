@@ -1,0 +1,82 @@
+{
+ "rows": [
+  {
+   "block": "Head normalise",
+   "ops": "36-76",
+   "toffolis": 5.0,
+   "max_inputs": 4095
+  },
+  {
+   "block": "Rotation prep 1",
+   "ops": "12111-12114",
+   "toffolis": 2.0,
+   "max_inputs": 255
+  },
+  {
+   "block": "x = 1, 2, 3 compute",
+   "ops": "12293-12385",
+   "toffolis": 4.0,
+   "max_inputs": 15
+  },
+  {
+   "block": "Rotation window A",
+   "ops": "12486-12609",
+   "toffolis": 5.0,
+   "max_inputs": 192
+  },
+  {
+   "block": "Rotation window B",
+   "ops": "12692-12745",
+   "toffolis": 3.0,
+   "max_inputs": 768
+  },
+  {
+   "block": "Rotation window C",
+   "ops": "12820",
+   "toffolis": 1.0,
+   "max_inputs": 507
+  },
+  {
+   "block": "Rotation window D",
+   "ops": "12892-12984",
+   "toffolis": 6.0,
+   "max_inputs": 3072
+  },
+  {
+   "block": "Rotation window E",
+   "ops": "13053-13086",
+   "toffolis": 2.0,
+   "max_inputs": 2064
+  },
+  {
+   "block": "x = 1, 2, 3 restore",
+   "ops": "13317-13358",
+   "toffolis": 3.0,
+   "max_inputs": 3
+  },
+  {
+   "block": "Middle CCZ",
+   "ops": "21900",
+   "toffolis": 0.5,
+   "max_inputs": 40
+  },
+  {
+   "block": "Tail single",
+   "ops": "32364",
+   "toffolis": 1.0,
+   "max_inputs": 192
+  },
+  {
+   "block": "Tail un-normalise",
+   "ops": "32872-33426",
+   "toffolis": 3.531,
+   "max_inputs": 4013
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "RESEARCH_LOG.md session 2: Toffolis that act on at most 4,095 inputs, V30 064a11bf, all 3,133,452 x (36.03/shot)"
+  }
+ ]
+}

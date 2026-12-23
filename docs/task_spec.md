@@ -1,7 +1,7 @@
 # Task spec: extend the submission notebook (Dec 21, 2026)
 
 You are extending an untested Kaggle notebook, vqcc_submission_pipeline.ipynb, for the Google
-Verifiable Quantum Circuit Compilation competition (project "OpenPeach"). Goal: beat the public
+Verifiable Quantum Circuit Compilation competition (project "OpenSalt"). Goal: beat the public
 score of 33.68. Score = geometric mean over invsqrt, dqi and dfthcsos of baseline_cost / cost;
 every benchmark must pass its official verifier. Do NOT run the full end-to-end pipeline; I will
 test it. Do run small unit checks on anything you add.
