@@ -4,50 +4,136 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenPeach progress</title>
-<meta name="description" content="OpenPeach progress on Google Quantum AI's Verifiable Quantum Circuit Compilation competition.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M22 13c7.5 0 14 5.6 14 13.5S29.8 41 22 41 8 34.4 8 26.5 14.5 13 22 13z' fill='%23e4643a'/%3E%3Cpath d='M22 14c1-6 6-10 13-10-1 7-6 11-13 10z' fill='%232f8a5a'/%3E%3C/svg%3E">
+<meta name="description" content="OpenPeach progress on Google Quantum AI's Verifiable Quantum Circuit Compilation challenge.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Crect x='6' y='6' width='20' height='20' rx='4' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Crect x='11' y='11' width='10' height='10' rx='2' fill='%23ffb088'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <style>
-:root { color-scheme: light dark;
-  --font-anthropic-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-anthropic-serif: Fraunces, Georgia, "Times New Roman", serif;
-  --color-bg:#faf6f2; --color-panel:#ffffff; --color-fg:#1f1b18; --color-fg-muted:#6b625b; --color-border-line:#ece4dc;
-  --color-ok:#2f7d4f; --color-bad:#b8452a;
-  --cds-text-secondary:#6b625b; --cds-surface-popover:#ffffff; --cds-border:#e3d9cf; --cds-shadow-popover:0 4px 16px rgba(60,40,20,.12);
-  --cds-chart-axis:#cfc4b9; --cds-chart-grid:#efe8e1; --cds-chart-muted:#a89d93;
-  --cds-gap-sm:8px; --cds-gap-md:16px; --cds-gap-lg:32px; --cds-pad-lg:20px; --cds-radius:12px;
-  --cds-font-size-title:2.1rem; --cds-font-size-heading:1.25rem; --cds-font-size-body:1rem; --cds-font-size-caption:.82rem; --cds-font-weight-medium:600; }
-@media (prefers-color-scheme: dark) { :root {
-  --color-bg:#121212; --color-panel:#191919; --color-fg:#f1ece7; --color-fg-muted:#a69d95; --color-border-line:#2c2a28;
-  --color-ok:#5cc187; --color-bad:#f08a6c;
-  --cds-text-secondary:#a69d95; --cds-surface-popover:#242322; --cds-border:#3a3734; --cds-shadow-popover:0 4px 16px rgba(0,0,0,.5);
-  --cds-chart-axis:#4a4643; --cds-chart-grid:#262422; --cds-chart-muted:#77706a; } }
+:root {
+  color-scheme: dark;
+  --black: #000000;
+  --white: #ffffff;
+  --peach: #ffb088;
+  --peach-deep: #c8714f;
+  --ash: #9b9b9b;
+  --rule: #2a2a2a;
+  --font: Geist, "Helvetica Neue", Arial, sans-serif;
+}
 * { box-sizing: border-box; }
-body { margin:0; background: var(--color-bg); }
-.op { max-width: 1180px; margin: 0 auto; padding: 32px 20px 48px; }
-code { font-size: .9em; }
-.dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-panel);
-  border: 1px solid var(--cds-border); border-radius: 8px; padding: 6px 10px; }
-.dash-skeleton { color: transparent !important; background: var(--color-border-line); border-radius: 4px; }
+html, body { margin: 0; background: var(--black); color: var(--white); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+body { font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.pg { max-width: 1240px; margin: 0 auto; padding: 36px 28px 64px; }
+a { color: var(--white); }
+:focus-visible { outline: 2px solid var(--peach); outline-offset: 2px; }
+
+/* Header */
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.wordmark { font-size: clamp(44px, 7vw, 84px); font-weight: 500; letter-spacing: -0.055em; line-height: .9; margin: 0; }
+.tagline { color: var(--ash); margin: 10px 0 0; max-width: 46ch; }
+.snap { color: var(--ash); font-size: 13px; margin: 0; border: 1px solid var(--white); border-radius: 999px; padding: 5px 12px; white-space: nowrap; }
+
+/* Signature strip */
+.strip { margin: 32px 0 8px; }
+.cap { color: var(--ash); font-size: 13px; margin: 0; }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; margin: 56px 0 64px; align-items: end; }
+.big { font-size: clamp(76px, 12vw, 148px); font-weight: 300; letter-spacing: -0.06em; line-height: .85; margin: 0; }
+.hero-label { color: var(--ash); margin: 14px 0 28px; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; border-top: 1px solid var(--white); }
+.facts > div { padding: 14px 0 12px; border-bottom: 1px solid var(--rule); }
+.facts > div:nth-child(odd) { padding-right: 16px; border-right: 1px solid var(--rule); }
+.facts > div:nth-child(even) { padding-left: 16px; }
+.facts dt { color: var(--ash); font-size: 13px; }
+.facts dd { margin: 2px 0 0; font-size: 28px; font-weight: 400; letter-spacing: -0.02em; }
+
+/* Panels: the outline weight follows importance */
+.row { display: grid; gap: 20px; margin-bottom: 20px; }
+.r-21 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.r-11 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.panel { border: 1px solid var(--white); border-radius: 18px; padding: 24px; margin: 0; min-width: 0; background: var(--black); }
+.panel.quiet { border-color: #5a5a5a; }
+.panel h3 { font-size: 19px; font-weight: 500; letter-spacing: -0.015em; margin: 0; }
+.sub { color: var(--ash); font-size: 13.5px; margin: 6px 0 18px; max-width: 70ch; }
+.sec { font-size: clamp(26px, 3.2vw, 36px); font-weight: 400; letter-spacing: -0.035em; margin: 72px 0 6px; }
+.sec-sub { color: var(--ash); margin: 0 0 24px; max-width: 70ch; }
+
+/* Tasks */
+.tasks { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.task { border: 1px solid var(--white); border-radius: 14px; padding: 22px; min-width: 0; }
+.task-name { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin: 0; }
+.task-what { color: var(--ash); font-size: 13.5px; margin: 2px 0 18px; }
+.task-ratio { font-size: 44px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
+.task-ratio small { font-size: 14px; color: var(--ash); letter-spacing: 0; margin-left: 6px; }
+.gapmeter { margin: 18px 0 16px; }
+.gapmeter-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--ash); margin-bottom: 6px; }
+.gapmeter-label b { color: var(--white); font-weight: 500; }
+.task dl { margin: 0; }
+.task dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--rule); font-size: 13.5px; }
+.task dt { color: var(--ash); }
+.task dd { margin: 0; }
+
+/* Charts */
+.chart { position: relative; min-height: 120px; }
+.chart svg { display: block; overflow: visible; }
+.chart text { font-family: var(--font); font-size: 12px; fill: var(--ash); }
+.chart text.w { fill: var(--white); }
+.loading { background: linear-gradient(90deg, #0d0d0d, #161616, #0d0d0d); border-radius: 10px; min-height: 160px; }
+.err { color: var(--ash); font-size: 13px; }
+.tip { position: absolute; pointer-events: none; z-index: 10; background: var(--black); border: 1px solid var(--white); border-radius: 8px;
+  padding: 8px 10px; font-size: 12.5px; line-height: 1.4; white-space: nowrap; }
+.tip span { display: block; color: var(--ash); }
+.legend { display: grid; gap: 0; margin-top: 18px; }
+.legend div { display: grid; grid-template-columns: 14px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule); font-size: 13.5px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--white); }
+.legend .v { text-align: right; }
+.legend .p { color: var(--ash); text-align: right; min-width: 3.5em; }
+
+/* Ideas */
+.ideas { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
+.filterline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13.5px; color: var(--ash); margin: 0 0 12px; }
+.btn { font: inherit; font-size: 13px; color: var(--white); background: var(--black); border: 1px solid var(--white); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.btn:hover { background: #1a1a1a; }
+.tablewrap { overflow-x: auto; max-height: 560px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th { position: sticky; top: 0; background: var(--black); text-align: left; font-weight: 500; color: var(--ash); padding: 8px 10px; border-bottom: 1px solid var(--white); white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td.n, th.n { text-align: right; }
+.st { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.st i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--white); }
+.st.open i { background: var(--peach); border-color: var(--peach); }
+.st.done i { background: var(--white); }
+.st.killed { color: var(--ash); }
+.st.killed i { border-color: #5a5a5a; }
+
+footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--white); color: var(--ash); font-size: 13px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+footer p { margin: 0 0 8px; max-width: 70ch; }
+code { font-size: .92em; color: var(--white); }
+
+@media (max-width: 920px) {
+  .hero, .r-21, .r-11, .ideas, footer { grid-template-columns: minmax(0, 1fr); }
+  .hero { gap: 32px; }
+  .pg { padding: 24px 18px 48px; }
+  .panel { padding: 18px; }
+}
 </style>
 <script>
 // Minimal runtime: loads data/<id>.json, runs the derived tables, and (re)draws every [data-draw] element.
 window.dash = (() => {
-  const loaders = {}, calcs = {}, draws = {}, store = {}, hooks = [];
+  const loaders = {}, calcs = {}, draws = {}, store = {};
   let started = false;
   const get = (id) => store[id] || {status: 'loading', data: []};
   const runDraw = (n) => document.querySelectorAll(`[data-draw="${n}"]`).forEach((el) => {
-    try { draws[n](el); } catch (e) { console.error('draw', n, e); }
+    try { draws[n](el); } catch (e) { console.error('draw', n, e); el.textContent = 'This chart failed to draw.'; }
   });
-  const all = () => { Object.keys(draws).forEach(runDraw); hooks.forEach((f) => f()); };
+  const all = () => Object.keys(draws).forEach(runDraw);
   return {
     loader(id, o) { loaders[id] = o; },
     calc(id, o) { calcs[id] = o; },
     draw(n, f) { if (f) draws[n] = f; if (draws[n] && started) runDraw(n); },
     data: get,
-    onData(f) { hooks.push(f); },
     async start() {
       started = true; all();
       await Promise.all(Object.keys(loaders).map(async (id) => {
@@ -71,509 +157,595 @@ window.dash = (() => {
 </script>
 </head>
 <body>
-<style>
-.op { --op-peach:#e4643a; --op-plum:#7d4392; --op-leaf:#2f8a5a; --op-gold:#c48a00; --op-surface: var(--color-bg);
-  font-family: var(--font-anthropic-sans); color: var(--color-fg); }
-@media (prefers-color-scheme: dark) { .op { --op-peach:#ee7448; --op-plum:#a873c0; --op-leaf:#26975f; --op-gold:#c8922a; } }
-.op-head { display:flex; gap: var(--cds-gap-md); align-items:center; margin-bottom: var(--cds-gap-sm); }
-.op-logo { width:44px; height:44px; flex:none; }
-.op-title { font-family: var(--font-anthropic-serif); font-weight:400; font-size: var(--cds-font-size-title); margin:0; line-height:1.15; }
-.op-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin:2px 0 0; }
-.op-band { height:4px; border-radius:2px; margin: var(--cds-gap-sm) 0 var(--cds-gap-md);
-  background: linear-gradient(90deg, var(--op-peach) 0 40%, var(--op-gold) 40% 60%, var(--op-leaf) 60% 80%, var(--op-plum) 80% 100%); }
-.op-lede { font-size: var(--cds-font-size-heading); line-height:1.45; margin: 0 0 var(--cds-gap-lg); max-width: 62em; }
-.op-lede b { font-weight: var(--cds-font-weight-medium); }
-.op-grid { display:grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: var(--cds-gap-md); }
-.op-grid2 { display:grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); margin-bottom: var(--cds-gap-md); }
-.op-card { background: var(--color-panel); border:1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width:0; }
-.op-card h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin:0 0 4px; }
-.op-card .op-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin:0 0 var(--cds-gap-sm); }
-.op-kpi-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-.op-kpi { font-size: 2rem; font-weight: var(--cds-font-weight-medium); line-height:1.15; margin: 4px 0 2px; }
-.op-delta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
-.op-bad { color: var(--color-bad); } .op-ok { color: var(--color-ok); }
-.op-task { border-top: 4px solid var(--op-c); }
-.op-task .op-row { display:flex; justify-content:space-between; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); padding: 3px 0; border-bottom:1px solid var(--color-border-line); }
-.op-task .op-row:last-child { border-bottom:0; }
-.op-task .op-row span:first-child { color: var(--color-fg-muted); }
-.op-task .op-row span:last-child { font-variant-numeric: tabular-nums; }
-.op-section { font-family: var(--font-anthropic-serif); font-weight:400; font-size: var(--cds-font-size-heading); margin: var(--cds-gap-lg) 0 var(--cds-gap-sm); }
-.op-chart { position:relative; min-height: 150px; }
-.op-chart svg { display:block; overflow:visible; }
-.op-chart text { font-size: 12px; fill: var(--cds-text-secondary); font-family: var(--font-anthropic-sans); }
-.op-chart text.op-strong { fill: var(--color-fg); }
-.op-tip { position:absolute; pointer-events:none; background: var(--cds-surface-popover); border:1px solid var(--cds-border);
-  box-shadow: var(--cds-shadow-popover); border-radius: 6px; padding: 6px 8px; font-size: 12px; color: var(--color-fg); white-space:nowrap; z-index:5; }
-.op-tip .op-tip-sub { color: var(--cds-text-secondary); }
-.op-legend { display:flex; flex-wrap:wrap; gap: 4px 14px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 6px; }
-.op-sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
-.op-controls { display:flex; gap: var(--cds-gap-sm); align-items:center; flex-wrap:wrap; margin-bottom: var(--cds-gap-sm); }
-.op-tablewrap { overflow-x:auto; }
-.op-table { width:100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); }
-.op-table th { text-align:left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 6px 8px; border-bottom:1px solid var(--color-border-line); white-space:nowrap; }
-.op-table td { padding: 6px 8px; border-bottom:1px solid var(--color-border-line); vertical-align: top; }
-.op-table td.op-num, .op-table th.op-num { text-align:right; font-variant-numeric: tabular-nums; }
-.op-pill { display:inline-flex; align-items:center; gap:4px; padding:1px 8px; border-radius: 999px; font-size: 11px; white-space:nowrap; border:1px solid var(--color-border-line); }
-.op-pill.open { border-color: var(--op-peach); } .op-pill.done { border-color: var(--color-ok); }
-.op-pill.killed { color: var(--color-fg-muted); }
-.op-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
-.op-foot { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-lg); }
-.op-foot summary { cursor:pointer; }
-</style>
-
-<div class="op" id="op">
-  <header class="op-head" id="header">
-    <svg class="op-logo" viewBox="0 0 44 44" role="img" aria-label="OpenPeach logo">
-      <path d="M22 13c7.5 0 14 5.6 14 13.5S29.8 41 22 41 8 34.4 8 26.5 14.5 13 22 13z" fill="var(--op-peach)"/>
-      <path d="M22 15c1.2 6 1.2 16 0 25" stroke="var(--op-surface)" stroke-width="1.6" fill="none" opacity=".55"/>
-      <path d="M22 14c1-6 6-10 13-10-1 7-6 11-13 10z" fill="var(--op-leaf)"/>
-    </svg>
+<main class="pg">
+  <header class="top">
     <div>
-      <h1 class="op-title">OpenPeach progress</h1>
-      <p class="op-sub">Google Quantum AI · Verifiable Quantum Circuit Compilation · score = geometric mean of reference cost ÷ our cost over three tasks</p>
+      <h1 class="wordmark">openpeach</h1>
+      <p class="tagline">Progress on Google Quantum AI's Verifiable Quantum Circuit Compilation challenge.</p>
     </div>
+    <p class="snap">Snapshot of 23 Dec 2026</p>
   </header>
-  <div class="op-band"></div>
 
-  <p class="op-lede" id="lede">OpenPeach projects a score of <b data-draw="lede-score" data-source="overall" data-field="score" data-row="0" class="dash-skeleton">—</b>,
-    <b data-draw="lede-gap" data-source="overall" data-field="gap_to_public" data-row="0" class="dash-skeleton">—</b> points behind the public 33.805 build.
-    invsqrt holds <b data-draw="lede-inv" data-source="task_scores" data-field="points_if_matched" data-where="task=invsqrt" class="dash-skeleton">—</b> of those points, and the newest open lead is its small-x path.</p>
+  <section class="strip" aria-label="invsqrt circuit density strip">
+    <div class="chart" data-draw="strip" style="min-height:70px"></div>
+  </section>
+  <p class="cap">The invsqrt circuit from op 0 to op 35,426, shaded by Toffolis per op. Brighter bands are where the cost concentrates.</p>
 
-  <div class="op-grid" id="kpis">
-    <div class="op-card" id="kpi-score" data-embeddable>
-      <div class="op-kpi-label">Projected score (local verify)</div>
-      <div class="op-kpi" data-draw="kpi-score" data-source="overall" data-field="score" data-row="0" class="dash-skeleton">—</div>
-      <div class="op-delta"><span data-draw="kpi-score-delta" data-source="overall" data-field="gap_to_public" data-row="0">—</span> vs public 33.805</div>
+  <section class="hero">
+    <div>
+      <p class="big" data-draw="score">&nbsp;</p>
+      <p class="hero-label">Projected score, the geometric mean of reference cost over our cost across three tasks</p>
+      <dl class="facts">
+        <div><dt>Behind the public best</dt><dd data-draw="gap">&nbsp;</dd></div>
+        <div><dt>Short of our 35.0 goal</dt><dd data-draw="togo">&nbsp;</dd></div>
+        <div><dt>Open leads</dt><dd data-draw="open">&nbsp;</dd></div>
+        <div><dt>Ideas ruled out</dt><dd data-draw="killed">&nbsp;</dd></div>
+      </dl>
     </div>
-    <div class="op-card" id="kpi-goal" data-embeddable>
-      <div class="op-kpi-label">Points to the 35.0 goal</div>
-      <div class="op-kpi" data-draw="kpi-goal" data-source="overall" data-field="to_goal" data-row="0" class="dash-skeleton">—</div>
-      <div class="op-delta">needs every task about 4% cheaper</div>
-    </div>
-    <div class="op-card" id="kpi-open" data-embeddable>
-      <div class="op-kpi-label">Open leads</div>
-      <div class="op-kpi" data-draw="kpi-open" data-source="mech_counts" data-field="count" data-where="status=open" class="dash-skeleton">—</div>
-      <div class="op-delta">worth up to <span data-draw="kpi-open-pts" data-source="mech_counts" data-field="max_points" data-where="status=open">—</span> points if all landed</div>
-    </div>
-    <div class="op-card" id="kpi-killed" data-embeddable>
-      <div class="op-kpi-label">Ideas tested and ruled out</div>
-      <div class="op-kpi" data-draw="kpi-killed" data-source="mech_counts" data-field="count" data-where="status=killed" class="dash-skeleton">—</div>
-      <div class="op-delta">each with a measured reason in the repo docs</div>
+    <figure class="panel">
+      <h3>Where the score sits</h3>
+      <p class="sub">Our projection against the public builds, the leaderboard top and the goal.</p>
+      <div class="chart" data-draw="track"></div>
+    </figure>
+  </section>
+
+  <div class="row r-21">
+    <figure class="panel">
+      <h3>What it takes to reach 35</h3>
+      <p class="sub">Projected score if invsqrt and dqi each got cheaper by the given percent, with chemistry unchanged. The dashed line is the public best, the solid line the goal. The ring marks where matching the public costs would put us.</p>
+      <div class="chart" data-draw="sens"></div>
+    </figure>
+    <figure class="panel">
+      <h3>Where the gap sits</h3>
+      <p class="sub">Share of the gap behind the public best, by task: the points we would recover by matching its cost on that task alone.</p>
+      <div class="chart" data-draw="donut"></div>
+    </figure>
+  </div>
+
+  <h2 class="sec">The three tasks</h2>
+  <p class="sec-sub">Each task scores reference cost over our cost. Lowering any one cost by 1% adds about 0.11 points.</p>
+  <div class="tasks" data-draw="tasks"></div>
+
+  <h2 class="sec">Inside invsqrt</h2>
+  <p class="sec-sub">invsqrt holds most of the gap, so it gets the closest look. All figures are mean executed Toffolis per shot over all 3.13 million inputs.</p>
+  <div class="row r-11">
+    <figure class="panel">
+      <h3>Cost by circuit segment</h3>
+      <p class="sub">Area is Toffolis per shot. Shade is density, Toffolis per 1,000 ops.</p>
+      <div class="chart" data-draw="treemap"></div>
+    </figure>
+    <figure class="panel">
+      <h3>Our extra cost by input class</h3>
+      <p class="sub">Gates grouped by how many inputs they act on, our circuit minus the public one. Right of zero we spend more.</p>
+      <div class="chart" data-draw="lollipop"></div>
+    </figure>
+  </div>
+
+  <h2 class="sec">dqi and chemistry</h2>
+  <p class="sec-sub">Both sit within 0.14% of the public build. The remaining levers are small and specific.</p>
+  <div class="row r-11">
+    <figure class="panel">
+      <h3>dqi cost builds up stage by stage</h3>
+      <p class="sub">Toffolis per shot added by each decoder stage, in run order. The reverse pass is the single largest step.</p>
+      <div class="chart" data-draw="waterfall"></div>
+    </figure>
+    <figure class="panel">
+      <h3>Chemistry cost split</h3>
+      <p class="sub">The inner ring separates the fixed heuristic part from the angle loaders, the only part we can still move.</p>
+      <div class="chart" data-draw="sunburst"></div>
+      <div class="chart" data-draw="lambda" style="min-height:60px;margin-top:20px"></div>
+    </figure>
+  </div>
+
+  <h2 class="sec">Idea tracker</h2>
+  <p class="sec-sub">Every idea we have tested, with the most it could add and the measured reason it stands where it does. Click a cell to filter the list.</p>
+  <div class="ideas">
+    <figure class="panel">
+      <h3>Ideas by task and status</h3>
+      <p class="sub">Shade is the number of ideas. Each cell also shows the points those ideas could add at most.</p>
+      <div class="chart" data-draw="ideamap"></div>
+    </figure>
+    <div class="panel quiet">
+      <div class="filterline" data-draw="filterline"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Idea</th><th>Task</th><th>Status</th><th class="n">Max points</th><th>Why</th></tr></thead>
+          <tbody data-draw="table"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
-  <div class="op-grid2">
-    <div class="op-card" id="card-ladder" data-embeddable>
-      <h3>Where we stand</h3>
-      <p class="op-note">Score of each build. Higher is better; dashed line is our 35.0 goal.</p>
-      <div class="op-chart" data-draw="ladder" data-source="scoreboard overall"></div>
+  <footer>
+    <div>
+      <p>Costs are local runs of the official verifiers, which match the Kaggle receipts. The public best is the strongest public build, studied as a design reference. Max points is the most an idea could add if it worked fully.</p>
     </div>
-    <div class="op-card" id="card-points" data-embeddable>
-      <h3>Points on the table per task</h3>
-      <p class="op-note">Score gained by matching the public 33.805 build's cost on that task alone.</p>
-      <div class="op-chart" data-draw="points" data-source="task_scores"></div>
+    <div>
+      <p>Sources: <code>docs/next_gains.md</code>, the stage and track docs, and <code>RESEARCH_LOG.md</code> in the OpenPeach repo. Regenerate the data with <code>python3 tools/make_dashboard_data.py</code>.</p>
     </div>
-  </div>
-
-  <h2 class="op-section" id="tasks">The three tasks</h2>
-  <div class="op-grid" id="task-cards">
-    <div class="op-card op-task" id="task-invsqrt" style="--op-c: var(--op-peach)" data-embeddable>
-      <h3>invsqrt · phase by 1/√x</h3>
-      <div class="op-row"><span>Our cost</span><span data-draw="t-inv-cost" data-source="tasks" data-field="our_cost" data-where="task=invsqrt">—</span></div>
-      <div class="op-row"><span>Public 33.805</span><span data-draw="t-inv-pub" data-source="tasks" data-field="public_cost" data-where="task=invsqrt">—</span></div>
-      <div class="op-row"><span>Gap</span><span data-draw="t-inv-gap" data-source="task_scores" data-field="gap_pct" data-where="task=invsqrt">—</span></div>
-      <div class="op-row"><span>Qubits</span><span data-draw="t-inv-q" data-source="tasks" data-field="qubits" data-where="task=invsqrt">—</span></div>
-      <div class="op-row"><span>Toffolis/shot</span><span data-draw="t-inv-t" data-source="tasks" data-field="toffolis" data-where="task=invsqrt">—</span></div>
-      <div class="op-row"><span>Reference ÷ ours</span><span data-draw="t-inv-ratio" data-source="task_scores" data-field="ratio" data-where="task=invsqrt">—</span></div>
-    </div>
-    <div class="op-card op-task" id="task-dqi" style="--op-c: var(--op-plum)" data-embeddable>
-      <h3>dqi · syndrome decoding</h3>
-      <div class="op-row"><span>Our cost</span><span data-draw="t-dqi-cost" data-source="tasks" data-field="our_cost" data-where="task=dqi">—</span></div>
-      <div class="op-row"><span>Public 33.805</span><span data-draw="t-dqi-pub" data-source="tasks" data-field="public_cost" data-where="task=dqi">—</span></div>
-      <div class="op-row"><span>Gap</span><span data-draw="t-dqi-gap" data-source="task_scores" data-field="gap_pct" data-where="task=dqi">—</span></div>
-      <div class="op-row"><span>Qubits</span><span data-draw="t-dqi-q" data-source="tasks" data-field="qubits" data-where="task=dqi">—</span></div>
-      <div class="op-row"><span>Toffolis/shot</span><span data-draw="t-dqi-t" data-source="tasks" data-field="toffolis" data-where="task=dqi">—</span></div>
-      <div class="op-row"><span>Reference ÷ ours</span><span data-draw="t-dqi-ratio" data-source="task_scores" data-field="ratio" data-where="task=dqi">—</span></div>
-    </div>
-    <div class="op-card op-task" id="task-chem" style="--op-c: var(--op-leaf)" data-embeddable>
-      <h3>dfthcsos · FeMoCo chemistry</h3>
-      <div class="op-row"><span>Our cost</span><span data-draw="t-chem-cost" data-source="tasks" data-field="our_cost" data-where="task=dfthcsos">—</span></div>
-      <div class="op-row"><span>Public 33.805</span><span data-draw="t-chem-pub" data-source="tasks" data-field="public_cost" data-where="task=dfthcsos">—</span></div>
-      <div class="op-row"><span>Gap</span><span data-draw="t-chem-gap" data-source="task_scores" data-field="gap_pct" data-where="task=dfthcsos">—</span></div>
-      <div class="op-row"><span>Qubits</span><span data-draw="t-chem-q" data-source="tasks" data-field="qubits" data-where="task=dfthcsos">—</span></div>
-      <div class="op-row"><span>T</span><span data-draw="t-chem-t" data-source="tasks" data-field="toffolis" data-where="task=dfthcsos">—</span></div>
-      <div class="op-row"><span>Reference ÷ ours</span><span data-draw="t-chem-ratio" data-source="task_scores" data-field="ratio" data-where="task=dfthcsos">—</span></div>
-    </div>
-  </div>
-
-  <h2 class="op-section" id="invsqrt">invsqrt: where the Toffolis go</h2>
-  <div class="op-grid2">
-    <div class="op-card" id="card-segments" data-embeddable>
-      <h3>Toffolis per shot by circuit segment</h3>
-      <p class="op-note">Atlas 19ac00a3, 36 qubits, all 3.13M inputs. The forward pass and the tail dominate.</p>
-      <div class="op-chart" data-draw="segments" data-source="inv_segments"></div>
-    </div>
-    <div class="op-card" id="card-classes" data-embeddable>
-      <h3>Our extra Toffolis vs the public circuit, by input class</h3>
-      <p class="op-note">Gates grouped by how many inputs they act on. Small x (≤ 4095) alone costs us 7.5 more per shot.</p>
-      <div class="op-legend"><span><i class="op-sw" style="background:var(--op-peach)"></i>we spend more</span><span><i class="op-sw" style="background:var(--op-plum)"></i>we spend less</span></div>
-      <div class="op-chart" data-draw="classes" data-source="inv_classes"></div>
-    </div>
-  </div>
-
-  <h2 class="op-section" id="dqi-chem">dqi and chemistry</h2>
-  <div class="op-grid2">
-    <div class="op-card" id="card-dqi" data-embeddable>
-      <h3>dqi Toffolis per shot by decoder stage</h3>
-      <p class="op-note">900 qubits in every stage. The reverse pass costs more than the forward key equation.</p>
-      <div class="op-chart" data-draw="dqi" data-source="dqi_stages"></div>
-    </div>
-    <div class="op-card" id="card-chem" data-embeddable>
-      <h3>Chemistry T = <span data-draw="chem-total" data-source="chem_total" data-field="toffolis" data-row="0">—</span></h3>
-      <p class="op-note">The heuristic part is fixed by the shape (9, 127, 45). Only the angle loaders can move.</p>
-      <div class="op-chart" data-draw="chem" data-source="chem_cost" style="min-height:90px"></div>
-      <p class="op-note" style="margin-top:var(--cds-gap-sm)">λ_eff <span data-draw="chem-lambda" data-source="chem_lambda" data-field="lambda_eff" data-where="label=OpenPeach">—</span>
-        against a floor of <span data-draw="chem-floor" data-source="chem_lambda" data-field="lambda_eff" data-where="label=Floor">—</span>:
-        <span data-draw="chem-headroom" data-source="chem_headroom" data-field="headroom_pct" data-row="0">—</span> headroom left.</p>
-    </div>
-  </div>
-
-  <h2 class="op-section" id="tracker">Idea tracker</h2>
-  <div class="op-card" id="card-tracker" data-embeddable>
-    <div class="op-controls">
-      <select class="dash-select" id="f-status" aria-label="Status">
-        <option value="">All statuses</option><option value="open">Open</option><option value="done">Done</option><option value="killed">Ruled out</option>
-      </select>
-      <select class="dash-select" id="f-task" aria-label="Task">
-        <option value="">All tasks</option><option value="invsqrt">invsqrt</option><option value="dqi">dqi</option><option value="dfthcsos">dfthcsos</option><option value="any">any</option>
-      </select>
-      <span class="op-delta" data-draw="tracker-count">—</span>
-    </div>
-    <div class="op-tablewrap">
-      <table class="op-table" data-source="mechanisms" data-row-key="id">
-        <thead><tr><th data-field="id">#</th><th data-field="mechanism">Idea</th><th data-field="task">Task</th><th data-field="status">Status</th><th data-field="max_points" class="op-num">Max points</th><th data-field="note">Why</th><th data-field="where">Where</th></tr></thead>
-        <tbody data-draw="tracker"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <p class="op-foot">Data snapshot of 23 Dec 2026 · regenerate with <code>python3 tools/make_dashboard_data.py</code></p>
-  <details class="op-foot" id="notes">
-    <summary>Definitions and sources</summary>
-    <p>Each task scores reference cost ÷ our cost; the overall score is the geometric mean of the three, so 1% off any one task adds about 0.11 points. Costs are local runs of the official verifiers (which match the Kaggle receipts). "Public 33.805" is the best public build, studied as a design reference only. "Max points" is the most an idea could add if it worked fully. Numbers come from docs/next_gains.md, the stage and track docs, and RESEARCH_LOG.md in the repo.</p>
-  </details>
-</div>
+  </footer>
+</main>
 
 <script>
-// Data files hold {rows, meta}: turn them into rows.
+// Data files hold {rows, meta}.
 ['scoreboard', 'tasks', 'inv_segments', 'inv_classes', 'chem_cost', 'chem_lambda', 'dqi_stages', 'mechanisms'].forEach((id) => {
-  dash.loader(id, {
-    description: 'Reads the rows array of the JSON file.',
-    fn: ({answer}) => ({data: answer.rows, columns: Object.keys(answer.rows[0] || {}), truncated: false, meta: answer.meta}),
-  });
+  dash.loader(id, {fn: ({answer}) => ({data: answer.rows, meta: answer.meta})});
 });
-
-dash.calc('overall', {
-  title: 'Overall score',
-  description: 'Geometric mean of reference ÷ cost over the three tasks, for our costs and the public 33.805 costs; goal is 35.0.',
-  inputs: ['tasks'],
-  fn: (tasks) => {
-    if (!tasks.length) return [];
-    const gm = (k) => Math.exp(tasks.reduce((s, t) => s + Math.log(t.reference_cost / t[k]), 0) / tasks.length);
-    const score = gm('our_cost'), pub = gm('public_cost'), goal = 35.0;
-    return [{score, public_score: pub, gap_to_public: score - pub, goal, to_goal: goal - score}];
-  },
-});
-
-dash.calc('task_scores', {
-  title: 'Per-task ratio, gap and points',
-  description: 'ratio = reference ÷ our cost; gap_pct = our cost over public cost; points_if_matched = overall score × ((our ÷ public)^(1/3) − 1).',
-  inputs: ['tasks'],
-  fn: (tasks) => {
-    if (!tasks.length) return [];
-    const score = Math.exp(tasks.reduce((s, t) => s + Math.log(t.reference_cost / t.our_cost), 0) / tasks.length);
-    return tasks.map((t) => ({
-      task: t.task,
-      ratio: t.reference_cost / t.our_cost,
-      gap_pct: (t.our_cost / t.public_cost - 1) * 100,
-      points_if_matched: score * (Math.cbrt(t.our_cost / t.public_cost) - 1),
-    }));
-  },
-});
-
-dash.calc('mech_counts', {
-  title: 'Ideas by status',
-  description: 'Count and summed max points of the tracked ideas, per status.',
-  inputs: ['mechanisms'],
-  fn: (mechanisms) => ['open', 'done', 'killed'].map((status) => {
-    const r = mechanisms.filter((m) => m.status === status);
-    return {status, count: r.length, max_points: r.reduce((s, m) => s + (Number(m.max_points) || 0), 0)};
-  }),
-});
-
-dash.calc('chem_total', {
-  title: 'Chemistry T',
-  description: 'Sum of the four Toffoli parts of the chemistry cost.',
-  inputs: ['chem_cost'],
-  fn: (chem_cost) => chem_cost.length ? [{toffolis: chem_cost.reduce((s, r) => s + r.toffolis, 0)}] : [],
-});
-
-dash.calc('chem_headroom', {
-  title: 'λ_eff headroom',
-  description: 'How far our λ_eff sits above the floor, as a percent of the floor.',
-  inputs: ['chem_lambda'],
-  fn: (chem_lambda) => {
-    const ours = chem_lambda.find((r) => r.label === 'OpenPeach'), floor = chem_lambda.find((r) => r.label === 'Floor');
-    return ours && floor ? [{headroom_pct: (ours.lambda_eff / floor.lambda_eff - 1) * 100}] : [];
-  },
-});
-
+const geo = (tasks, cost) => Math.exp(d3.mean(tasks, (t) => Math.log(t.reference_cost / cost(t))));
+dash.calc('overall', {inputs: ['tasks'], fn: (tasks) => {
+  const score = geo(tasks, (t) => t.our_cost), pub = geo(tasks, (t) => t.public_cost), goal = 35.0;
+  return [{score, public_score: pub, gap_to_public: score - pub, goal, to_goal: goal - score}];
+}});
+dash.calc('task_scores', {inputs: ['tasks'], fn: (tasks) => {
+  const score = geo(tasks, (t) => t.our_cost);
+  return tasks.map((t) => ({task: t.task, ratio: t.reference_cost / t.our_cost, gap_pct: (t.our_cost / t.public_cost - 1) * 100,
+    points_if_matched: score * (Math.cbrt(t.our_cost / t.public_cost) - 1)}));
+}});
+dash.calc('mech_counts', {inputs: ['mechanisms'], fn: (m) => ['open', 'done', 'killed'].map((status) => {
+  const r = m.filter((x) => x.status === status);
+  return {status, count: r.length, max_points: d3.sum(r, (x) => +x.max_points || 0)};
+})});
 </script>
 
 <script>
-// Shared drawing helpers.
-window.OP = {
-  fmtCost(task, v) {
-    if (task === 'dqi') return d3.format('.4~e')(v).replace('e+', 'e');
-    if (task === 'dfthcsos') return d3.format(',.0f')(v);
-    return d3.format(',.2f')(v);
-  },
-  taskColor: {invsqrt: 'var(--op-peach)', dqi: 'var(--op-plum)', dfthcsos: 'var(--op-leaf)', any: 'var(--cds-chart-muted)'},
-  barPath(x0, x1, y, h) {
-    const r = Math.min(4, Math.abs(x1 - x0), h / 2);
-    if (x1 >= x0) return `M${x0},${y}H${x1 - r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 - r},${y + h}H${x0}Z`;
-    return `M${x0},${y}H${x1 + r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 + r},${y + h}H${x0}Z`;
-  },
-  measure(svg, texts) {
-    const t = svg.append('text').attr('x', -9999);
-    let w = 0;
-    texts.forEach((s) => { t.text(s); w = Math.max(w, t.node().getComputedTextLength()); });
-    t.remove();
-    return w;
-  },
-  tip(el) {
-    const tip = document.createElement('div');
-    tip.className = 'op-tip';
-    tip.style.display = 'none';
-    el.appendChild(tip);
-    return {
-      show(ev, title, sub) {
-        tip.replaceChildren();
-        const a = document.createElement('div'); a.textContent = title; tip.appendChild(a);
-        if (sub) { const b = document.createElement('div'); b.className = 'op-tip-sub'; b.textContent = sub; tip.appendChild(b); }
-        tip.style.display = 'block';
-        const box = el.getBoundingClientRect();
-        let x = ev.clientX - box.left + 12, y = ev.clientY - box.top + 12;
-        x = Math.min(x, el.clientWidth - tip.offsetWidth - 2);
-        tip.style.left = Math.max(0, x) + 'px';
-        tip.style.top = y + 'px';
-      },
-      hide() { tip.style.display = 'none'; },
-    };
-  },
-  placeholder(el, d, what) {
-    el.classList.toggle('dash-skeleton', d.status === 'loading');
-    if (d.status === 'ok') return false;
-    el.replaceChildren();
-    if (d.status === 'error') {
-      const p = document.createElement('p'); p.className = 'op-delta'; p.textContent = `Could not load ${what}.`; el.appendChild(p);
-    } else if (d.status !== 'loading') { el.textContent = '—'; }
-    return true;
-  },
-  // Horizontal bars. rows: [{label, value, color, tip, sub}]. diverging: allow negatives around a zero line.
-  hbars(el, rows, {fmt, aria, diverging = false}) {
-    el.replaceChildren();
-    const W = Math.max(260, el.clientWidth), bar = 18, gap = 12, H = rows.length * (bar + gap) + 8;
-    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', aria);
-    const labW = OP.measure(svg, rows.map((r) => r.label)) + 12;
-    const valW = OP.measure(svg, rows.map((r) => fmt(r.value))) + 10;
-    const lo = diverging ? Math.min(0, d3.min(rows, (r) => r.value)) : 0;
-    const hi = Math.max(0, d3.max(rows, (r) => r.value));
-    const x = d3.scaleLinear().domain([lo, hi]).range([labW + (diverging ? valW : 0), W - valW]);
-    const tip = OP.tip(el);
-    if (diverging) svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H - 4).attr('stroke', 'var(--cds-chart-axis)');
-    rows.forEach((r, i) => {
-      const y = 4 + i * (bar + gap);
-      svg.append('text').attr('x', 0).attr('y', y + bar / 2).attr('dy', '0.35em').attr('class', 'op-strong').text(r.label);
-      svg.append('path').attr('d', OP.barPath(x(0), x(r.value), y, bar)).style('fill', r.color);
-      const neg = r.value < 0;
-      svg.append('text').attr('x', x(r.value) + (neg ? -6 : 6)).attr('y', y + bar / 2).attr('dy', '0.35em')
-        .attr('text-anchor', neg ? 'end' : 'start').text(fmt(r.value));
-      svg.append('rect').attr('x', 0).attr('y', y - gap / 2).attr('width', W).attr('height', bar + gap).attr('fill', 'transparent')
-        .on('mousemove', (ev) => tip.show(ev, r.tip || `${r.label}: ${fmt(r.value)}`, r.sub)).on('mouseleave', () => tip.hide());
-    });
-  },
-};
-</script>
+// Shared helpers.
+const RAMP = d3.interpolateRgbBasis(['#140b07', '#3d2017', '#844630', '#d47a55', '#ffb088', '#ffe3d3']);
+const ink = (c) => { const {r, g, b} = d3.rgb(c); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 150 ? '#000000' : '#ffffff'; };
+const W = (el) => Math.max(260, Math.floor(el.clientWidth));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const f0 = d3.format(','), f1 = d3.format(',.1f'), f2 = d3.format(',.2f');
+const TASK_ORDER = ['invsqrt', 'dqi', 'dfthcsos'];
+const TASK_SHADE = {invsqrt: '#ffb088', dqi: '#c8714f', dfthcsos: '#6b3624'};
 
-<script>
-const kpi = (name, src, field, where, fmt, cls) => dash.draw(name, (el) => {
-  const d = dash.data(src);
-  el.classList.toggle('dash-skeleton', d.status === 'loading');
-  if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
-  const row = where ? d.data.find((r) => String(r[where[0]]) === where[1]) : d.data[0];
-  if (!row) { el.textContent = '—'; return; }
-  el.textContent = fmt(row[field], row);
-  if (cls) { el.classList.remove('op-ok', 'op-bad'); const c = cls(row[field]); if (c) el.classList.add(c); }
-});
-const signed = (digits) => (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(digits);
-kpi('lede-score', 'overall', 'score', null, (v) => v.toFixed(3));
-kpi('lede-gap', 'overall', 'gap_to_public', null, (v) => Math.abs(v).toFixed(3));
-kpi('lede-inv', 'task_scores', 'points_if_matched', ['task', 'invsqrt'], (v) => v.toFixed(3));
-kpi('kpi-score', 'overall', 'score', null, (v) => v.toFixed(3));
-kpi('kpi-score-delta', 'overall', 'gap_to_public', null, signed(3), (v) => (v < 0 ? 'op-bad' : 'op-ok'));
-kpi('kpi-goal', 'overall', 'to_goal', null, (v) => '+' + v.toFixed(2));
-kpi('kpi-open', 'mech_counts', 'count', ['status', 'open'], (v) => String(v));
-kpi('kpi-open-pts', 'mech_counts', 'max_points', ['status', 'open'], (v) => v.toFixed(2));
-kpi('kpi-killed', 'mech_counts', 'count', ['status', 'killed'], (v) => String(v));
-[['inv', 'invsqrt'], ['dqi', 'dqi'], ['chem', 'dfthcsos']].forEach(([k, task]) => {
-  kpi(`t-${k}-cost`, 'tasks', 'our_cost', ['task', task], (v) => OP.fmtCost(task, v));
-  kpi(`t-${k}-pub`, 'tasks', 'public_cost', ['task', task], (v) => OP.fmtCost(task, v));
-  kpi(`t-${k}-gap`, 'task_scores', 'gap_pct', ['task', task], (v) => '+' + v.toFixed(3) + '%', () => 'op-bad');
-  kpi(`t-${k}-q`, 'tasks', 'qubits', ['task', task], (v) => d3.format(',')(v));
-  kpi(`t-${k}-t`, 'tasks', 'toffolis', ['task', task], (v) => d3.format(',.1f')(v));
-  kpi(`t-${k}-ratio`, 'task_scores', 'ratio', ['task', task], (v) => v.toFixed(3));
-});
-kpi('chem-total', 'chem_total', 'toffolis', null, (v) => d3.format(',')(v));
-kpi('chem-lambda', 'chem_lambda', 'lambda_eff', ['label', 'OpenPeach'], (v) => v.toFixed(4));
-kpi('chem-floor', 'chem_lambda', 'lambda_eff', ['label', 'Floor'], (v) => v.toFixed(2));
-kpi('chem-headroom', 'chem_headroom', 'headroom_pct', null, (v) => v.toFixed(3) + '%');
-
-// Score ladder: dot plot (a bar from zero would hide differences of 0.2).
-dash.draw('ladder', (el) => {
-  const d = dash.data('scoreboard'), o = dash.data('overall');
-  if (OP.placeholder(el, d, 'the scoreboard')) return;
-  const goal = o.status === 'ok' && o.data.length ? o.data[0].goal : null;
-  el.replaceChildren();
-  const rows = d.data, W = Math.max(260, el.clientWidth), rowH = 34, top = 22, H = top + rows.length * rowH + 22;
-  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
-    .attr('aria-label', 'Dot plot of build scores: ' + rows.map((r) => `${r.build} ${r.score}`).join(', '));
-  const labW = OP.measure(svg, rows.map((r) => r.build)) + 14;
-  const x = d3.scaleLinear().domain([33, 37.5]).range([labW + 8, W - 44]);
-  const tip = OP.tip(el);
-  const ax = svg.append('g').attr('transform', `translate(0,${H - 18})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor((W - labW) / 70))).tickSize(0).tickPadding(6));
-  ax.select('.domain').attr('stroke', 'var(--cds-chart-axis)');
-  ax.selectAll('text').style('fill', 'var(--cds-text-secondary)').style('font-size', '11px');
-  if (goal != null) {
-    svg.append('line').attr('x1', x(goal)).attr('x2', x(goal)).attr('y1', top - 6).attr('y2', H - 18)
-      .attr('stroke', 'var(--cds-text-secondary)').attr('stroke-width', 1.5).attr('stroke-dasharray', '6 4');
-    svg.append('text').attr('x', x(goal)).attr('y', top - 10).attr('text-anchor', 'middle').text(`Goal ${goal.toFixed(1)}`);
+function ready(el, ...ids) {
+  const ds = ids.map((id) => dash.data(id));
+  if (ds.some((d) => d.status === 'error')) {
+    el.classList.remove('loading');
+    el.innerHTML = '<p class="err">This chart\'s data file did not load. Reload the page to try again.</p>';
+    return null;
   }
-  rows.forEach((r, i) => {
-    const y = top + i * rowH + rowH / 2;
-    svg.append('line').attr('x1', labW + 8).attr('x2', W - 44).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
-    svg.append('text').attr('x', 0).attr('y', y).attr('dy', '0.35em').attr('class', 'op-strong').text(r.build);
-    const ours = r.kind === 'ours';
-    svg.append('circle').attr('cx', x(r.score)).attr('cy', y).attr('r', ours ? 7 : 5.5)
-      .style('fill', ours ? 'var(--op-peach)' : 'var(--cds-chart-muted)').style('stroke', 'var(--color-panel)').style('stroke-width', 2);
-    svg.append('text').attr('x', x(r.score) + 11).attr('y', y).attr('dy', '0.35em').attr('class', ours ? 'op-strong' : null).text(r.score.toFixed(3));
-    svg.append('rect').attr('x', 0).attr('y', y - rowH / 2).attr('width', W).attr('height', rowH).attr('fill', 'transparent')
-      .on('mousemove', (ev) => tip.show(ev, `${r.build}: ${r.score.toFixed(5)}`, goal != null ? `${signed(3)(r.score - goal)} vs the ${goal.toFixed(1)} goal` : '')).on('mouseleave', () => tip.hide());
-  });
-});
-
-dash.draw('points', (el) => {
-  const d = dash.data('task_scores');
-  if (OP.placeholder(el, d, 'the task points')) return;
-  OP.hbars(el, d.data.map((r) => ({label: r.task, value: r.points_if_matched, color: OP.taskColor[r.task],
-    sub: `our cost ${r.gap_pct.toFixed(3)}% above public`})), {fmt: (v) => '+' + v.toFixed(4), aria: 'Bar chart of points gained per task by matching the public build'});
-});
-
-dash.draw('segments', (el) => {
-  const d = dash.data('inv_segments');
-  if (OP.placeholder(el, d, 'the invsqrt profile')) return;
-  OP.hbars(el, d.data.map((r) => ({label: r.segment, value: r.toffolis, color: 'var(--op-peach)', sub: `ops ${r.ops}`})),
-    {fmt: (v) => d3.format(',.1f')(v), aria: 'Bar chart of invsqrt Toffolis per shot by circuit segment'});
-});
-
-dash.draw('classes', (el) => {
-  const d = dash.data('inv_classes');
-  if (OP.placeholder(el, d, 'the input classes')) return;
-  OP.hbars(el, d.data.map((r) => {
-    const v = r.ours - r.public_q33;
-    return {label: r.input_class, value: v, color: v >= 0 ? 'var(--op-peach)' : 'var(--op-plum)',
-      sub: `ours ${d3.format(',.2f')(r.ours)} · public ${d3.format(',.2f')(r.public_q33)}`};
-  }), {fmt: (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2), diverging: true,
-    aria: 'Diverging bar chart of our Toffolis per shot minus the public circuit, by input class'});
-});
-
-dash.draw('dqi', (el) => {
-  const d = dash.data('dqi_stages');
-  if (OP.placeholder(el, d, 'the dqi stages')) return;
-  OP.hbars(el, d.data.map((r) => ({label: r.stage, value: r.toffolis, color: 'var(--op-plum)'})),
-    {fmt: (v) => d3.format(',.0f')(v), aria: 'Bar chart of dqi Toffolis per shot by decoder stage'});
-});
-
-// Chemistry: one segmented bar; the fixed heuristic parts in muted gray, the loaders (the only lever) in leaf green.
-dash.draw('chem', (el) => {
-  const d = dash.data('chem_cost');
-  if (OP.placeholder(el, d, 'the chemistry cost')) return;
+  if (ds.some((d) => d.status !== 'ok')) { el.classList.add('loading'); return null; }
+  el.classList.remove('loading');
   el.replaceChildren();
-  const rows = d.data, total = d3.sum(rows, (r) => r.toffolis), W = Math.max(260, el.clientWidth), h = 26, H = h + 40;
-  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
-    .attr('aria-label', 'Segmented bar of chemistry T: ' + rows.map((r) => `${r.part} ${r.toffolis}`).join(', '));
-  const x = d3.scaleLinear().domain([0, total]).range([0, W]);
-  const tip = OP.tip(el);
-  let acc = 0;
-  rows.forEach((r, i) => {
-    const x0 = x(acc) + (i ? 1 : 0), x1 = x(acc + r.toffolis) - (i < rows.length - 1 ? 1 : 0);
-    acc += r.toffolis;
-    const lever = r.part === 'Angle loaders';
-    svg.append('rect').attr('x', x0).attr('y', 0).attr('width', Math.max(0, x1 - x0)).attr('height', h).attr('rx', i === 0 || i === rows.length - 1 ? 4 : 0)
-      .style('fill', lever ? 'var(--op-leaf)' : 'var(--cds-chart-muted)').style('opacity', lever ? 1 : 0.55 + 0.15 * i);
-    const label = d3.format(',')(r.toffolis), name = r.part;
-    const tw = OP.measure(svg, [label]);
-    if (tw + 12 < x1 - x0) svg.append('text').attr('x', (x0 + x1) / 2).attr('y', h / 2).attr('dy', '0.35em').attr('text-anchor', 'middle')
-      .style('fill', lever ? '#ffffff' : 'var(--color-fg)').text(label);
-    const nw = OP.measure(svg, [name]);
-    if (nw + 6 < x1 - x0) svg.append('text').attr('x', x0).attr('y', h + 16).text(name);
-    svg.append('rect').attr('x', x0).attr('y', 0).attr('width', Math.max(0, x1 - x0)).attr('height', h + 20).attr('fill', 'transparent')
-      .on('mousemove', (ev) => tip.show(ev, `${r.part}: ${label}`, `${(r.toffolis / total * 100).toFixed(1)}% of T`)).on('mouseleave', () => tip.hide());
-  });
-});
-
-// Tracker table with status and task filters.
-(function () {
-  const state = {status: '', task: ''};
-  document.querySelectorAll('#f-status').forEach((s) => s.addEventListener('change', () => { state.status = s.value; dash.draw('tracker'); dash.draw('tracker-count'); }));
-  document.querySelectorAll('#f-task').forEach((s) => s.addEventListener('change', () => { state.task = s.value; dash.draw('tracker'); dash.draw('tracker-count'); }));
-  const order = {open: 0, done: 1, killed: 2};
-  const rowsNow = () => {
-    const d = dash.data('mechanisms');
-    if (d.status !== 'ok') return null;
-    return d.data.filter((m) => (!state.status || m.status === state.status) && (!state.task || m.task === state.task))
-      .sort((a, b) => order[a.status] - order[b.status] || (Number(b.max_points) || 0) - (Number(a.max_points) || 0));
+  return ds.map((d) => d.data);
+}
+function text(el, src, fn) {
+  const d = dash.data(src);
+  if (d.status === 'ok' && d.data.length) el.textContent = fn(d.data);
+}
+function measure(svg, strings, size) {
+  const t = svg.append('text').attr('x', -9999).style('font-size', size || '12px');
+  let w = 0;
+  strings.forEach((s) => { t.text(s); w = Math.max(w, t.node().getComputedTextLength()); });
+  t.remove();
+  return w;
+}
+function tipFor(el) {
+  const tip = document.createElement('div');
+  tip.className = 'tip'; tip.style.display = 'none';
+  el.appendChild(tip);
+  return {
+    show(ev, title, ...lines) {
+      tip.replaceChildren(document.createTextNode(title));
+      lines.filter(Boolean).forEach((l) => { const s = document.createElement('span'); s.textContent = l; tip.appendChild(s); });
+      tip.style.display = 'block';
+      const b = el.getBoundingClientRect();
+      const x = Math.min(ev.clientX - b.left + 14, el.clientWidth - tip.offsetWidth - 2);
+      tip.style.left = Math.max(0, x) + 'px';
+      tip.style.top = (ev.clientY - b.top + 14) + 'px';
+    },
+    hide() { tip.style.display = 'none'; },
   };
-  window.OP_trackerRows = rowsNow;
-  dash.draw('tracker-count', (el) => {
-    const r = rowsNow(); const all = dash.data('mechanisms');
-    el.textContent = r ? `${r.length} of ${all.data.length} ideas` : '—';
-  });
-  dash.draw('tracker', (tb) => {
-    const d = dash.data('mechanisms');
-    tb.replaceChildren();
-    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 7; td.textContent = 'Could not load the idea tracker.'; return; }
-    const r = rowsNow();
-    if (!r) return;
-    const label = {open: '◎ Open', done: '✓ Done', killed: '✕ Ruled out'};
-    r.forEach((m) => {
-      const tr = tb.insertRow();
-      tr.insertCell().textContent = m.id;
-      tr.insertCell().textContent = m.mechanism;
-      const tc = tr.insertCell();
-      const dot = document.createElement('i'); dot.className = 'op-dot'; dot.style.background = OP.taskColor[m.task] || 'var(--cds-chart-muted)';
-      tc.append(dot, document.createTextNode(m.task));
-      const sc = tr.insertCell();
-      const pill = document.createElement('span'); pill.className = `op-pill ${m.status}`; pill.textContent = label[m.status] || m.status;
-      sc.appendChild(pill);
-      const pc = tr.insertCell(); pc.className = 'op-num'; pc.textContent = Number(m.max_points) ? Number(m.max_points).toFixed(3) : '0';
-      tr.insertCell().textContent = m.note;
-      tr.insertCell().textContent = m.where;
-    });
-  });
-})();
+}
+function svgIn(el, w, h, label) {
+  return d3.select(el).append('svg').attr('width', w).attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('role', 'img').attr('aria-label', label);
+}
+function gradientLegend(svg, x, y, w, scale, lo, hi, fmt, title) {
+  const id = 'g' + Math.random().toString(36).slice(2, 8);
+  const g = svg.append('defs').append('linearGradient').attr('id', id);
+  d3.range(0, 1.01, 0.1).forEach((t) => g.append('stop').attr('offset', t).attr('stop-color', scale(lo + t * (hi - lo))));
+  svg.append('rect').attr('x', x).attr('y', y).attr('width', w).attr('height', 8).attr('rx', 4).attr('fill', `url(#${id})`).attr('stroke', '#fff').attr('stroke-width', 1);
+  svg.append('text').attr('x', x).attr('y', y + 22).text(fmt(lo));
+  svg.append('text').attr('x', x + w).attr('y', y + 22).attr('text-anchor', 'end').text(fmt(hi));
+  if (title) svg.append('text').attr('x', x + w / 2).attr('y', y + 22).attr('text-anchor', 'middle').text(title);
+}
+const segs = () => dash.data('inv_segments').data.map((s) => {
+  const [a, b] = s.ops.split('-').map(Number);
+  return {...s, a, b, dens: (s.toffolis / (b - a)) * 1000};
+});
 </script>
 
+<script>
+// Headline numbers.
+dash.draw('score', (el) => text(el, 'overall', (d) => d[0].score.toFixed(3)));
+dash.draw('gap', (el) => text(el, 'overall', (d) => Math.abs(d[0].gap_to_public).toFixed(3)));
+dash.draw('togo', (el) => text(el, 'overall', (d) => d[0].to_goal.toFixed(2)));
+dash.draw('open', (el) => text(el, 'mech_counts', (d) => {
+  const o = d.find((r) => r.status === 'open'); return `${o.count}, up to ${o.max_points.toFixed(2)} pts`;
+}));
+dash.draw('killed', (el) => text(el, 'mech_counts', (d) => String(d.find((r) => r.status === 'killed').count)));
+
+// Signature strip: the invsqrt circuit as a density band.
+dash.draw('strip', (el) => {
+  if (!ready(el, 'inv_segments')) return;
+  const rows = segs(), w = W(el), h = w < 640 ? 54 : 78, total = d3.max(rows, (d) => d.b);
+  const x = d3.scaleLinear().domain([0, total]).range([0, w]);
+  const c = d3.scaleSequential(RAMP).domain([0, d3.max(rows, (d) => d.dens) * 1.08]);
+  const svg = svgIn(el, w, h + 34, 'Density strip of the invsqrt circuit: ' + rows.map((r) => `${r.segment} ${f1(r.dens)} Toffolis per 1,000 ops`).join(', '));
+  const tip = tipFor(el);
+  const clipId = 'clip-strip';
+  const clip = svg.append('defs').append('clipPath').attr('id', clipId).append('rect').attr('width', reduced ? w : 0).attr('height', h + 1);
+  const g = svg.append('g').attr('clip-path', `url(#${clipId})`);
+  rows.forEach((r) => {
+    g.append('rect').attr('x', x(r.a)).attr('y', 0).attr('width', x(r.b) - x(r.a)).attr('height', h).attr('fill', c(r.dens));
+  });
+  rows.slice(1).forEach((r) => g.append('line').attr('x1', x(r.a)).attr('x2', x(r.a)).attr('y1', 0).attr('y2', h).attr('stroke', '#000').attr('stroke-width', 2));
+  svg.append('rect').attr('x', 0.5).attr('y', 0.5).attr('width', w - 1).attr('height', h - 1).attr('rx', 10).attr('fill', 'none').attr('stroke', '#fff');
+  if (!reduced) clip.transition().duration(1400).ease(d3.easeCubicOut).attr('width', w);
+  rows.forEach((r) => {
+    const bw = x(r.b) - x(r.a), label = r.segment;
+    if (measure(svg, [label]) + 10 < bw) svg.append('text').attr('x', x(r.a) + 6).attr('y', h + 18).text(label);
+    svg.append('rect').attr('x', x(r.a)).attr('y', 0).attr('width', bw).attr('height', h + 24).attr('fill', 'transparent')
+      .on('mousemove', (ev) => tip.show(ev, r.segment, `ops ${f0(r.a)} to ${f0(r.b)}`, `${f2(r.toffolis)} Toffolis per shot`, `${f1(r.dens)} per 1,000 ops`))
+      .on('mouseleave', () => tip.hide());
+  });
+});
+
+// Score track with staggered labels.
+dash.draw('track', (el) => {
+  const r = ready(el, 'scoreboard', 'overall'); if (!r) return;
+  const [rows, [o]] = r, w = W(el), line = 64;
+  const x = d3.scaleLinear().domain([33, 37.5]).range([14, w - 14]);
+  const items = rows.map((d) => ({...d, x: x(d.score), label: `${({'Public 33.68 build': 'Public build', 'Public 33.805 build': 'Public best'})[d.build] || d.build.replace(' (expected)', '')} ${d.score.toFixed(3)}`})).sort((a, b) => a.x - b.x);
+  const svg0 = svgIn(el, w, 10, '');
+  items.forEach((d) => { d.tw = measure(svg0, [d.label]); });
+  svg0.remove();
+  const ends = [];
+  items.filter((d) => d.kind !== 'ours').forEach((d) => {
+    let lx = Math.min(Math.max(d.x - d.tw / 2, 0), w - d.tw), lvl = 0;
+    while (ends[lvl] != null && ends[lvl] > lx - 12) lvl++;
+    ends[lvl] = lx + d.tw; d.lx = lx; d.lvl = lvl;
+  });
+  const h = line + 44 + ends.length * 20;
+  const svg = svgIn(el, w, h, 'Score track: ' + rows.map((d) => `${d.build} ${d.score}`).join(', ') + `; goal ${o.goal}`);
+  const tip = tipFor(el);
+  svg.append('line').attr('x1', x(33)).attr('x2', x(37.5)).attr('y1', line).attr('y2', line).attr('stroke', '#fff');
+  d3.range(33, 37.6, 0.5).forEach((t) => {
+    const major = Number.isInteger(t);
+    svg.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', line - (major ? 6 : 3)).attr('y2', line).attr('stroke', '#fff');
+    if (major) svg.append('text').attr('x', x(t)).attr('y', line - 12).attr('text-anchor', 'middle').text(t);
+  });
+  svg.append('line').attr('x1', x(o.goal)).attr('x2', x(o.goal)).attr('y1', 6).attr('y2', h - 6).attr('stroke', '#fff').attr('stroke-dasharray', '2 4');
+  svg.append('text').attr('class', 'w').attr('x', x(o.goal) + 8).attr('y', 14).text(`Goal ${o.goal.toFixed(1)}`);
+  const ours = items.find((d) => d.kind === 'ours');
+  svg.append('rect').attr('x', x(33)).attr('y', line - 3).attr('width', ours.x - x(33)).attr('height', 6).attr('rx', 3).attr('fill', '#ffb088');
+  items.forEach((d) => {
+    if (d.kind !== 'ours') {
+      const ly = line + 30 + d.lvl * 20;
+      svg.append('line').attr('x1', d.x).attr('x2', d.x).attr('y1', line + 8).attr('y2', ly - 12).attr('stroke', '#5a5a5a');
+      svg.append('text').attr('x', d.lx).attr('y', ly).text(d.label);
+    }
+  });
+  items.forEach((d) => {
+    const isOurs = d.kind === 'ours';
+    svg.append('circle').attr('cx', d.x).attr('cy', line).attr('r', isOurs ? 9 : 6)
+      .attr('fill', isOurs ? '#ffb088' : '#000').attr('stroke', '#fff').attr('stroke-width', isOurs ? 2.5 : 1.5);
+    svg.append('circle').attr('cx', d.x).attr('cy', line).attr('r', 16).attr('fill', 'transparent')
+      .on('mousemove', (ev) => tip.show(ev, `${d.build}: ${d.score.toFixed(5)}`, `${(d.score - o.goal >= 0 ? '+' : '−')}${Math.abs(d.score - o.goal).toFixed(3)} against the goal`))
+      .on('mouseleave', () => tip.hide());
+  });
+  svg.append('text').attr('class', 'w').attr('x', Math.max(0, ours.x - 6)).attr('y', line + 30 + (ends.length) * 20).style('font-weight', 500)
+    .text(`OpenPeach ${ours.score.toFixed(3)}`);
+});
+
+// What-it-takes heatmap.
+dash.draw('sens', (el) => {
+  const r = ready(el, 'tasks'); if (!r) return;
+  const [tasks] = r, steps = d3.range(0, 8.0001, 0.5), n = steps.length;
+  const score = (a, b) => geo(tasks, (t) => t.our_cost * (t.task === 'invsqrt' ? 1 - a / 100 : t.task === 'dqi' ? 1 - b / 100 : 1));
+  const grid = steps.map((a) => steps.map((b) => score(a, b)));
+  const w = W(el), ml = 46, mr = 6, mt = 6;
+  const cw = (w - ml - mr) / n, ch = Math.max(14, Math.min(24, cw * 0.72)), gh = ch * n, h = mt + gh + 96;
+  const c = d3.scaleSequential(RAMP).domain([33.5, 35.7]);
+  const svg = svgIn(el, w, h, 'Heatmap of projected score by percent cut on invsqrt (x) and dqi (y)');
+  const tip = tipFor(el);
+  const X = (i) => ml + i * cw, Y = (j) => mt + gh - (j + 1) * ch;
+  steps.forEach((a, i) => steps.forEach((b, j) => {
+    const v = grid[i][j];
+    svg.append('rect').attr('x', X(i) + 0.5).attr('y', Y(j) + 0.5).attr('width', cw - 1).attr('height', ch - 1).attr('rx', 2).attr('fill', c(v))
+      .on('mousemove', (ev) => tip.show(ev, `Score ${v.toFixed(3)}`, `invsqrt ${a}% cheaper, dqi ${b}% cheaper`, v >= 35 ? 'Reaches the goal' : `${(35 - v).toFixed(2)} short of the goal`))
+      .on('mouseleave', () => tip.hide());
+  }));
+  [[33.80525, '4 3', 1.5], [35, null, 2.5]].forEach(([T, dash_, sw]) => {
+    let p = '';
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      if (grid[i][j] < T) continue;
+      if (i > 0 && grid[i - 1][j] < T) p += `M${X(i)},${Y(j)}V${Y(j) + ch}`;
+      if (j > 0 && grid[i][j - 1] < T) p += `M${X(i)},${Y(j) + ch}H${X(i) + cw}`;
+    }
+    svg.append('path').attr('d', p).attr('fill', 'none').attr('stroke', '#fff').attr('stroke-width', sw).attr('stroke-linecap', 'round').attr('stroke-dasharray', dash_);
+  });
+  const inv = tasks.find((t) => t.task === 'invsqrt'), dq = tasks.find((t) => t.task === 'dqi');
+  const pa = (1 - inv.public_cost / inv.our_cost) * 100, pb = (1 - dq.public_cost / dq.our_cost) * 100;
+  const px = ml + (pa / 0.5 + 0.5) * cw, py = mt + gh - (pb / 0.5 + 0.5) * ch;
+  svg.append('circle').attr('cx', px).attr('cy', py).attr('r', 6).attr('fill', 'none').attr('stroke', '#000').attr('stroke-width', 4);
+  svg.append('circle').attr('cx', px).attr('cy', py).attr('r', 6).attr('fill', 'none').attr('stroke', '#fff').attr('stroke-width', 2);
+  steps.forEach((s, i) => { if (s % 1 === 0) svg.append('text').attr('x', X(i) + cw / 2).attr('y', mt + gh + 16).attr('text-anchor', 'middle').text(s + '%'); });
+  steps.forEach((s, j) => { if (s % 2 === 0) svg.append('text').attr('x', ml - 8).attr('y', Y(j) + ch / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(s + '%'); });
+  svg.append('text').attr('class', 'w').attr('x', ml).attr('y', mt + gh + 36).text('invsqrt cheaper by →');
+  svg.append('text').attr('class', 'w').attr('transform', `translate(10,${mt + gh / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('dqi cheaper by →');
+  gradientLegend(svg, ml, mt + gh + 56, Math.min(280, w - ml - mr), c, 33.5, 35.7, (v) => v.toFixed(1), 'score');
+});
+
+// Donut of the gap by task.
+dash.draw('donut', (el) => {
+  const r = ready(el, 'task_scores', 'overall'); if (!r) return;
+  const rows = TASK_ORDER.map((t) => r[0].find((d) => d.task === t)), total = d3.sum(rows, (d) => d.points_if_matched), gap = Math.abs(r[1][0].gap_to_public);
+  const w = W(el), size = Math.min(w, 250), R = size / 2;
+  const svg = svgIn(el, w, size, 'Donut of points recoverable per task: ' + rows.map((d) => `${d.task} ${d.points_if_matched.toFixed(4)}`).join(', '));
+  const tip = tipFor(el);
+  const g = svg.append('g').attr('transform', `translate(${w / 2},${R})`);
+  const arcs = d3.pie().sort(null).value((d) => d.points_if_matched)(rows);
+  const arc = d3.arc().innerRadius(R * 0.64).outerRadius(R - 2).cornerRadius(3);
+  g.selectAll('path').data(arcs).join('path').attr('d', arc).attr('fill', (d) => TASK_SHADE[d.data.task]).attr('stroke', '#fff').attr('stroke-width', 1.5)
+    .on('mousemove', (ev, d) => tip.show(ev, `${d.data.task}: +${d.data.points_if_matched.toFixed(4)} points`, `${(d.data.points_if_matched / total * 100).toFixed(1)}% of the gap`, `cost ${d.data.gap_pct.toFixed(3)}% above public`))
+    .on('mouseleave', () => tip.hide());
+  g.append('text').attr('class', 'w').attr('text-anchor', 'middle').attr('dy', '0.1em').style('font-size', `${Math.round(R * 0.34)}px`).style('font-weight', 300).style('letter-spacing', '-0.04em').text(gap.toFixed(3));
+  g.append('text').attr('text-anchor', 'middle').attr('dy', '1.9em').text('point gap');
+  const lg = document.createElement('div'); lg.className = 'legend';
+  rows.forEach((d) => {
+    const row = document.createElement('div');
+    const sw = document.createElement('i'); sw.style.background = TASK_SHADE[d.task];
+    const name = document.createElement('span'); name.textContent = d.task;
+    const v = document.createElement('span'); v.className = 'v'; v.textContent = '+' + d.points_if_matched.toFixed(4);
+    const p = document.createElement('span'); p.className = 'p'; p.textContent = (d.points_if_matched / total * 100).toFixed(0) + '%';
+    row.append(sw, name, v, p); lg.appendChild(row);
+  });
+  el.appendChild(lg);
+});
+
+// Task cards.
+dash.draw('tasks', (el) => {
+  const r = ready(el, 'tasks', 'task_scores'); if (!r) return;
+  const [tasks, scores] = r;
+  const what = {invsqrt: 'Applies a phase of 1/√x to every input', dqi: 'Syndrome decoding for decoded quantum interferometry', dfthcsos: 'Chemistry block encoding, scored on λ, T and qubits'};
+  const cost = (task, v) => task === 'dqi' ? d3.format('.4~e')(v).replace('e+', ' × 10^') : task === 'dfthcsos' ? f0(Math.round(v)) : f2(v);
+  const maxGap = 1.5;
+  TASK_ORDER.forEach((name) => {
+    const t = tasks.find((d) => d.task === name), s = scores.find((d) => d.task === name);
+    const card = document.createElement('article'); card.className = 'task';
+    card.innerHTML = `<h3 class="task-name"></h3><p class="task-what"></p>
+      <div class="task-ratio"></div>
+      <div class="gapmeter"><div class="gapmeter-label"><span>Cost above the public best</span><b></b></div><svg width="100%" height="10" role="img"></svg></div>
+      <dl></dl>`;
+    card.querySelector('.task-name').textContent = name;
+    card.querySelector('.task-what').textContent = what[name];
+    const ratio = card.querySelector('.task-ratio');
+    ratio.textContent = s.ratio.toFixed(2) + '×';
+    const sm = document.createElement('small'); sm.textContent = 'cheaper than reference'; ratio.appendChild(sm);
+    card.querySelector('.gapmeter b').textContent = '+' + s.gap_pct.toFixed(3) + '%';
+    const svgEl = card.querySelector('svg'); svgEl.setAttribute('aria-label', `Gap ${s.gap_pct.toFixed(3)}% on a 0 to ${maxGap}% scale`);
+    const ns = 'http://www.w3.org/2000/svg';
+    const track = document.createElementNS(ns, 'rect');
+    Object.entries({x: 0.5, y: 0.5, width: '99%', height: 9, rx: 4.5, fill: 'none', stroke: '#fff'}).forEach(([k, v]) => track.setAttribute(k, v));
+    const bar = document.createElementNS(ns, 'rect');
+    Object.entries({x: 2, y: 2, width: Math.max(4, (s.gap_pct / maxGap) * 96) + '%', height: 6, rx: 3, fill: '#ffb088'}).forEach(([k, v]) => bar.setAttribute(k, v));
+    svgEl.append(track, bar);
+    const dl = card.querySelector('dl');
+    [['Our cost', cost(name, t.our_cost)], ['Public best', cost(name, t.public_cost)], ['Qubits', f0(t.qubits)],
+     [name === 'dfthcsos' ? 'T count' : 'Toffolis per shot', f1(t.toffolis)], ['Points if matched', '+' + s.points_if_matched.toFixed(4)]].forEach(([k, v]) => {
+      const div = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v;
+      div.append(dt, dd); dl.appendChild(div);
+    });
+    el.appendChild(card);
+  });
+});
+
+// Treemap of invsqrt segments.
+dash.draw('treemap', (el) => {
+  if (!ready(el, 'inv_segments')) return;
+  const rows = segs(), w = W(el), h = w < 520 ? 280 : 320;
+  const c = d3.scaleSequential(RAMP).domain([0, d3.max(rows, (d) => d.dens) * 1.08]);
+  const root = d3.treemap().size([w, h]).paddingInner(3).round(true)(d3.hierarchy({children: rows}).sum((d) => d.toffolis || 0).sort((a, b) => b.value - a.value));
+  const svg = svgIn(el, w, h + 40, 'Treemap of invsqrt Toffolis per shot by segment: ' + rows.map((r) => `${r.segment} ${r.toffolis}`).join(', '));
+  const tip = tipFor(el);
+  root.leaves().forEach((n) => {
+    const d = n.data, bw = n.x1 - n.x0, bh = n.y1 - n.y0, fill = c(d.dens), col = ink(fill);
+    svg.append('rect').attr('x', n.x0 + 0.5).attr('y', n.y0 + 0.5).attr('width', bw - 1).attr('height', bh - 1).attr('rx', 6).attr('fill', fill).attr('stroke', '#fff')
+      .on('mousemove', (ev) => tip.show(ev, d.segment, `${f2(d.toffolis)} Toffolis per shot`, `${f1(d.dens)} per 1,000 ops`, `ops ${f0(d.a)} to ${f0(d.b)}`))
+      .on('mouseleave', () => tip.hide());
+    const nameFits = measure(svg, [d.segment], '13px') + 20 < bw && bh > 46;
+    if (nameFits) svg.append('text').attr('x', n.x0 + 10).attr('y', n.y0 + 20).style('fill', col).style('font-size', '13px').style('font-weight', 500).style('pointer-events', 'none').text(d.segment);
+    if (bw > 44 && bh > 24) svg.append('text').attr('x', n.x0 + 10).attr('y', nameFits ? n.y0 + 38 : n.y0 + bh / 2 + 4).style('fill', col).style('pointer-events', 'none').text(f1(d.toffolis));
+  });
+  gradientLegend(svg, 0, h + 14, Math.min(260, w), c, 0, d3.max(rows, (d) => d.dens) * 1.08, (v) => f0(Math.round(v)), 'per 1,000 ops');
+});
+
+// Lollipop of our extra Toffolis by input class.
+dash.draw('lollipop', (el) => {
+  const r = ready(el, 'inv_classes'); if (!r) return;
+  const rows = r[0].map((d) => ({...d, diff: d.ours - d.public_q33})), w = W(el), rowH = 62;
+  const svg = svgIn(el, w, rows.length * rowH + 40, 'Lollipop chart of our Toffolis per shot minus the public circuit, by input class');
+  const tip = tipFor(el);
+  const lim = Math.ceil(d3.max(rows, (d) => Math.abs(d.diff)) / 5) * 5;
+  const x = d3.scaleLinear().domain([-lim, lim]).range([12, w - 12]);
+  const total = d3.sum(rows, (d) => d.diff);
+  [-lim, -lim / 2, 0, lim / 2, lim].forEach((t) => {
+    svg.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', 6).attr('y2', rows.length * rowH + 4).attr('stroke', t === 0 ? '#fff' : '#2a2a2a');
+    svg.append('text').attr('x', x(t)).attr('y', rows.length * rowH + 22).attr('text-anchor', 'middle').text((t > 0 ? '+' : t < 0 ? '−' : '') + Math.abs(t));
+  });
+  rows.forEach((d, i) => {
+    const y = i * rowH + 40, worse = d.diff > 0;
+    svg.append('text').attr('class', 'w').attr('x', 12).attr('y', i * rowH + 18).text(d.input_class);
+    svg.append('text').attr('x', w - 12).attr('y', i * rowH + 18).attr('text-anchor', 'end').text(`${f1(d.ours)} vs ${f1(d.public_q33)}`);
+    svg.append('line').attr('x1', x(0)).attr('x2', x(d.diff)).attr('y1', y).attr('y2', y).attr('stroke', worse ? '#ffb088' : '#fff').attr('stroke-width', 2);
+    svg.append('circle').attr('cx', x(d.diff)).attr('cy', y).attr('r', 7).attr('fill', worse ? '#ffb088' : '#000').attr('stroke', '#fff').attr('stroke-width', 1.5);
+    svg.append('text').attr('class', 'w').attr('x', x(d.diff) + (worse ? 14 : -14)).attr('y', y).attr('dy', '0.35em').attr('text-anchor', worse ? 'start' : 'end')
+      .text((worse ? '+' : '−') + Math.abs(d.diff).toFixed(2));
+    svg.append('rect').attr('x', 0).attr('y', i * rowH).attr('width', w).attr('height', rowH).attr('fill', 'transparent')
+      .on('mousemove', (ev) => tip.show(ev, d.input_class, `ours ${f2(d.ours)}, public ${f2(d.public_q33)}`, `${worse ? 'we spend' : 'we save'} ${Math.abs(d.diff).toFixed(2)} Toffolis per shot`))
+      .on('mouseleave', () => tip.hide());
+  });
+  const p = document.createElement('p'); p.className = 'sub'; p.style.margin = '14px 0 0';
+  p.textContent = `Net: we spend ${total.toFixed(1)} more Toffolis per shot than the public circuit. Small inputs (x up to 4,095) are the clearest target.`;
+  el.appendChild(p);
+});
+
+// dqi waterfall.
+dash.draw('waterfall', (el) => {
+  const r = ready(el, 'dqi_stages'); if (!r) return;
+  const rows = r[0], total = d3.sum(rows, (d) => d.toffolis), w = W(el), rowH = 40, bar = 18;
+  const svg = svgIn(el, w, (rows.length + 1) * rowH + 30, 'Waterfall of dqi Toffolis per shot by stage, total ' + f0(Math.round(total)));
+  const tip = tipFor(el);
+  const x = d3.scaleLinear().domain([0, total]).range([0, w - 2]);
+  let cum = 0;
+  rows.forEach((d, i) => {
+    const y = i * rowH, x0 = x(cum), x1 = x(cum + d.toffolis);
+    svg.append('text').attr('class', 'w').attr('x', 0).attr('y', y + 12).text(d.stage);
+    if (i) svg.append('line').attr('x1', x0).attr('x2', x0).attr('y1', y - rowH + 18 + bar).attr('y2', y + 18).attr('stroke', '#5a5a5a').attr('stroke-dasharray', '2 3');
+    svg.append('rect').attr('x', x0).attr('y', y + 18).attr('width', Math.max(2, x1 - x0)).attr('height', bar).attr('rx', 4).attr('fill', '#ffb088').attr('stroke', '#fff');
+    const lab = '+' + f0(Math.round(d.toffolis)), lw = measure(svg, [lab]);
+    const right = x1 + 8 + lw < w;
+    svg.append('text').attr('x', right ? x1 + 8 : x0 - 8).attr('y', y + 18 + bar / 2).attr('dy', '0.35em').attr('text-anchor', right ? 'start' : 'end').text(lab);
+    svg.append('rect').attr('x', 0).attr('y', y).attr('width', w).attr('height', rowH).attr('fill', 'transparent')
+      .on('mousemove', (ev) => tip.show(ev, d.stage, `${f1(d.toffolis)} Toffolis per shot`, `${(d.toffolis / total * 100).toFixed(1)}% of the decoder`, `running total ${f0(Math.round(cum + d.toffolis))}`))
+      .on('mouseleave', () => tip.hide());
+    cum += d.toffolis;
+  });
+  const y = rows.length * rowH + 6;
+  svg.append('line').attr('x1', 0).attr('x2', w).attr('y1', y).attr('y2', y).attr('stroke', '#fff');
+  svg.append('text').attr('class', 'w').attr('x', 0).attr('y', y + 20).style('font-weight', 500).text('Total per shot');
+  svg.append('text').attr('class', 'w').attr('x', w - 2).attr('y', y + 20).attr('text-anchor', 'end').style('font-weight', 500).text(f0(Math.round(total)));
+});
+
+// Chemistry sunburst.
+dash.draw('sunburst', (el) => {
+  const r = ready(el, 'chem_cost'); if (!r) return;
+  const rows = r[0], loaders = rows.find((d) => d.part === 'Angle loaders'), heur = rows.filter((d) => d !== loaders);
+  const H = d3.sum(heur, (d) => d.toffolis), total = H + loaders.toffolis;
+  const w = W(el), size = Math.min(w, 260), R = size / 2;
+  const svg = svgIn(el, w, size, `Sunburst of chemistry T: heuristic ${H} (${heur.map((d) => `${d.part} ${d.toffolis}`).join(', ')}), angle loaders ${loaders.toffolis}`);
+  const tip = tipFor(el);
+  const g = svg.append('g').attr('transform', `translate(${w / 2},${R})`);
+  const a = d3.scaleLinear().domain([0, total]).range([0, 2 * Math.PI]);
+  const r0 = R * 0.42, r1 = R * 0.68, r2 = R - 2;
+  const grays = ['#1e1e1e', '#333333', '#4d4d4d'];
+  const seg = (s, e, ri, ro, fill, title, lines) => g.append('path').attr('d', d3.arc().innerRadius(ri).outerRadius(ro).startAngle(a(s)).endAngle(a(e)).cornerRadius(3)())
+    .attr('fill', fill).attr('stroke', '#fff').attr('stroke-width', 1.5)
+    .on('mousemove', (ev) => tip.show(ev, title, ...lines)).on('mouseleave', () => tip.hide());
+  seg(0, H, r0, r1, '#0d0d0d', `Heuristic part: ${f0(H)}`, ['fixed by the shape (9, 127, 45)', `${(H / total * 100).toFixed(1)}% of T`]);
+  let acc = 0;
+  heur.forEach((d, i) => { seg(acc, acc + d.toffolis, r1, r2, grays[i % 3], `${d.part}: ${f0(d.toffolis)}`, [`${(d.toffolis / total * 100).toFixed(1)}% of T`]); acc += d.toffolis; });
+  seg(H, total, r0, r2, '#ffb088', `Angle loaders: ${f0(loaders.toffolis)}`, ['the only part still open', `${(loaders.toffolis / total * 100).toFixed(1)}% of T`]);
+  g.append('text').attr('class', 'w').attr('text-anchor', 'middle').attr('dy', '0.15em').style('font-size', `${Math.round(R * 0.2)}px`).style('font-weight', 300).style('letter-spacing', '-0.03em').text(f0(total));
+  g.append('text').attr('text-anchor', 'middle').attr('dy', '1.7em').text('T count');
+  const lg = document.createElement('div'); lg.className = 'legend';
+  [...heur.map((d, i) => [grays[i % 3], d.part, d.toffolis]), ['#ffb088', 'Angle loaders', loaders.toffolis]].forEach(([fill, name, v]) => {
+    const row = document.createElement('div');
+    const sw = document.createElement('i'); sw.style.background = fill;
+    const n = document.createElement('span'); n.textContent = name;
+    const vv = document.createElement('span'); vv.className = 'v'; vv.textContent = f0(v);
+    const p = document.createElement('span'); p.className = 'p'; p.textContent = (v / total * 100).toFixed(1) + '%';
+    row.append(sw, n, vv, p); lg.appendChild(row);
+  });
+  el.appendChild(lg);
+});
+
+// λ_eff bullet.
+dash.draw('lambda', (el) => {
+  const r = ready(el, 'chem_lambda'); if (!r) return;
+  const rows = r[0], get = (l) => rows.find((d) => d.label === l).lambda_eff;
+  const ours = get('OpenPeach'), pub = get('Public 33.805'), floor = get('Floor');
+  const w = W(el), y = 34;
+  const svg = svgIn(el, w, 70, `lambda_eff: ours ${ours}, public ${pub}, floor ${floor}`);
+  const tip = tipFor(el);
+  const x = d3.scaleLinear().domain([46.78, 46.875]).range([8, w - 8]);
+  svg.append('text').attr('class', 'w').attr('x', 0).attr('y', 12).style('font-weight', 500).text('λ_eff against its floor');
+  svg.append('text').attr('x', w).attr('y', 12).attr('text-anchor', 'end').text(`${((ours / floor - 1) * 100).toFixed(3)}% above the floor`);
+  svg.append('rect').attr('x', x(floor)).attr('y', y - 5).attr('width', x(ours) - x(floor)).attr('height', 10).attr('rx', 5).attr('fill', '#ffb088');
+  svg.append('line').attr('x1', x(46.78)).attr('x2', x(46.875)).attr('y1', y).attr('y2', y).attr('stroke', '#5a5a5a');
+  svg.append('line').attr('x1', x(floor)).attr('x2', x(floor)).attr('y1', y - 12).attr('y2', y + 12).attr('stroke', '#fff').attr('stroke-width', 2);
+  svg.append('text').attr('x', x(floor)).attr('y', y + 28).attr('text-anchor', 'middle').text(`floor ${floor.toFixed(2)}`);
+  [[ours, 'ours', true], [pub, 'public', false]].forEach(([v, name, isOurs]) => {
+    svg.append('circle').attr('cx', x(v)).attr('cy', y).attr('r', isOurs ? 7 : 5).attr('fill', isOurs ? '#ffb088' : '#000').attr('stroke', '#fff').attr('stroke-width', 1.5)
+      .on('mousemove', (ev) => tip.show(ev, `${name} λ_eff ${v.toFixed(5)}`)).on('mouseleave', () => tip.hide());
+  });
+  svg.append('text').attr('class', 'w').attr('x', x(ours) - 4).attr('y', y + 28).attr('text-anchor', 'end').text(`ours ${ours.toFixed(4)}`);
+});
+
+// Idea heatmap + table with a shared filter.
+const ideaFilter = {task: null, status: null};
+const STATUS = [['open', 'Open'], ['done', 'Done'], ['killed', 'Ruled out']];
+const IDEA_TASKS = ['invsqrt', 'dqi', 'dfthcsos', 'any'];
+const setFilter = (task, status) => {
+  const same = ideaFilter.task === task && ideaFilter.status === status;
+  ideaFilter.task = same ? null : task; ideaFilter.status = same ? null : status;
+  ['ideamap', 'filterline', 'table'].forEach((n) => dash.draw(n));
+};
+dash.draw('ideamap', (el) => {
+  const r = ready(el, 'mechanisms'); if (!r) return;
+  const m = r[0], w = W(el), ml = 76, top = 26, cw = (w - ml) / STATUS.length, ch = 66;
+  const cells = IDEA_TASKS.flatMap((t) => STATUS.map(([s]) => {
+    const ms = m.filter((x) => x.task === t && x.status === s);
+    return {task: t, status: s, count: ms.length, pts: d3.sum(ms, (x) => +x.max_points || 0)};
+  }));
+  const c = d3.scaleSequential(RAMP).domain([0, d3.max(cells, (d) => d.count) * 1.1]);
+  const svg = svgIn(el, w, top + IDEA_TASKS.length * ch + 4, 'Heatmap of idea counts by task and status');
+  const tip = tipFor(el);
+  STATUS.forEach(([, label], j) => svg.append('text').attr('x', ml + j * cw + cw / 2).attr('y', 14).attr('text-anchor', 'middle').text(label));
+  IDEA_TASKS.forEach((t, i) => svg.append('text').attr('class', 'w').attr('x', 0).attr('y', top + i * ch + ch / 2).attr('dy', '0.35em').text(t));
+  cells.forEach((d) => {
+    const i = IDEA_TASKS.indexOf(d.task), j = STATUS.findIndex(([s]) => s === d.status);
+    const x0 = ml + j * cw + 2, y0 = top + i * ch + 2, bw = cw - 4, bh = ch - 4;
+    const fill = d.count ? c(d.count) : '#000', col = d.count ? ink(fill) : '#5a5a5a';
+    const sel = ideaFilter.task === d.task && ideaFilter.status === d.status;
+    const g = svg.append('g').style('cursor', d.count ? 'pointer' : 'default').attr('tabindex', d.count ? 0 : null).attr('role', d.count ? 'button' : null)
+      .attr('aria-label', `${d.count} ${d.task} ideas ${d.status}`);
+    g.append('rect').attr('x', x0).attr('y', y0).attr('width', bw).attr('height', bh).attr('rx', 8).attr('fill', fill)
+      .attr('stroke', sel ? '#fff' : d.count ? '#000' : '#2a2a2a').attr('stroke-width', sel ? 2.5 : 1);
+    g.append('text').attr('x', x0 + 12).attr('y', y0 + 28).style('fill', col).style('font-size', '22px').style('font-weight', 400).text(d.count);
+    if (d.count && bw > 74) g.append('text').attr('x', x0 + 12).attr('y', y0 + 48).style('fill', col).text(`≤ ${d.pts.toFixed(2)} pts`);
+    if (d.count) {
+      g.on('click', () => setFilter(d.task, d.status)).on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setFilter(d.task, d.status); } })
+        .on('mousemove', (ev) => tip.show(ev, `${d.count} ${d.task} ideas, ${STATUS[j][1].toLowerCase()}`, `up to ${d.pts.toFixed(3)} points together`, 'Click to filter the list'))
+        .on('mouseleave', () => tip.hide());
+    }
+  });
+});
+const ideaRows = () => {
+  const order = {open: 0, done: 1, killed: 2};
+  return dash.data('mechanisms').data
+    .filter((x) => (!ideaFilter.task || x.task === ideaFilter.task) && (!ideaFilter.status || x.status === ideaFilter.status))
+    .sort((a, b) => order[a.status] - order[b.status] || (+b.max_points || 0) - (+a.max_points || 0));
+};
+dash.draw('filterline', (el) => {
+  if (dash.data('mechanisms').status !== 'ok') return;
+  el.replaceChildren();
+  const rows = ideaRows(), s = document.createElement('span');
+  if (ideaFilter.task) {
+    s.textContent = `Showing ${rows.length} ${ideaFilter.task} ideas marked ${STATUS.find(([k]) => k === ideaFilter.status)[1].toLowerCase()}`;
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Show all ideas';
+    b.addEventListener('click', () => setFilter(ideaFilter.task, ideaFilter.status));
+    el.append(s, b);
+  } else { s.textContent = `Showing all ${rows.length} ideas, open leads first`; el.append(s); }
+});
+dash.draw('table', (tb) => {
+  const d = dash.data('mechanisms');
+  if (d.status === 'error') { tb.innerHTML = '<tr><td colspan="5">The idea list did not load. Reload the page to try again.</td></tr>'; return; }
+  if (d.status !== 'ok') return;
+  tb.replaceChildren();
+  const label = {open: 'Open', done: 'Done', killed: 'Ruled out'};
+  ideaRows().forEach((m) => {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = m.mechanism;
+    tr.insertCell().textContent = m.task;
+    const sc = tr.insertCell(); const st = document.createElement('span'); st.className = `st ${m.status}`;
+    st.append(document.createElement('i'), document.createTextNode(label[m.status])); sc.appendChild(st);
+    const pc = tr.insertCell(); pc.className = 'n'; pc.textContent = +m.max_points ? (+m.max_points).toFixed(3) : '0';
+    tr.insertCell().textContent = m.note;
+  });
+});
+</script>
 <script>dash.start();</script>
 </body>
 </html>
