@@ -38,3 +38,25 @@ def propose_refit(budget_s):
     return dict(target=str(trial), info=f"lambda {rr.get('lambda_before')} -> {rr.get('lambda_after')}") if rr['changed'] else None
 
 CHEM_WIN = guarded('chem_weight_refit', 'dfthcsos', CHEM_WIN, propose_refit, verify_chem_dir)
+
+def propose_compile(budget_s):
+    """OpenSalt chem_compiler: re-check every loader exactly (words, clean workspace, phase fixups) and keep, per
+    loader, the cheapest of the input, its exact peephole and our own synthesis. No change -> no candidate."""
+    out = BUILD / 'chem_compiled'
+    shutil.rmtree(out, ignore_errors=True)
+    per_loader = max(5.0, budget_s / 3 / 15 * min(WORKERS, 6))
+    proc = subprocess.run([PY, '-m', 'chem_compiler', 'compile', CHEM_WIN['target'], str(out), '--no-verify',
+                           '--budget', str(round(per_loader, 1)), '--workers', str(min(WORKERS, 6))],
+                          cwd=str(PIPE), env=ENV, capture_output=True, text=True, timeout=budget_s + 120)
+    if proc.returncode != 0:
+        raise RuntimeError(f'chem_compiler exit {proc.returncode}: {proc.stderr[-600:]}')
+    rep = json.loads(proc.stdout[proc.stdout.index('{'):])
+    save_json('chem_compile.json', rep)
+    chosen = [r.get('chosen') for r in rep['loaders']]
+    print('    chem_compiler choices:', {c: chosen.count(c) for c in set(chosen)},
+          '| static Toffoli per pass', rep.get('angles_toffoli_expected', 0) // 2)
+    if all(c == 'input' for c in chosen):
+        return None
+    return dict(target=str(out), info=f"loaders {chosen}")
+
+CHEM_WIN = guarded('chem_compile', 'dfthcsos', CHEM_WIN, propose_compile, verify_chem_dir)

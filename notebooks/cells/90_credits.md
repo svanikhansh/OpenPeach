@@ -23,5 +23,7 @@ Third-party work is used under its original licence (Apache-2.0) and credited he
   Atlas rows. The Atlas frontier set is goodpjw2008's 33.62344 notebook.
 * **orecord**: the pipeline structure, the time-multiplexed invsqrt generator, the fixed-word chemistry refit
   (Stage 2b) and the pre-flight checks.
-* **OpenSalt** (this notebook): the guarded stage framework and the Stage 2a, 3 and 4 optimizers.
+* **OpenSalt** (this notebook): the guarded stage framework and the Stage 2a, 3 and 4 optimizers, and the Stage 2c
+  chemistry loader compiler (exact checker + synthesizer). The chemistry fitters in `chem_codesign` are adapted from
+  **Syed Asad Ali**'s dfthcsos generator (pure error_2 floor, alternating eigen fit), Apache-2.0.
 * The verifiers and kickmix are the competition's own (Google Quantum AI), used unchanged.

@@ -16,6 +16,7 @@ CELLS = ROOT / 'notebooks' / 'cells'
 SRC = ROOT / 'src' / 'opensalt'
 OUT = ROOT / 'notebooks' / 'opensalt_vqcc_pipeline.ipynb'
 MODULES = ['orecord_invsqrt', 'vqcc_lib', 'stage_invsqrt', 'stage_invsqrt_carry', 'stage_dqi', 'stage_chem', 'gpu', 'gpu_kernels']
+PACKAGES = ['chem_compiler', 'chem_codesign']   # embedded file by file under {PIPE}/<package>/ when present
 INSERT_AFTER = '03_'
 
 
@@ -53,6 +54,18 @@ def main(check=False):
                 body = p.read_text()
                 compile(body, str(p), 'exec')
                 cells.append(cell('code', f'%%writefile {{PIPE}}/{m}.py\n' + body))
+            pkgs = [(pk, sorted((SRC / pk).rglob('*.py'))) for pk in PACKAGES if (SRC / pk).is_dir()]
+            if pkgs:
+                dirs = sorted({str(f.parent.relative_to(SRC)) for _, fs in pkgs for f in fs})
+                cells.append(cell('code', '# package folders for the embedded packages below\n'
+                                  + ''.join(f"(PIPE / '{d}').mkdir(parents=True, exist_ok=True)\n" for d in dirs)))
+            for pk, files in pkgs:
+                for f in files:
+                    if '__pycache__' in f.parts:
+                        continue
+                    body = f.read_text()
+                    compile(body, str(f), 'exec')
+                    cells.append(cell('code', f'%%writefile {{PIPE}}/{f.relative_to(SRC).as_posix()}\n' + body))
     nb = {'cells': cells,
           'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'},
                        'language_info': {'name': 'python'}},

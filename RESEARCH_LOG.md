@@ -392,3 +392,90 @@ Scratchpad `flip/`: exported the checked rank-42 (GF(8)^4) and rank-45 (GF(16)^3
   prints before any long step; Atlas/Tony are optional in FAST. Local end-to-end FAST run on a Kaggle-shaped input tree
   (opensalt-inputs + a stand-in V13 notebook output): 0.5 min, real chemistry verifier, 18-file zip, 33.94226 with the
   stand-in decoder. 90 passed, 2 skipped.
+
+## Session 5 (2026-12-23): looking for +0.01 over V13 (33.94354); quick levers, all negative
+
+Kaggle FAST run: 3.6 min, 33.94355 locally, same files as V13. +0.01 needs -0.088% on one task: ~6 chemistry loader
+Toffolis (1 CCX = 2 T = +0.0018), ~280 dqi Toffolis/shot, or ~1.4 invsqrt Toffolis/shot. Scratchpad `sweep/`.
+* Chemistry table is on every edge: error_1 = error_2 = 0.02 - 1e-9, E_gap = floor + 1e-9 (lambda_eff =
+  sqrt(gap (2 Lambda - gap)); Lambda = 13.89 one-body + 268.54 two-body; 22% of w exactly 0).
+* Fixed-word refit of w and H2_I (torch, exact verifier formulas, split-L1 L-BFGS-B with penalties, e1 matching
+  recomputed each step): lambda_eff moves < 1e-7 relative before e1 binds. **Killed.**
+* Loader structure (V13 angle_k_0): 148 ancilla products (all uncomputed by HMR + CZ) + 95 products straight into
+  word bits; words are XOR-ed with g_k(addr) (forward = reverse). A change in loader k cascades into the same word
+  slot of every later batch.
+* Don't-cares: 2,315 (address, angle) pairs with zero amplitude on the parent (angle has no effect), plus angle 0's
+  MSB (global sign). Word-target CCX whose whole support lies in the don't-cares of its slot (k..14): **0 of 1,775.**
+* Shared-factor merges (a.b + a.c = a.(b+c), tested on value spans over all 2*NV shots): **0 of ~27k same-target pairs.**
+* QUBIT_CAP = 128 per angle circuit is a verifier rule (every public loader sits on it).
+* No public notebook above 33.94 found (searches; kirilltym "Four Loaders, Eight Toffolis" is a 24.59 notebook,
+  already in the Atlas).
+* dqi inverse audit (J5 a245d193, bit-packed sim, 64 shots, 1,642 snapshots over forward/loop/post): 0 aligned 12-bit
+  word pairs with A*B = 1 (polynomial basis). Weak evidence: the A*B = C control also never fired (products are
+  accumulated in place, so no standalone product words). Not pursued further.
+* Chemistry shape lever (official heuristic_costs, loaders unchanged since C only touches W): C 45 -> 44 = T -81 =
+  -0.63% cost (+0.071 score) if lambda_eff <= 47.159; C 43 = -1.24% if <= 47.45. lambda_eff floor 46.7862 for any
+  accepted table (Syed Asad Ali's notes, table_chain/research/CODEX_TAKEOVER_20261118), so lambda alone is worth
+  <= 0.16%. Atlas: brot-7 public tables went C 46 (90 files, best 46.9103) -> 45 (15, 46.8615) with new words.
+* C = 44 at V13 words, first tries: SVD drop of the weakest column direction per r gives error_2 21.34 mHa but
+  Lambda 481 (rotation kills sparsity); column rotations bring lambda_h2 back to 304 (orig 268.5). Penalty and
+  augmented-Lagrangian L-BFGS-B fits stall (best lambda_eff 51.6 at error_2 20.8 mHa). Optimizer-limited, not a proof.
+* **C = 44 at fixed V13 words: killed.** error_2 depends on w only, so its pure-fit floor (Lambda ignored) decides:
+  Syed Asad Ali's alternating per-group eigen fit (`safe_arm/numerics.py` pure_floor, adapted to (9,127,C) 7-bit)
+  gives 383.43 mHa^2 at C = 45 (cap 400), **422.13 mHa^2 = 20.546 mHa at C = 44** (8 starts: alternating fits,
+  column-shrink homotopies, group-by-group drop, L-BFGS polish; random starts 440-534), ~494.5 at C = 43. Confirmed
+  with the verifier's evaluate_dfthc_angle_words. Lambda had slack (4.47 Ha allowed); error_2 alone blocks. Fewer
+  columns need new two-body words (fresh rank-C fit + re-rounding + new loaders), as in Syed's direct43_seed route.
+  Syed's offset refit on today's C = 45 table: 46.86237 (worse than 46.86209). Files: scratchpad/c44_B/.
+* **invsqrt small-x patch (V30 ops 12320-12415 / 13315-13373): killed, provably minimal for this design.** The x<4
+  flag f plus f&~(q16^q17) ({1,3}) and f&~q17 ({3}) XOR a replacement state into ~15-16 qubits, undone after the
+  rotation block B (12416-13314). A patch adding a pattern P(x) supported on {1,2,3} needs rank{P(1),P(2),P(3)}
+  Toffolis; exhaustive enumeration of every B input (2^24 data x 32 selector settings, ancillas clean, residual phase
+  within 0.9 tol of a 1/8 turn: 179 / 122 / 203 valid inputs for x = 1 / 2 / 3, V30's among them) finds no rank-2
+  choice (closest 3 bits off); the T at 12365 is forced (x = 3 has 0 valid inputs at quarter-turn precision); no
+  GF(2) linear relations among the 36 planes at 12416 / 13315 / 13374, so the flag cannot survive B. Angle folding
+  fails (LP moves ~2^28 units vs offsets up to 2^63). Other 20 small-x Toffolis in the window are B's per-rotation
+  q18-band muxes (acting on [64,4096) bands); none droppable. Next idea there: a register-level band selector
+  (q18 as one more mux setting) only pays if fewer qubits need muxing (~48 CSWAPs vs 17). Files: scratchpad/smallx_agent/.
+* External check (hendrichscullen "QCC Verifier Traps" post, Dec 2026): independently gets (9,127,44) brot 7 error_2
+  20.78 mHa FAIL at lambda_eff 49.43 (C 43/42/40 worse; B 95 fails badly), dqi R(0) = 1.191260, rotation #16 drop
+  infeasible (fails at x = 1,493,566), 36 -> 35 liveness with 0 F2 dependencies. All agree with our kills. Its
+  invsqrt "false passes" only bite random-sample checks: the official verifier runs every x in [1, max_x] 64 times
+  (x = i mod max_x + 1), and our packed model is exhaustive; x above max_x is never scored.
+
+### New lead (Dec 23): regroup the same angles into larger batches (J), zero accuracy risk
+* Verifier: J is read from the word registers, K = ceil(75/J) loaders, padding words must load 0, heuristic T/Q do
+  not depend on J, Q = 83 + 7J + max(287, loader temp). Words (hence lambda_eff, error_1, error_2) do not depend on J.
+* V13 loaders (share.py, peak.py): per loader a shared core of 82 / ~144 products that reaches all 5 word slots, plus
+  1,675 single-slot products in total (~22 per word); every loader peaks at exactly 82 live ancillas = the cap at J=5.
+  Angle values cluster at 0/64 (5.4%) and 32/96, i.e. fitted angles, not circuit noise: the loaders compile
+  arbitrary words (cost ~ sqrt(outputs * 2^11) scale), so a compiler for arbitrary words can rebatch them.
+* Break-even static Toffolis per loader at V13's table: J=6 13 x 239 (75 ancillas), J=7 11 x 272 (68),
+  J=8 10 x 290 (61), J=9 9 x 311 (54), J=10 8 x 338 (47). sqrt-law estimate with the cap ignored: J=7 ~253/loader,
+  about -3.5% chemistry cost (+0.40). Staged cores (MBU uncompute is free) may soften the cap. Needs our compiler.
+* **Correction to the J lead (same day):** the words are NOT J-agnostic. Along each J=5 slot chain (angles j, j+5,
+  ...), bit5 XOR bit6 is constant per address (all 5 chains), so every J=5 delta has bit5 = bit6 (70 of 70); under
+  J=6 / J=7 regrouping 0 of 69 / 68 deltas keep it. V13 also uses such invariant word-bit combinations as free
+  high-degree controls (compiler agent: delta bits have GF(2) rank 30 of 35 even modulo degree-4 monomials). So
+  regrouping needs new words co-designed for the new slot chains (refit risk returns).
+* chem_compiler (src/opensalt/chem_compiler, 8 tests): exact checker agrees with kickmix/official on all V13 loaders
+  and on broken cases (phase, dirty ancilla, R); block-Moebius synthesizer is correct for any J but ~666/loader at
+  J=5 (V13 199-243) and ~1,270 at J=6/7 (75/68 ancillas). Official PASS on J5/J6/J7 families; none cheaper.
+* chem_codesign (src/opensalt/chem_codesign, 5 tests + 1 CUDA skip): torch metrics equal the official numpy (lambda,
+  gap exact; errors < 1e-13), 0.03 s vs 4 s; pure error_2 floor 383.434 mHa^2 (C=45). KKT prices at V13: mu_2 = 39.65
+  lambda/Ha, i.e. 1 loader Toffoli buys ~7.4 mHa^2 of error_2^2 at the margin; slack 16.6 mHa^2.
+  Screen of every single-Toffoli deletion (1,675 word-target CCX + 1,539 ancilla CCX with MBU block; 710 of the
+  latter break the phase fixups): best floor increase +374 mHa^2 (>20x slack); even with loader k+1 absorbing the
+  change perfectly, >= +60.85 mHa^2. Free CX toggles (2,460, loaders 12-14): best +0.355 mHa^2, no gain.
+  Killed: post-hoc loader edits. Open: refit with a removed product's word change imposed as a fixed constraint.
+* Notebook: Stage 2c chem_compile (guarded, off in FAST); 9 s on V13, chooses the input on all 15 loaders.
+* chem_compiler/tensor.py (Dec 23): cross-tensor synthesizer with (1) invariant helpers: every word-bit combination
+  c with c.g == 0 is moved onto a pivot bit by CX for the whole loader (0 Toffolis, 0 ancillas, a free control and a
+  free LOW function); (2) output-basis search: CX transforms g_j <- g_j ^ g_k kept when they lower the product
+  cost (finds 5 cost-0 combinations on k=0); (3) full HIGH (69 ANDs) + LOW (6 ANDs with helpers, 11 without) caches;
+  (4) per-output slice rank r_j mod separable functions, ceil(r_j/2) Toffolis via (a1^b2)(a2^b1) straight into
+  the word bit. Exact; official PASS on an all-tensor family (both salts, Q 405), 286,243,502.6.
+  Per loader: 275-320 vs V13 199-243 (old synthesizer 666); total 4,330 vs 3,217. Every slice has rank 15 (full),
+  i.e. V13's words are generic per output: V13's ~214 comes from Syed's co-designed product plans (explicit
+  matroid-parity pairings with outputs sharing products, rank ~280 CP of the 77 x 15 x 30 tensor), not from
+  structure a target-generic compiler can recover. Beating V13 needs word + plan co-design, not recompiling.
