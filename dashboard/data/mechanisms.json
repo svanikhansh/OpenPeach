@@ -323,6 +323,60 @@
    "status": "killed",
    "where": "RESEARCH_LOG s3",
    "note": "clean ANDs, no implied control"
+  },
+  {
+   "id": "c1",
+   "mechanism": "Mix public files per task and per loader slot (98 archives)",
+   "task": "any",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "RESEARCH_LOG 24 Dec",
+   "note": "top set is already the per-slot minimum; costs agree to 1e-9"
+  },
+  {
+   "id": "c2",
+   "mechanism": "dqi one qubit fewer by value-liveness renaming",
+   "task": "dqi",
+   "max_points": 0.025,
+   "status": "killed",
+   "where": "RESEARCH_LOG 24 Dec",
+   "note": "true peak is 900 in 4,735 windows; ~2,370 Toffolis/shot vs 701"
+  },
+  {
+   "id": "c3",
+   "mechanism": "Fix the worst-margin input to widen the rotation eps",
+   "task": "invsqrt",
+   "max_points": 0.032,
+   "status": "killed",
+   "where": "RESEARCH_LOG 24 Dec",
+   "note": "34 inputs tie at the minimax minimum, 172 within 2x"
+  },
+  {
+   "id": "c4",
+   "mechanism": "Chemistry B = 95 formula cliff",
+   "task": "dfthcsos",
+   "max_points": 0.75,
+   "status": "killed",
+   "where": "RESEARCH_LOG 24 Dec",
+   "note": "fit fails 15x (forum 771910)"
+  },
+  {
+   "id": "c5",
+   "mechanism": "Chemistry 6-bit angle words (brot 6)",
+   "task": "dfthcsos",
+   "max_points": 1.2,
+   "status": "open",
+   "where": "RESEARCH_LOG 24 Dec",
+   "note": "rounding: errors 213x / 42x over; needs a new integer fit"
+  },
+  {
+   "id": "c6",
+   "mechanism": "Co-design words for the 5 expensive loader slots",
+   "task": "dfthcsos",
+   "max_points": 0.3,
+   "status": "open",
+   "where": "RESEARCH_LOG 24 Dec",
+   "note": "slots 0, 1, 5, 7, 11 cost ~20% more than the rest"
   }
  ],
  "meta": [

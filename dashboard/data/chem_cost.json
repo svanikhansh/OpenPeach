@@ -14,7 +14,7 @@
   },
   {
    "part": "Angle loaders",
-   "toffolis": 6440
+   "toffolis": 6434
   }
  ],
  "meta": [
@@ -24,7 +24,7 @@
   },
   {
    "label": "Source",
-   "value": "chem_optimize on the J5 set: angles_T 6,440, T 12,862"
+   "value": "official verifier on the V2 set (goodpjw2008 kink): angles_T 6,434, T 12,856"
   }
  ]
 }

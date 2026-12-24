@@ -21,8 +21,18 @@
    "kind": "leader"
   },
   {
+   "build": "Top public, Atakan Aldemir V2",
+   "score": 33.94667,
+   "kind": "public"
+  },
+  {
+   "build": "OpenSalt Kaggle run, 24 Dec",
+   "score": 33.94226,
+   "kind": "history"
+  },
+  {
    "build": "OpenSalt",
-   "score": 33.93698,
+   "score": 33.9466,
    "kind": "ours"
   }
  ],
@@ -42,6 +52,14 @@
   {
    "label": "Source",
    "value": "RESEARCH_LOG.md session 2 (33.93698 projected, default salt)"
+  },
+  {
+   "label": "Source",
+   "value": "Kaggle leaderboard of the Atakan Aldemir V2 files (33.94667)"
+  },
+  {
+   "label": "Source",
+   "value": "our 24 Dec Kaggle run log (33.94226, older dqi) and local default-salt costs with dqi f49a1192 (33.9466)"
   }
  ]
 }

@@ -12,19 +12,19 @@
   {
    "task": "dqi",
    "reference_cost": 24439474177519.598,
-   "our_cost": 304626614249.2581,
-   "public_cost": 304626614249.2581,
+   "our_cost": 304509667136.7114,
+   "public_cost": 304509667136.7114,
    "qubits": 900,
-   "toffolis": 315701.1,
+   "toffolis": 315579.9,
    "unit": "Toffolis/shot"
   },
   {
    "task": "dfthcsos",
    "reference_cost": 3355599588.3155365,
-   "our_cost": 244109794.93688515,
-   "public_cost": 244109795.18104935,
+   "our_cost": 243995920.054,
+   "public_cost": 243995920.054,
    "qubits": 405,
-   "toffolis": 12862,
+   "toffolis": 12856,
    "unit": "T (Toffolis)"
   }
  ],
@@ -36,6 +36,10 @@
   {
    "label": "Source",
    "value": "RESEARCH_LOG.md session 2 (official verifiers, default salt)"
+  },
+  {
+   "label": "Source",
+   "value": "local official verifier runs, 24 Dec (dqi f49a1192; chemistry from goodpjw2008 kink)"
   }
  ]
 }

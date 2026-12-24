@@ -11,11 +11,6 @@
    "status": "open"
   },
   {
-   "lever": "Double the angle margin",
-   "points": 0.0322,
-   "status": "open"
-  },
-  {
    "lever": "Cut 1 Toffoli per shot anywhere",
    "points": 0.00695,
    "status": "open"
@@ -34,6 +29,10 @@
   {
    "label": "Source",
    "value": "dqi: -alt salt, 1 failure, 3.0602e11 vs 3.0463e11"
+  },
+  {
+   "label": "Source",
+   "value": "RESEARCH_LOG.md, 24 Dec census and width/precision audits"
   }
  ]
 }
