@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 CELLS = ROOT / 'notebooks' / 'cells'
@@ -116,7 +117,11 @@ def test_fast_mode_trusts_published_runs_and_verifies_only_chemistry(tmp_path, m
     monkeypatch.delenv('VQCC_FAST', raising=False)
     g = {}
     run_cell(g, '01_config.py')
-    assert g['FAST'] and not any(v['on'] for v in g['STAGES'].values())
+    on = {k for k, v in g['STAGES'].items() if v['on']}
+    assert g['FAST'] and on == set(g['FAST_STAGE_MINUTES'])
+    assert all(g['STAGES'][k]['minutes'] <= 6 for k in on)
+    for v in g['STAGES'].values():   # this test checks the trusted-file path; the stages are covered above
+        v['on'] = False
     shutil.copyfile(ROOT / 'src' / 'opensalt' / 'vqcc_lib.py', g['PIPE'] / 'vqcc_lib.py')
 
     def touch(p, text):
@@ -161,3 +166,73 @@ def test_fast_mode_trusts_published_runs_and_verifies_only_chemistry(tmp_path, m
     assert g['RESULTS']['dqi']['score'] == 3.0459e11 and g['CHOSEN']['dqi']['path'] == str(dqi_new)
     assert calls == [('verify_chem', ''), ('preflight', None), ('verify_chem', g['SECOND_SALT'])]
     assert not (g['BUILD'] / 'tony').exists() and (g['WORK'] / 'submission.zip').exists()
+
+
+@pytest.mark.parametrize('top_public', [False, True])
+def test_fast_mode_runs_the_file_optimizers_on_short_budgets(tmp_path, monkeypatch, top_public):
+    """FAST with its default stages on: the chemistry and invsqrt optimizers run on the trusted winners under the
+    guard; 'no candidate' keeps the winner, and the run still packages the trusted files. An untrusted attached dqi
+    gets one full check: a dearer one is turned away; a byte copy of the top public dqi (CRC table) keeps its public
+    board draw, so its cheaper default-salt cost wins without extra salts."""
+    monkeypatch.setenv('VQCC_WORK', str(tmp_path / 'work'))
+    monkeypatch.setenv('VQCC_INPUT', str(tmp_path / 'input'))
+    monkeypatch.delenv('VQCC_FAST', raising=False)
+    g = {}
+    run_cell(g, '01_config.py')
+    shutil.copyfile(ROOT / 'src' / 'opensalt' / 'vqcc_lib.py', g['PIPE'] / 'vqcc_lib.py')
+    ds = g['OPENSALT_INPUTS'] / 'v30'
+    ds.mkdir(parents=True)
+    (ds / 'invsqrt.kmb').write_text('inv')
+    (ds / 'dqi.kmb').write_text('dqi')
+    (ds / 'dfthcsos').mkdir()
+    for k in range(2):
+        (ds / 'dfthcsos' / f'angle_k_{k}.kmb').write_text(f'L{k}')
+    np.savez(ds / 'dfthcsos' / 'submission.npz', W=np.zeros(1))
+    newer = tmp_path / 'input' / 'notebooks' / 'someone' / 'v2' / 'dqi.kmb'   # an untrusted newer archive
+    newer.parent.mkdir(parents=True)
+    newer.write_text('dqi-newer')
+    g.update(PY=sys.executable, COMP=ROOT / 'data' / 'competition', ATLAS=tmp_path / 'atlas', TONY=tmp_path / 'tony',
+             SYED=None)
+    run_cell(g, '10_runner.py')
+    if top_public:
+        import zlib
+        g['TOP_PUBLIC'] = dict(g['TOP_PUBLIC'], members={'dqi.kmb': (zlib.crc32(newer.read_bytes()), newer.stat().st_size)})
+    s = g['sha']
+    g['TRUSTED'] = {s(ds / 'invsqrt.kmb'): dict(task='invsqrt', score=58597.44, num_qubits=36, toffoli_count=1388.7,
+                                                note='inv'),
+                    s(ds / 'dqi.kmb'): dict(task='dqi', score=3.0459e11, num_qubits=900, note='dqi')}
+    g['LB_CONFIRMED'] = {'dqi': {s(ds / 'dqi.kmb'): 'dqi'}}
+    calls = []
+
+    def fake_lib(command, quiet=False, **a):
+        calls.append(command)
+        if command == 'verify_chem':
+            return dict(status='PASS', score=2.4399e8, lambda_eff=46.86, num_qubits=405, toffoli_count=12856.0)
+        if command == 'preflight':
+            root = Path(a['root'])
+            return dict(members=['invsqrt.kmb', 'dqi.kmb'] + sorted(f'dfthcsos/{p.name}' for p in
+                                                                    (root / 'dfthcsos').iterdir()))
+        if command == 'verify_dqi':   # dearer than the confirmed file even with 0 failures: extra salts skipped
+            return dict(status='PASS', score=3.04e11 if top_public else 3.1e11, num_qubits=900, toffoli_count=3.2e5, value_errors=0,
+                        phase_errors=0, repetition_factor=1.1913)
+        if command in ('chem_optimize', 'chem_refine', 'invsqrt_optimize', 'invsqrt_carry'):
+            return dict(changed=False, log=[], before={}, after={})
+        raise AssertionError(f'unexpected {command}')
+
+    g['lib'] = fake_lib
+    for cell in ('21_tony.py', '31_invsqrt_candidates.py', '32_invsqrt_optimize.py', '34_invsqrt_full.py',
+                 '41_dqi_candidates.py', '42_dqi_optimize.py', '51_chem_candidates.py', '52_chem_refit.py',
+                 '53_chem_final.py', '54_gpu_search.py', '61_package.py', '62_summary.py'):
+        run_cell(g, cell)
+    for c in ('chem_optimize', 'chem_refine', 'invsqrt_optimize', 'invsqrt_carry'):
+        assert c in calls
+    log = {r['stage']: r for r in g['STAGE_LOG']}
+    for name in g['FAST_STAGE_MINUTES']:
+        assert log[name]['note'] != 'off in CONFIG' and not log[name]['kept'], log[name]
+    assert log['dqi_optimize']['note'] == 'off in CONFIG'
+    assert g['RESULTS']['invsqrt']['score'] == 58597.44 and (g['WORK'] / 'submission.zip').exists()
+    assert calls.count('verify_dqi') == 1
+    if top_public:
+        assert g['RESULTS']['dqi']['score'] == 3.04e11 and g['CHOSEN']['dqi']['path'] == str(newer)
+    else:
+        assert g['RESULTS']['dqi']['score'] == 3.0459e11   # checked, the guard kept the confirmed file

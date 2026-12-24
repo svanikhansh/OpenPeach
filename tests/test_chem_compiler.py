@@ -198,3 +198,22 @@ def test_tensor_public_targets(fam):
         ex, kmr = _both(text, prev, cur)
         assert ex['ok'] and kmr['ok'], (k, ex['errors'], kmr['errors'])
         assert ex['toffoli_mean'] <= 330
+
+
+@needs_family
+def test_push_condition_blocks(fam):
+    """A fix-up written as a PUSH_CONDITION block is the same check as the inline `if` form; nesting is refused."""
+    k = 3
+    prev, cur = spec.loader_targets(fam.angle_words, k, fam.J, fam.brot)
+    text = fam.texts[k]
+    lines = text.splitlines()
+    i = next(n for n, l in enumerate(lines) if ' if ' in l and l.startswith('CZ '))
+    gate, bit = lines[i].split(' if ')
+    blocked = lines[:i] + [f'PUSH_CONDITION if {bit}', gate, 'POP_CONDITION'] + lines[i + 1:]
+    assert check.check_loader('\n'.join(blocked) + '\n', prev, cur)['ok']
+    nested = lines[:i] + [f'PUSH_CONDITION if {bit}', f'PUSH_CONDITION if {bit}', gate, 'POP_CONDITION',
+                          'POP_CONDITION'] + lines[i + 1:]
+    assert not check.check_loader('\n'.join(nested) + '\n', prev, cur)['ok']
+    missing = lines[:i] + [f'PUSH_CONDITION if {bit}', 'POP_CONDITION'] + lines[i + 1:]
+    r = check.check_loader('\n'.join(missing) + '\n', prev, cur)
+    assert not r['ok'] and not r['phase_ok']

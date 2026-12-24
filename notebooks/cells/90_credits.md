@@ -13,6 +13,10 @@ Third-party work is used under its original licence (Apache-2.0) and credited he
   **Roman M**, after maoxin123's R24 and M15; **Kaliden Aiarys** (v7: the 529 phase-block to CZ collapse, the
   Clifford pair cancellation and the minimax angle refit) with **KozyKappa** (V33 phase controls); and **Ertuğrul
   Özer** (ozertuu, J5: the M15 decoder and the chemistry set) with Moran Zavdi.
+* **Atakan Aldemir**: "QCC: phase checks and shorter XOR networks" V2 (leaderboard 33.94667), used as an attached
+  candidate set when present (its rewritten chemistry loaders and dqi; its invsqrt is lijiancheng123's V30). Its own
+  notebook names the circuit authors and upstream contributors and carries their Apache-2.0 notices; the member
+  checksums come from the public refit notebook built on it, which credits Avazaku for the projected search.
 * **Tony Li**: the 32.85306 task generators. The invsqrt is built from v90 KMX with Geremie Yeo's v50 divider and
   jackvd's v220 carry. The dqi is built from recovered stages with the D16 product synthesis, on Youich Wada's
   two-window and coset work. The chemistry loaders come from team ThemBones and Almond Labs. Stage 4 rebuilds Tony's

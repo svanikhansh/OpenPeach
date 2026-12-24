@@ -15,7 +15,7 @@ show(rows, ['task', 'circuit', 'status', 'qubits', 'toffoli', 'verified_cost', '
 print('\nStage log (cost before -> after; kept only if the official verifier passed and the cost fell):')
 show(STAGE_LOG, ['stage', 'task', 'before', 'after', 'kept', 'minutes', 'note'])
 print(f'\nPROJECTED SCORE (local, default salt): {gm:.5f}   | by the same formula: public 33.68 build {public_gm:.5f}, '
-      f'public V13 (Atakan Aldemir, 33.94354) {best_gm:.5f}')
+      f'public V13 (Atakan Aldemir, 33.94354) {best_gm:.5f} | top public LB {TOP_PUBLIC["lb"]} ({TOP_PUBLIC["name"]})')
 score_warning(gm)
 for task in ('invsqrt', 'dqi', 'dfthcsos'):
     if RESULTS[task].get('trusted'):

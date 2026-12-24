@@ -325,6 +325,19 @@ def check_loader(text, prev, cur, nv) -> dict:
     return LoaderSim(text, prev, cur, nv).run(rewrite=False)
 
 
+def exact_loader_ok(text, prev, cur) -> bool:
+    """OpenSalt chem_compiler's exact check (words, clean workspace, phase fix-ups on every shot and measurement
+    outcome, measurement-conditioned blocks) when the package is present, else the symbolic value check."""
+    try:
+        from chem_compiler.check import check_loader as exact          # notebook: {PIPE}/chem_compiler
+    except ImportError:
+        try:
+            from opensalt.chem_compiler.check import check_loader as exact   # repo checkout
+        except ImportError:
+            return check_loader(text, prev, cur, len(prev))['ok']
+    return bool(exact(text, prev, cur)['ok'])
+
+
 def peephole_loader(text, prev, cur, nv, deadline=None) -> dict:
     """Word-preserving Toffoli peephole of one loader (see module docstring)."""
     r = LoaderSim(text, prev, cur, nv).run(rewrite=True, deadline=deadline)
@@ -365,10 +378,27 @@ def write_text_kmb(text, path):
 
 # ------------------------------------------------------------------------------------------- pool swap
 
-def _pool_index(pools, budget_deadline):
-    """[(static_toffolis, angle_k or None, path)] for every loader file in the pools.
+def expected_toffolis(text) -> float:
+    """Expected executed Toffoli-like gates per pass, the quantity the verifier charges (its ANGLES Toffolis are
+    2 x this per loader): an unconditioned CCX/CCZ/CSWAP counts 1, one under k measurement conditions (a
+    PUSH_CONDITION block and/or an inline `if`) counts 2^-k, since every HMR outcome is a fair coin. A loader
+    rewritten with measurement-conditioned phase checks can therefore cost less than its static count says."""
+    depth, total = 0, 0.0
+    for line in text.splitlines():
+        op = line.split(' ', 1)[0]
+        if op == 'PUSH_CONDITION':
+            depth += 1
+        elif op == 'POP_CONDITION':
+            depth -= 1
+        elif op in ('CCX', 'CCZ', 'CSWAP'):
+            total += 0.5 ** (depth + (' if ' in line))
+    return total
 
-    Uses an Atlas-style ``circuits.csv`` (sha12 -> toffoli_static, angle_k) next to or above a pool
+
+def _pool_index(pools, budget_deadline):
+    """[(toffolis, angle_k or None, path)] for every loader file in the pools: the expected executed count of a
+    parsed file (``expected_toffolis``), or the static count from an Atlas-style ``circuits.csv``
+    (sha12 -> toffoli_static, angle_k) next to or above a pool
     directory when present, so 1 GB of KMX need not be parsed."""
     km = _km()
     out = []
@@ -402,7 +432,7 @@ def _pool_index(pools, budget_deadline):
                 except ValueError:
                     k = None
             try:
-                st = int(km.Circuit(read_text(p)).operation_statistics().num_toffoli_like)
+                st = expected_toffolis(read_text(p))   # executed cost, not the static count (see above)
             except Exception:  # noqa: BLE001
                 continue
             out.append((st, k, p))
@@ -414,6 +444,7 @@ def pool_swap(fam, texts, statics, pools, deadline, same_k_only=True, log=None):
     index = _pool_index(pools, deadline)
     swaps = []
     reg_header = lambda txt: [l for l in txt.splitlines() if l.startswith(('APPEND_TO_REGISTER', 'REGISTER'))]
+    statics = [expected_toffolis(t) for t in texts]   # compare executed costs (equal to static without conditions)
     for k in range(fam['K']):
         if time.monotonic() > deadline:
             break
@@ -436,7 +467,7 @@ def pool_swap(fam, texts, statics, pools, deadline, same_k_only=True, log=None):
             if any(_registers(hdr).get(f'word_{j}') != _registers(reg_header(texts[k])).get(f'word_{j}')
                    for j in range(fam['J'])):
                 continue
-            if check_loader(txt, prev, cur, fam['nv'])['ok']:
+            if exact_loader_ok(txt, prev, cur):
                 swaps.append(dict(k=k, file=p, static_before=statics[k], static_after=st))
                 texts[k], statics[k] = txt, st
                 break

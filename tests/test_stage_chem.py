@@ -105,3 +105,9 @@ def test_optimizer_guard(tmp_path, fam):
     assert r2['after']['T'] == 12872
     v = verify(out2, salt='another-salt')
     assert v['status'] == 'PASS' and v['toffoli_count'] == 12872
+
+
+def test_expected_toffolis_counts_conditioned_gates_at_their_probability():
+    text = '\n'.join(['CCX q0 q1 q2', 'CCZ q0 q1 q2 if b0', 'PUSH_CONDITION if b1', 'CCX q0 q1 q3',
+                      'CSWAP q0 q1 q2 if b2', 'POP_CONDITION', 'CX q0 q1', 'HMR q2 b3'])
+    assert S.expected_toffolis(text) == 1 + 0.5 + 0.5 + 0.25

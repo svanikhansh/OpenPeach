@@ -110,12 +110,24 @@ def check_loader(text, prev, cur, max_errors=20) -> dict:
     t_cond = 0
     max_q = max(public_list) if public_list else -1
 
+    block = []          # PUSH_CONDITION stack (one level is checked exactly; deeper nesting is rejected)
     for ln, line in enumerate(lines):
         t = line.split()
         if not t:
             continue
         op = t[0]
         if op in ('APPEND_TO_REGISTER', 'REGISTER') or op in IGNORED_OPS:
+            continue
+        if op == 'PUSH_CONDITION':
+            if len(t) != 3 or t[1] != 'if' or not t[2].startswith('b'):
+                err(f'line {ln}: unsupported condition {line!r}')
+            block.append(t[2] if len(t) == 3 else None)
+            continue
+        if op == 'POP_CONDITION':
+            if not block:
+                err(f'line {ln}: POP_CONDITION without PUSH_CONDITION')
+            else:
+                block.pop()
             continue
         cond = None
         if 'if' in t:
@@ -128,6 +140,11 @@ def check_loader(text, prev, cur, max_errors=20) -> dict:
             cond = cbits[0]
         else:
             args = t[1:]
+        if block:
+            if cond is not None or len(block) > 1 or block[-1] is None:
+                err(f'line {ln}: nested measurement conditions are not checked exactly ({line!r})')
+                continue
+            cond = block[-1]
         qs = [int(x[1:]) for x in args if x.startswith('q')]
         if qs:
             max_q = max(max_q, max(qs))

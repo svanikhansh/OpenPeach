@@ -186,6 +186,17 @@ def unpacked(p):
         return out
     return None
 
+def same_crc(path, crc_size):
+    """True when the file has this (CRC-32, size): sizes first, so only a same-size file is read."""
+    crc, size = crc_size
+    if os.path.getsize(path) != size:
+        return False
+    c = 0
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 24), b''):
+            c = zlib.crc32(block, c)
+    return c == crc
+
 def auto_roots():
     """Attached inputs that hold a submission set (notebook outputs), apart from the inputs this notebook knows.
     A set is a submission.zip, or its unpacked form (Kaggle may unpack an uploaded zip): a folder holding

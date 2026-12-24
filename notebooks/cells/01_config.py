@@ -1,5 +1,5 @@
 # 1. CONFIG: paths, per-stage switches and time budgets (edit this cell only)
-import os, sys, json, time, math, shutil, hashlib, zipfile, subprocess, platform, gzip, csv
+import os, sys, json, time, math, shutil, hashlib, zipfile, subprocess, platform, gzip, csv, zlib
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
@@ -35,10 +35,13 @@ LB_CONFIRMED = {'dqi': {'a245d193675198e073675895a0bff2b2877d027625ad53ed8438a9f
 # ---- FAST mode (the default): a run of ~10-20 minutes instead of hours ------------------------------------------
 # A file whose full official run is public (every shot, default salt, the same verifier SHA-256) is not re-run: its
 # cost is taken from that report, keyed on the file's SHA-256, as the public 33.94 notebooks do. The chemistry is
-# always verified here (seconds per set) and again under SECOND_SALT. The optimizer and GPU stages, the Tony build and
-# the Atlas screens are off: across every run so far they found nothing below the attached sets. When no trusted file
+# always verified here (seconds per set) and again under SECOND_SALT. The optimizers that act on the submitted files
+# run on short budgets (FAST_STAGE_MINUTES below); the GPU stages, the Tony build and the Atlas screens are off. When no trusted file
 # is attached for a task, that task falls back to the full search below. FAST = False restores the full pipeline.
 FAST = os.environ.get('VQCC_FAST', '1') != '0'   # VQCC_FAST=0 for the full pipeline
+# FAST also gives every attached dqi file WITHOUT a published run (a newer public archive, say) one full official check
+# (~7 min each); it can replace a leaderboard-confirmed file only on its mean cost over SALT + DQI_EXTRA_SALTS.
+FAST_VERIFY_UNTRUSTED_DQI = True
 # A trusted report counts only if this session's verifier is byte-identical to the one that produced it.
 TRUSTED_VERIFIER_SHA = {
     'invsqrt': ('invsqrt/verify_submission_invsqrt.py', 'ddef520dec6b68d1cf0a6f328ddd36d79eb84570b9192cf3f7acaf073f06733a'),
@@ -70,7 +73,23 @@ ALLOW_PREBUILT_BINARIES = True
 # it adds every attached input that holds a submission set, besides the competition, Atlas, Tony and Syed inputs.
 # Readable .kmx sources are always assembled and screened; .kmb files only with ALLOW_PREBUILT_BINARIES.
 OPENSALT_INPUTS = INPUT / 'datasets' / 'svanikkolli' / 'opensalt-inputs'   # /kaggle/input/datasets/svanikkolli/opensalt-inputs
-EXTRA_CANDIDATE_ROOTS = [OPENSALT_INPUTS, 'auto']
+# The top public set (Dec 24): Atakan Aldemir, "QCC: phase checks and shorter XOR networks" V2, leaderboard 33.94667.
+# Its invsqrt is V30 byte for byte and its chemistry words equal V13's; its 15 loaders and dqi differ. The CRC-32 and
+# size of each member come from the public refit notebook built on it. Its board draw is public, so a byte-identical
+# dqi counts as leaderboard-confirmed (no extra salts), as LB_CONFIRMED does by SHA-256.
+TOP_PUBLIC = dict(
+    name='Atakan Aldemir phase-checks/shorter-XOR V2', lb=33.94667,
+    root=INPUT / 'notebooks' / 'atakanaldemir' / 'qcc-phase-checks-and-shorter-xor-networks',
+    members={'dfthcsos/angle_k_0.kmb': (2469577496, 410400), 'dfthcsos/angle_k_1.kmb': (809339770, 420995),
+             'dfthcsos/angle_k_2.kmb': (1892290317, 212976), 'dfthcsos/angle_k_3.kmb': (435709557, 219327),
+             'dfthcsos/angle_k_4.kmb': (370784779, 214781), 'dfthcsos/angle_k_5.kmb': (1138630944, 433456),
+             'dfthcsos/angle_k_6.kmb': (4257271410, 219686), 'dfthcsos/angle_k_7.kmb': (1047402055, 413909),
+             'dfthcsos/angle_k_8.kmb': (666718500, 221483), 'dfthcsos/angle_k_9.kmb': (4250917826, 216466),
+             'dfthcsos/angle_k_10.kmb': (3609291176, 216946), 'dfthcsos/angle_k_11.kmb': (4172671695, 430582),
+             'dfthcsos/angle_k_12.kmb': (2416781741, 225358), 'dfthcsos/angle_k_13.kmb': (1332147964, 216032),
+             'dfthcsos/angle_k_14.kmb': (1404824101, 214040), 'dfthcsos/submission.npz': (3650240020, 1855700),
+             'dqi.kmb': (3089289650, 1002128979), 'invsqrt.kmb': (2897719935, 296736)})
+EXTRA_CANDIDATE_ROOTS = [OPENSALT_INPUTS, TOP_PUBLIC['root'], 'auto']
 INV_MAX_QUBITS = 37             # Atlas invsqrt sources wider than this are not screened (each qubit is ~2.8% of cost)
 SCORE_WARN_BELOW = 33.6         # print a loud warning in the summary if the projected score is below this
 CHEM_TOF_SLACK = 8              # Atlas chemistry families within this many static loader Toffolis of the cheapest
@@ -94,9 +113,16 @@ STAGES = {   # minutes = budget; measured locally on 10 cores: chem ~1 min, invs
     'gpu_dqi_failsim':   dict(on=True, minutes=5),    # batched Berlekamp-Massey failure statistics, 102,400 shots
 }
 GPU_STAGES_ON_CPU = False       # the GPU stages are research reports; without CUDA they only burn the time budget
+# FAST keeps every optimizer that works on the submitted files, on short budgets (each stage stops at its budget and
+# the guard keeps a candidate only if the official verifier passes with a strictly lower cost). Off in FAST:
+# dqi_optimize (it edits Tony Li's generator build, which FAST skips, never the winning dqi file) and the GPU stages
+# (research reports, never a submission file).
+FAST_STAGE_MINUTES = {'chem_optimize': 4, 'chem_weight_refit': 3, 'chem_compile': 2,
+                      'invsqrt_optimize': 6, 'invsqrt_carry': 3}
 if FAST:
-    for _cfg in STAGES.values():
-        _cfg['on'] = False
+    for _name, _cfg in STAGES.items():
+        _cfg['on'] = _cfg['on'] and _name in FAST_STAGE_MINUTES
+        _cfg['minutes'] = FAST_STAGE_MINUTES.get(_name, _cfg['minutes'])
     SECOND_SALT_TASKS = ('dfthcsos',)   # the trusted invsqrt/dqi reports already cover two salts (V12 audit)
 CHECKPOINTS = Path(os.environ.get('VQCC_CHECKPOINTS', WORK / 'checkpoints'))   # long GPU jobs resume from here
 os.environ['VQCC_CHECKPOINTS'] = str(CHECKPOINTS)

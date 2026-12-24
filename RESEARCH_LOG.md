@@ -479,3 +479,26 @@ Toffolis (1 CCX = 2 T = +0.0018), ~280 dqi Toffolis/shot, or ~1.4 invsqrt Toffol
   i.e. V13's words are generic per output: V13's ~214 comes from Syed's co-designed product plans (explicit
   matroid-parity pairings with outputs sharing products, rank ~280 CP of the 77 x 15 x 30 tensor), not from
   structure a target-generic compiler can recover. Beating V13 needs word + plan co-design, not recompiling.
+
+### Dec 24: new top public (33.94667) and the invsqrt 35-qubit question
+* Top archive (atakanaldemir "phase checks and shorter xor networks" V2, CRC table in its refit notebook): invsqrt
+  = V30 byte for byte; chemistry submission.npz identical to V13 (same words); all 15 loaders and dqi.kmb differ
+  (1,002,128,979 B). CX are free, so its +0.003 must come from fewer executed Toffolis (conditioned phase checks)
+  and/or its dqi draw. The refit notebook on top of it gains 0.24 cost units (1e-9 relative): not ported.
+* invsqrt width audit (scratchpad inv35/vsim.py: exact classical value simulation with random HMR outcomes,
+  conditioned blocks, BIT_INVERT; x restored and scratch clean on 12,192 shots): all 36 qubits are live during
+  340 windows (4,777 of 33,470 ops), mostly the top of Gidney-style carry chains. Freeing a qubit for <= 1 Toffoli:
+  6 windows affine-parkable (CX only, even with measurement bits in the span), 31 more with one product, 303 none;
+  across long idle runs (q22-24 idle 5431-12133 over 154 windows) no parked value is even quadratic in the live
+  state (checked on 1,200 shots against the 666-dim quadratic span), and the x register is rewritten in place at
+  both ends. Break-even for 36 -> 35 is +46.5 executed Toffolis/shot; every window needs >= 1. Killed for V30's
+  architecture: one fewer qubit needs a redesign of the carry-chain / band logic, not a pass.
+* Notebook: FAST keeps chem_optimize (4 min), chem_weight_refit (3), chem_compile (2), invsqrt_optimize (6),
+  invsqrt_carry (3) on; dqi_optimize (edits Tony's build, never the winner) and GPU stages stay off. FAST now gives
+  untrusted attached dqi files one full check; the lottery guard still demands a 3-salt mean to replace a
+  confirmed file. Pool swaps rank loaders by expected executed Toffolis (conditioned = 2^-depth), not static
+  count, and validate with chem_compiler's exact checker, which now handles PUSH_CONDITION blocks (one level
+  exact, deeper nesting refused). Verified: a family with our 275-Toffoli k=3 swaps back to V13's 200 (official).
+* Top public wired in: TOP_PUBLIC (root /kaggle/input/notebooks/atakanaldemir/qcc-phase-checks-and-shorter-xor-networks,
+  LB 33.94667, CRC-32/size of its 18 members) is listed in EXTRA_CANDIDATE_ROOTS (auto-discovery also finds it). A dqi
+  matching its CRC table is LB-confirmed (public board draw) and skips the extra salts.
