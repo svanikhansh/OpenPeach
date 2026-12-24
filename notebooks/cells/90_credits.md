@@ -16,7 +16,9 @@ Third-party work is used under its original licence (Apache-2.0) and credited he
 * **Atakan Aldemir**: "QCC: phase checks and shorter XOR networks" V2 (leaderboard 33.94667), used as an attached
   candidate set when present (its rewritten chemistry loaders and dqi; its invsqrt is lijiancheng123's V30). Its own
   notebook names the circuit authors and upstream contributors and carries their Apache-2.0 notices; the member
-  checksums come from the public refit notebook built on it, which credits Avazaku for the projected search.
+  checksums come from the public refit notebook built on it, which credits Avazaku for the projected search. Its V2 files
+  are read from **goodpjw2008**'s "QCC | Past the One-Norm Kink" (LB 33.9466), which keeps them unchanged except for its
+  own chemistry weight refit.
 * **Tony Li**: the 32.85306 task generators. The invsqrt is built from v90 KMX with Geremie Yeo's v50 divider and
   jackvd's v220 carry. The dqi is built from recovered stages with the D16 product synthesis, on Youich Wada's
   two-window and coset work. The chemistry loaders come from team ThemBones and Almond Labs. Stage 4 rebuilds Tony's

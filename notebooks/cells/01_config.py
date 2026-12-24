@@ -30,7 +30,9 @@ SECOND_SALT_TASKS = ('dqi', 'dfthcsos')  # invsqrt phase is deterministic per x 
 LB_CONFIRMED = {'dqi': {'a245d193675198e073675895a0bff2b2877d027625ad53ed8438a9f6113d5cb1':
                         'J5/M15 dqi in V30 (LB 33.93702 = its 0-failure default draw)',
                         '8cc4841a1d999a3699f7d94ea2d53d529ba471c0891ceec9b8a76c24bd14f331':
-                        'Atakan Aldemir M15/M28/M15 decoder (V12 LB 33.93825 = its 0-failure default draw)'}}
+                        'Atakan Aldemir M15/M28/M15 decoder (V12 LB 33.93825 = its 0-failure default draw)',
+                        'f49a11922191ac96babec2aff5e42f61efa242c877b688cd8ce1cdfeb6e23170':
+                        'Atakan Aldemir V2 phase-checks decoder (LB 33.94667 in 12 public notebooks = its 0-failure default draw)'}}
 
 # ---- FAST mode (the default): a run of ~10-20 minutes instead of hours ------------------------------------------
 # A file whose full official run is public (every shot, default salt, the same verifier SHA-256) is not re-run: its
@@ -55,6 +57,10 @@ TRUSTED = {   # sha256 -> the published full official result
         task='dqi', score=304591841522.0662, num_qubits=900, toffoli_count=315665.0637109375, verified_shots=102400,
         value_errors=0, phase_errors=0,
         note='Atakan Aldemir V12/V13 decoder; 0 failures under both of its salts; LB 33.93825 (verifier f14274bc)'),
+    'f49a11922191ac96babec2aff5e42f61efa242c877b688cd8ce1cdfeb6e23170': dict(
+        task='dqi', score=304509667136.71143, num_qubits=900, toffoli_count=315579.9019, verified_shots=102400,
+        value_errors=0, phase_errors=0,
+        note='Atakan Aldemir V2 phase-checks decoder; full run in goodpjw2008 kink and in our local check; LB 33.94667'),
     'a245d193675198e073675895a0bff2b2877d027625ad53ed8438a9f6113d5cb1': dict(
         task='dqi', score=304626614249.2581, num_qubits=900, verified_shots=102400, value_errors=0, phase_errors=0,
         note='J5/M15 decoder in V30; full run in V30 and in our Kaggle run; LB 33.93702'),
@@ -78,8 +84,11 @@ OPENSALT_INPUTS = INPUT / 'datasets' / 'svanikkolli' / 'opensalt-inputs'   # /ka
 # size of each member come from the public refit notebook built on it. Its board draw is public, so a byte-identical
 # dqi counts as leaderboard-confirmed (no extra salts), as LB_CONFIRMED does by SHA-256.
 TOP_PUBLIC = dict(
-    name='Atakan Aldemir phase-checks/shorter-XOR V2', lb=33.94667,
-    root=INPUT / 'notebooks' / 'atakanaldemir' / 'qcc-phase-checks-and-shorter-xor-networks',
+    name='Atakan Aldemir phase-checks/shorter-XOR V2 (as kept by goodpjw2008)', lb=33.94667,
+    # Atakan's notebook now holds a newer dqi (deb7a173, 1 failed shot in 3 salts on our Dec 24 run); the V2 files
+    # (dqi f49a1192) are kept in goodpjw2008's notebook, which also has the 243,995,920.054 chemistry refit.
+    roots=[INPUT / 'notebooks' / 'goodpjw2008' / 'qcc-past-the-one-norm-kink-lb-33-9466',
+           INPUT / 'notebooks' / 'atakanaldemir' / 'qcc-phase-checks-and-shorter-xor-networks'],
     members={'dfthcsos/angle_k_0.kmb': (2469577496, 410400), 'dfthcsos/angle_k_1.kmb': (809339770, 420995),
              'dfthcsos/angle_k_2.kmb': (1892290317, 212976), 'dfthcsos/angle_k_3.kmb': (435709557, 219327),
              'dfthcsos/angle_k_4.kmb': (370784779, 214781), 'dfthcsos/angle_k_5.kmb': (1138630944, 433456),
@@ -89,7 +98,7 @@ TOP_PUBLIC = dict(
              'dfthcsos/angle_k_12.kmb': (2416781741, 225358), 'dfthcsos/angle_k_13.kmb': (1332147964, 216032),
              'dfthcsos/angle_k_14.kmb': (1404824101, 214040), 'dfthcsos/submission.npz': (3650240020, 1855700),
              'dqi.kmb': (3089289650, 1002128979), 'invsqrt.kmb': (2897719935, 296736)})
-EXTRA_CANDIDATE_ROOTS = [OPENSALT_INPUTS, TOP_PUBLIC['root'], 'auto']
+EXTRA_CANDIDATE_ROOTS = [OPENSALT_INPUTS, *TOP_PUBLIC['roots'], 'auto']
 INV_MAX_QUBITS = 37             # Atlas invsqrt sources wider than this are not screened (each qubit is ~2.8% of cost)
 SCORE_WARN_BELOW = 33.6         # print a loud warning in the summary if the projected score is below this
 CHEM_TOF_SLACK = 8              # Atlas chemistry families within this many static loader Toffolis of the cheapest

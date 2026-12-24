@@ -502,3 +502,31 @@ Toffolis (1 CCX = 2 T = +0.0018), ~280 dqi Toffolis/shot, or ~1.4 invsqrt Toffol
 * Top public wired in: TOP_PUBLIC (root /kaggle/input/notebooks/atakanaldemir/qcc-phase-checks-and-shorter-xor-networks,
   LB 33.94667, CRC-32/size of its 18 members) is listed in EXTRA_CANDIDATE_ROOTS (auto-discovery also finds it). A dqi
   matching its CRC table is LB-confirmed (public board draw) and skips the extra salts.
+
+## Dec 24 (later): full public census with the Kaggle API (100 competition notebooks, 98 submission archives)
+
+Downloaded every listed notebook's output (13 GB) and indexed the archive members by CRC-32 (scratch tools census.py,
+uniq.py, loadcost.py, vsim.c). Distinct files: 26 invsqrt, 17 dqi, 42 chemistry tables, 3-6 circuits per loader slot.
+
+* Public frontier is one set. Published costs agree to ~1e-9 relative: invsqrt 58,597.43-58,597.44 (V30), chemistry
+  243,995,920.05-.30, dqi 3.04507e11-3.04510e11 (default salt; the spread is draw noise, ~1e-5 score).
+* Loaders: for every slot, circuits that load the same words have the same Toffoli count; the top set (Atakan V2) is at
+  the per-slot minimum in all 15 slots. Slots 0, 1, 5, 7, 11 cost 476-486 per two passes, the other ten 398-410.
+  The words themselves look alike (random 7-bit); the gap tracks the construction (148 HMR / 7k CZ vs 82 / 82) and the
+  XOR difference words_k ^ words_{k-1} that loader k writes (goodpjw2008, "Shorter Chemistry Loaders"; dead words).
+* dqi width (score has Q^2: one qubit = 0.222% = +0.025): 840 of 900 qubits are the S registers, 60 scratch.
+  Exact bit-packed value simulation (vsim.c, official shot sampler, 256 shots; syndromes restored, ancillas clean)
+  splits lifetimes at every all-shots-zero point: peak still 900, reached in 4,735 windows (lines 112.5M-164.6M, period
+  ~3,985). Each is the same gadget: a 10-CCX AND tree over 12 inputs feeding one CCZ in the middle of a classically
+  controlled linear block. Freeing one tree node turns a 50%-conditioned CZ fixup into a CCZ: +0.5 Toffoli per window,
+  ~2,370 per shot for one qubit against the 701 a qubit is worth. Killed.
+* invsqrt: all 26 public circuits have 36 qubits.
+* Chemistry Q = 118 persistent + 287 temporary; the temporary is the inner state-prep model (formula in R, B, C, brot),
+  not the loaders (82). B = 95 is a formula cliff (-6.8% T*Q) but the fit fails by 15x (forum 771910). brot 6 would be
+  -10.6% T*Q (+1.2 score at fixed lambda), but rounding the 7-bit table gives error_1 4.27 Ha / error_2 0.84 Ha (213x /
+  42x the limit); it needs a new integer fit, not a refit. Parked.
+* Rules (forum 768065): public .kmb reuse counts for leaderboard and medals, not cash prizes (prizes need own
+  Apache-2.0 generators). The invsqrt verifier's mean-rotation eps (forum 771626) is not to be exploited.
+* invsqrt rotation margin (T/rotation = 0.56 log2(1/eps) + 5.3; one doubling of min margin = 4.6 Toffoli-eq, +0.032):
+  per-x margins from a patched copy of the verifier (scratch only): 34 x tie exactly at the minimum (4.465e7 x 2^-64
+  turns; the 33-angle minimax vertex), 172 x within 2x. No outlier to patch. Killed.
