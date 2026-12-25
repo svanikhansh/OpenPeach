@@ -12,10 +12,10 @@
   {
    "task": "dqi",
    "reference_cost": 24439474177519.598,
-   "our_cost": 304509667136.7114,
+   "our_cost": 304334622886.0144,
    "public_cost": 304509667136.7114,
    "qubits": 900,
-   "toffolis": 315579.9,
+   "toffolis": 315398.494,
    "unit": "Toffolis/shot"
   },
   {
@@ -39,7 +39,7 @@
   },
   {
    "label": "Source",
-   "value": "local official verifier runs, 24 Dec (dqi f49a1192; chemistry from goodpjw2008 kink)"
+   "value": "local official verifier runs, 24-25 Dec (dqi: e00da566 reroll variant 1, sha d2f29d7d, against the top public f49a1192; chemistry from goodpjw2008 kink)"
   }
  ]
 }

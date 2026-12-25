@@ -365,18 +365,36 @@
    "mechanism": "Chemistry 6-bit angle words (brot 6)",
    "task": "dfthcsos",
    "max_points": 1.2,
-   "status": "open",
-   "where": "RESEARCH_LOG 24 Dec",
-   "note": "rounding: errors 213x / 42x over; needs a new integer fit"
+   "status": "killed",
+   "where": "RESEARCH_LOG 25 Dec",
+   "note": "~120 mHa at 6 bits vs the 20 mHa limit; our loaders run 35% over the public ones"
   },
   {
    "id": "c6",
    "mechanism": "Co-design words for the 5 expensive loader slots",
    "task": "dfthcsos",
-   "max_points": 0.3,
+   "max_points": 0.18,
    "status": "open",
-   "where": "RESEARCH_LOG 24 Dec",
-   "note": "slots 0, 1, 5, 7, 11 cost ~20% more than the rest"
+   "where": "RESEARCH_LOG 25 Dec",
+   "note": "group-start slots 5, 7, 11 juggle 143 features in 82 ancillas; needs goodpjw2008's unpublished GPU search"
+  },
+  {
+   "id": "c7",
+   "mechanism": "dqi reroll: e00da566 with new bytes for a new board draw",
+   "task": "dqi",
+   "max_points": 0.0065,
+   "status": "done",
+   "where": "RESEARCH_LOG 25 Dec",
+   "note": "Version 11 drew 0 failed shots: 33.95316"
+  },
+  {
+   "id": "c8",
+   "mechanism": "Chemistry B = 111, 16 fewer vectors per group",
+   "task": "dfthcsos",
+   "max_points": 0.75,
+   "status": "killed",
+   "where": "RESEARCH_LOG 25 Dec",
+   "note": "refit error 241 mHa vs the 20 mHa limit (B = 119: 113)"
   }
  ],
  "meta": [
@@ -394,7 +412,7 @@
   },
   {
    "label": "Source",
-   "value": "RESEARCH_LOG.md sessions 1-2"
+   "value": "RESEARCH_LOG.md sessions 1-2 and 24-25 Dec"
   }
  ]
 }

@@ -177,7 +177,7 @@ window.dash = (() => {
       <h1 class="wordmark">open<span>salt</span></h1>
       <p class="tagline">Progress on Google Quantum AI's Verifiable Quantum Circuit Compilation challenge.</p>
     </div>
-    <p class="snap">Snapshot of 24 Dec 2026</p>
+    <p class="snap">Snapshot of 25 Dec 2026</p>
   </header>
 
   <section class="strip" aria-label="invsqrt circuit density strip">
@@ -188,7 +188,7 @@ window.dash = (() => {
   <section class="hero">
     <div>
       <p class="big" data-draw="score">&nbsp;</p>
-      <p class="hero-label">Projected score, the geometric mean of reference cost over our cost across three tasks</p>
+      <p class="hero-label">Our best public leaderboard score: notebook Version 11 scored 33.95316 on 25 Dec. The score is the geometric mean of reference cost over our cost across three tasks.</p>
       <dl class="facts">
         <div><dt>Against the top public, 33.94667</dt><dd data-draw="gap">&nbsp;</dd></div>
         <div><dt>Short of our 35.0 goal</dt><dd data-draw="togo">&nbsp;</dd></div>
@@ -198,7 +198,7 @@ window.dash = (() => {
     </div>
     <figure class="panel">
       <h3>Where the score sits</h3>
-      <p class="sub">Our projection now and on 22 Dec, against the public builds, the leaderboard top and the goal.</p>
+      <p class="sub">Our best leaderboard score and earlier runs, against the public builds, the leaderboard top and the goal.</p>
       <div class="chart" data-draw="track"></div>
     </figure>
   </section>
@@ -251,11 +251,11 @@ window.dash = (() => {
   </div>
 
   <h2 class="sec">dqi and chemistry</h2>
-  <p class="sec-sub">Both use the files of the top public set (Atakan Aldemir V2, leaderboard 33.94667). A census of 98 public archives on 24 Dec found no cheaper file for either task.</p>
+  <p class="sec-sub">dqi ships Vladislav Lavrentev's decoder e00da566 as our variant 1: the same circuit plus one pair of X gates, so the same cost with new bytes and a new leaderboard draw. The published file drew 2 failed shots there (Version 10, 33.85737); variant 1 drew none (Version 11, 33.95316). Chemistry uses the file of the top public set (Atakan Aldemir V2, leaderboard 33.94667); a census of 98 public archives on 24 Dec found no cheaper one.</p>
   <div class="row r-11">
     <figure class="panel">
       <h3>dqi cost builds up stage by stage</h3>
-      <p class="sub">Toffolis per shot added by each decoder stage, in run order, profiled on Tony Li's decoder (316,095 per shot). The V2 decoder we ship runs 315,580.</p>
+      <p class="sub">Toffolis per shot added by each decoder stage, in run order, profiled on Tony Li's decoder (316,095 per shot). The decoder we ship, e00da566 variant 1, runs 315,398.</p>
       <div class="chart" data-draw="waterfall"></div>
     </figure>
     <figure class="panel">
@@ -302,8 +302,8 @@ window.dash = (() => {
   dash.loader(id, {fn: ({answer}) => ({data: answer.rows, meta: answer.meta})});
 });
 const geo = (tasks, cost) => Math.exp(d3.mean(tasks, (t) => Math.log(t.reference_cost / cost(t))));
-dash.calc('overall', {inputs: ['tasks', 'scoreboard'], fn: (tasks, board) => {
-  const score = geo(tasks, (t) => t.our_cost), goal = 35.0, v30 = board.find((b) => b.build.startsWith('V30')).score,
+dash.calc('overall', {inputs: ['scoreboard'], fn: (board) => {
+  const score = board.find((b) => b.kind === 'ours').score, goal = 35.0, v30 = board.find((b) => b.build.startsWith('V30')).score,
     top = board.find((b) => b.build.startsWith('Top public')).score;
   return [{score, v30, vs_v30: score - v30, top, vs_top: score - top, goal, to_goal: goal - score}];
 }});
@@ -405,7 +405,7 @@ function cellContour(grid, X, Y, cw, ch, T) {
 <script>
 // Headline numbers.
 dash.draw('score', (el) => text(el, 'overall', (d) => d[0].score.toFixed(3)));
-dash.draw('gap', (el) => text(el, 'overall', (d) => Math.abs(d[0].vs_top) < 0.0005 ? `Tied (${signed(d[0].vs_top, 5)})` : signed(d[0].vs_top, 3)));
+dash.draw('gap', (el) => text(el, 'overall', (d) => Math.abs(d[0].vs_top) < 0.0005 ? `Tied (${signed(d[0].vs_top, 5)})` : signed(d[0].vs_top, Math.abs(d[0].vs_top) < 0.1 ? 5 : 3)));
 dash.draw('togo', (el) => text(el, 'overall', (d) => d[0].to_goal.toFixed(2)));
 dash.draw('open', (el) => text(el, 'mech_counts', (d) => {
   const o = d.find((r) => r.status === 'open'); return `${o.count}, up to ${o.max_points.toFixed(2)} pts`;
@@ -521,8 +521,8 @@ dash.draw('lottery', (el) => {
   svg.append('text').attr('class', 'w').attr('transform', `translate(10,${mt + gh / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('invsqrt Toffolis cut per shot →');
   gradientLegend(svg, ml, mt + gh + 74, Math.min(260, w - ml - mr), c, lo, hi, (v) => v.toFixed(2), 'score');
   const p = document.createElement('p'); p.className = 'note';
-  const sd = salts.map((s) => `${s.salt} salt: ${s.failures} failed`).join(', ');
-  p.innerHTML = `<b>Measured on the J5 dqi we shipped until 24 Dec:</b> ${sd} (dots). One failed shot costs about as much as 7.5 invsqrt Toffolis per shot.`;
+  const sd = salts.map((s) => `${s.salt}: ${s.failures} failed`).join('; ');
+  p.innerHTML = `<b>Draws of the dqi we ship, Lavrentev's e00da566:</b> ${sd} (dots). One failed shot costs about as much as 7.5 invsqrt Toffolis per shot.`;
   el.appendChild(p);
 });
 
@@ -558,7 +558,7 @@ dash.draw('tasks', (el) => {
   const r = ready(el, 'tasks', 'task_scores'); if (!r) return;
   const [tasks, scores] = r;
   const what = {invsqrt: 'Applies a phase of 1/√x to every input', dqi: 'Syndrome decoding for decoded quantum interferometry', dfthcsos: 'Chemistry block encoding, scored on λ, T and qubits'};
-  const src = {invsqrt: 'V30 (lijiancheng123)', dqi: 'V2 phase checks (Atakan Aldemir)', dfthcsos: 'V2 loaders, goodpjw2008 refit'};
+  const src = {invsqrt: 'V30 (lijiancheng123)', dqi: 'e00da566 variant 1 (Lavrentev)', dfthcsos: 'V2 loaders, goodpjw2008 refit'};
   const cost = (task, v) => task === 'dqi' ? d3.format('.5~e')(v).replace('e+', ' × 10^') : task === 'dfthcsos' ? f2(v) : f2(v);
   TASK_ORDER.forEach((name) => {
     const t = tasks.find((d) => d.task === name), s = scores.find((d) => d.task === name);

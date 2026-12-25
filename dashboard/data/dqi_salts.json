@@ -1,25 +1,23 @@
 {
  "rows": [
   {
-   "salt": "default",
+   "salt": "Version 10 on the board (the file as published)",
+   "failures": 2
+  },
+  {
+   "salt": "Version 11 on the board (variant 1)",
+   "failures": 0
+  },
+  {
+   "salt": "our default salt (variant 1)",
    "failures": 0,
-   "cost": 304626614249.2581
-  },
-  {
-   "salt": "-alt",
-   "failures": 1,
-   "cost": 306023636156.8994
-  },
-  {
-   "salt": "x1",
-   "failures": 1,
-   "cost": 306023213532.45605
+   "cost": 304334622886.0144
   }
  ],
  "meta": [
   {
    "label": "Source",
-   "value": "official dqi verifier on J5 a245d193, 102,400 shots per salt (RESEARCH_LOG.md session 2b)"
+   "value": "public leaderboard, notebook Versions 10 and 11 (33.85737, 33.95316); official dqi verifier on variant 1, 102,400 shots (RESEARCH_LOG.md, 25 Dec)"
   }
  ]
 }
