@@ -1,0 +1,10 @@
+{
+  "name": "opensalt-dashboard",
+  "version": "1.0.0",
+  "scripts": {},
+  "type": "commonjs",
+  "private": true,
+  "dependencies": {
+    "motion": "15.0.3"
+  }
+}

@@ -18,11 +18,12 @@ dash.draw('strip', ['inv_strip', 'inv_strip_marks'], (el) => {
   const c = d3.scaleSequential(RAMP).domain([0, d3.max(rows, (d) => d.toffolis)]);
   const svg = svgIn(el, w, h + 40, `Density strip of the V30 invsqrt circuit, ${f0(total)} ops in ${rows.length} stretches`);
   const tip = tipFor(el);
-  const clip = svg.append('defs').append('clipPath').attr('id', 'clip-strip').append('rect').attr('width', reduced ? w : 0).attr('height', h + 1);
+  const wipe = !reduced && !el.dataset.played; el.dataset.played = '1';
+  const clip = svg.append('defs').append('clipPath').attr('id', 'clip-strip').append('rect').attr('width', wipe ? 0 : w).attr('height', h + 1);
   const g = svg.append('g').attr('clip-path', 'url(#clip-strip)');
   rows.forEach((d) => g.append('rect').attr('x', x(d.a)).attr('y', 0).attr('width', Math.max(1, x(d.b) - x(d.a)) + 0.6).attr('height', h).attr('fill', c(d.toffolis)));
   svg.append('rect').attr('x', 0.5).attr('y', 0.5).attr('width', w - 1).attr('height', h - 1).attr('rx', 10).attr('fill', 'none').attr('stroke', C.sand);
-  if (!reduced) clip.transition().duration(1400).ease(d3.easeCubicOut).attr('width', w);
+  if (wipe) clip.transition().duration(1400).ease(d3.easeCubicOut).attr('width', w);
   marks.forEach((m) => {
     const a = x(m.a), b = x(m.b), y = h + 8;
     svg.append('path').attr('d', `M${a},${y - 4}V${y}H${b}V${y - 4}`).attr('fill', 'none').attr('stroke', C.salt).attr('stroke-width', 1.5);
@@ -64,7 +65,8 @@ dash.draw('track', ['scoreboard', 'overall'], (el) => {
   svg.append('line').attr('x1', x(o.goal)).attr('x2', x(o.goal)).attr('y1', 6).attr('y2', h - 6).attr('stroke', C.salt).attr('stroke-dasharray', '2 4');
   svg.append('text').attr('class', 'w').attr('x', x(o.goal) + 8).attr('y', 14).text(`Goal ${o.goal.toFixed(1)}`);
   const ours = items.find((d) => d.kind === 'ours'), past = items.find((d) => d.kind === 'history');
-  if (past) svg.append('rect').attr('x', past.x).attr('y', line - 3).attr('width', ours.x - past.x).attr('height', 6).attr('rx', 3).attr('fill', C.sun);
+  if (past) svg.append('rect').attr('x', past.x).attr('y', line - 3).attr('width', ours.x - past.x).attr('height', 6).attr('rx', 3).attr('fill', C.sun)
+    .attr('data-m', 'trail').attr('data-from', past.score).attr('data-to', ours.score);
   items.forEach((d) => {
     if (d.kind !== 'ours') {
       const ly = line + 30 + d.lvl * 20;
@@ -75,12 +77,13 @@ dash.draw('track', ['scoreboard', 'overall'], (el) => {
   items.forEach((d) => {
     const isOurs = d.kind === 'ours', isPast = d.kind === 'history';
     svg.append('circle').attr('cx', d.x).attr('cy', line).attr('r', isOurs ? 9 : 6)
-      .attr('fill', isOurs ? C.sun : C.bg).attr('stroke', isPast ? C.sun : C.salt).attr('stroke-width', isOurs ? 2.5 : 1.5);
+      .attr('fill', isOurs ? C.sun : C.bg).attr('stroke', isPast ? C.sun : C.salt).attr('stroke-width', isOurs ? 2.5 : 1.5)
+      .attr('data-m', isOurs ? 'ours' : null).attr('data-dx', isOurs && past ? past.x - ours.x : null);
     svg.append('circle').attr('cx', d.x).attr('cy', line).attr('r', 16).attr('fill', 'transparent')
       .on('mousemove', (ev) => tip.show(ev, `${d.build}: ${d.score.toFixed(5)}`, `${signed(d.score - o.goal, 3)} against the goal`))
       .on('mouseleave', () => tip.hide());
   });
-  svg.append('text').attr('class', 'w').attr('x', Math.max(0, ours.x - 6)).attr('y', line + 30 + ends.length * 20).style('font-weight', 500)
+  svg.append('text').attr('class', 'w').attr('data-m', 'after').attr('x', Math.max(0, ours.x - 6)).attr('y', line + 30 + ends.length * 20).style('font-weight', 500)
     .text(`OpenSalt ${ours.score.toFixed(3)}`);
 });
 
@@ -280,11 +283,12 @@ function densityStrip(el, rows, marks, o) {
   const legend = w >= 520, H = h + (legend ? 70 : 52);
   const svg = svgIn(el, w, H, o.label);
   const tip = tipFor(el);
-  const clip = svg.append('defs').append('clipPath').attr('id', o.id).append('rect').attr('width', reduced ? w : 0).attr('height', h + 1);
+  const wipe = !reduced && !el.dataset.played; el.dataset.played = '1';
+  const clip = svg.append('defs').append('clipPath').attr('id', o.id).append('rect').attr('width', wipe ? 0 : w).attr('height', h + 1);
   const g = svg.append('g').attr('clip-path', `url(#${o.id})`);
   rows.forEach((d) => g.append('rect').attr('x', x(d.a)).attr('y', 0).attr('width', Math.max(1, x(d.b) - x(d.a)) + 0.6).attr('height', h).attr('fill', c(d.toffolis)));
   svg.append('rect').attr('x', 0.5).attr('y', 0.5).attr('width', w - 1).attr('height', h - 1).attr('rx', 10).attr('fill', 'none').attr('stroke', C.sand);
-  if (!reduced) clip.transition().duration(1400).ease(d3.easeCubicOut).attr('width', w);
+  if (wipe) clip.transition().duration(1400).ease(d3.easeCubicOut).attr('width', w);
   marks.forEach((m) => {
     const a = x(Math.max(lo, m.a)) + 1, b = x(Math.min(hi, m.b)) - 1, y = h + 8;
     svg.append('path').attr('d', `M${a},${y - 4}V${y}H${b}V${y - 4}`).attr('fill', 'none').attr('stroke', C.salt).attr('stroke-width', 1.5);
@@ -319,9 +323,11 @@ dash.draw('ratios', ['tasks', 'task_scores'], (el) => {
   rows.forEach((d, i) => {
     const y = top + i * rowH + rowH / 2, cx = x(d.ratio), right = d.ratio >= score, t = tasks.find((k) => k.task === d.task);
     svg.append('text').attr('class', 'w').attr('x', 0).attr('y', y).attr('dy', '0.35em').text(TASK_LABEL[d.task]);
-    svg.append('line').attr('x1', x(score)).attr('x2', cx).attr('y1', y).attr('y2', y).attr('stroke', TASK_SHADE[d.task]).attr('stroke-width', 2);
-    svg.append('circle').attr('cx', cx).attr('cy', y).attr('r', 7).attr('fill', TASK_SHADE[d.task]).attr('stroke', C.bg).attr('stroke-width', 2);
-    svg.append('text').attr('class', 'w').attr('x', right ? cx + 14 : cx - 14).attr('y', y).attr('dy', '0.35em').attr('text-anchor', right ? 'start' : 'end').text(`${d.ratio.toFixed(2)}×`);
+    svg.append('line').attr('x1', x(score)).attr('x2', cx).attr('y1', y).attr('y2', y).attr('stroke', TASK_SHADE[d.task]).attr('stroke-width', 2)
+      .attr('data-m', 'stem').attr('data-origin', right ? 'left' : 'right');
+    svg.append('circle').attr('cx', cx).attr('cy', y).attr('r', 7).attr('fill', TASK_SHADE[d.task]).attr('stroke', C.bg).attr('stroke-width', 2)
+      .attr('data-m', 'dot').attr('data-dx', x(score) - cx);
+    svg.append('text').attr('class', 'w').attr('data-m', 'after').attr('x', right ? cx + 14 : cx - 14).attr('y', y).attr('dy', '0.35em').attr('text-anchor', right ? 'start' : 'end').text(`${d.ratio.toFixed(2)}×`);
     svg.append('rect').attr('x', 0).attr('y', y - rowH / 2).attr('width', w).attr('height', rowH).attr('fill', 'transparent')
       .on('mousemove', (ev) => tip.show(ev, `${TASK_LABEL[d.task]}: ${d.ratio.toFixed(3)}× cheaper than its reference`,
         `our cost ${costFmt(d.task, t.our_cost)}`, `reference ${costFmt(d.task, t.reference_cost)}`, `${(d.ratio / score).toFixed(2)} times the score`))
@@ -394,8 +400,8 @@ dash.draw('leads', ['mechanisms'], (el) => {
     const t = svg.append('text').attr('class', 'w').attr('x', 0).attr('y', y + 15);
     t.append('tspan').text(fitText(svg, d.mechanism, w - tw - 8));
     t.append('tspan').style('fill', C.mute).text(task);
-    svg.append('rect').attr('x', 0).attr('y', y + 25).attr('width', Math.max(2, x(v))).attr('height', bar).attr('rx', 4).attr('fill', C.coral);
-    svg.append('text').attr('x', Math.max(2, x(v)) + 8).attr('y', y + 25 + bar / 2).attr('dy', '0.35em').text(v ? `${v.toFixed(3)} pts` : 'a checking tool, no points of its own');
+    svg.append('rect').attr('x', 0).attr('y', y + 25).attr('width', Math.max(2, x(v))).attr('height', bar).attr('rx', 4).attr('fill', C.coral).attr('data-m', 'bar');
+    svg.append('text').attr('data-m', 'after').attr('x', Math.max(2, x(v)) + 8).attr('y', y + 25 + bar / 2).attr('dy', '0.35em').text(v ? `${v.toFixed(3)} pts` : 'a checking tool, no points of its own');
     svg.append('rect').attr('x', 0).attr('y', y).attr('width', w).attr('height', rowH).attr('fill', 'transparent')
       .on('mousemove', (ev) => tip.show(ev, d.mechanism, `${TASK_LABEL[d.task]}, up to ${v.toFixed(3)} points`, d.note)).on('mouseleave', () => tip.hide());
   });

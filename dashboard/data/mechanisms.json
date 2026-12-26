@@ -449,6 +449,24 @@
    "status": "killed",
    "where": "public notebook on the 33.96825 archive, 26 Dec",
    "note": "2.56 million CX removed, but the new bytes drew 4 failed shots; linear ops are free, so it only rerolls the draw"
+  },
+  {
+   "id": "c15",
+   "mechanism": "Refit H2_I alone at fixed words (tie-break)",
+   "task": "dfthcsos",
+   "max_points": 0.0,
+   "status": "done",
+   "where": "stage_chem_h2i, 26 Dec",
+   "note": "λ_eff 46.86209259951303 to 46.86209259951297; official verifier 243,730,212.23099297 (was .23099327). Too small to show at 5 decimals; it only breaks the tie with teams shipping the same files"
+  },
+  {
+   "id": "c16",
+   "mechanism": "Chemistry C = 44, one column fewer",
+   "task": "dfthcsos",
+   "max_points": 0.07,
+   "status": "killed",
+   "where": "RESEARCH_LOG.md 26 Dec",
+   "note": "Saves 81 T, but with the current angle words error_2 stays above 20 mHa (best 21.3); new words would need new loaders"
   }
  ],
  "meta": [
