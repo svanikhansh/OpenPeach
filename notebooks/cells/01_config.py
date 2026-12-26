@@ -201,6 +201,7 @@ STAGES = {   # minutes = budget; measured locally on 10 cores: chem ~1 min, invs
     'chem_optimize':     dict(on=True, minutes=15),   # Stage 2a: cheaper same-word loaders, peephole, brot/J probes
     'chem_weight_refit': dict(on=True, minutes=10),   # Stage 2b: orecord's fixed-word W/H2_I refit
     'chem_compile':      dict(on=True, minutes=5),    # Stage 2c: OpenSalt chem_compiler, cheapest exact loader per slot
+    'chem_h2i_refit':    dict(on=True, minutes=3),    # Stage 2d: H2_I-only SLSQP refit, lambda_eff -6.4e-14 (tie-break)
     'invsqrt_parity':    dict(on=True, minutes=3),    # Stage 3a: V30 carry reuse (kozykappa V36 + Atakan V6), -0.375 T
     'invsqrt_optimize':  dict(on=True, minutes=30),   # Stage 3: peephole/MBU, qubit merge, rotation LP + drops
     'invsqrt_carry':     dict(on=True, minutes=15),   # Stage 3b: region / T-group phase resynthesis (0 found on 19ac00a3)
@@ -216,6 +217,7 @@ GPU_STAGES_ON_CPU = False       # the GPU stages are research reports; without C
 # dqi_optimize (it edits Tony Li's generator build, which FAST skips, never the winning dqi file) and the GPU stages
 # (research reports, never a submission file).
 FAST_STAGE_MINUTES = {'chem_selector': 3, 'chem_optimize': 4, 'chem_weight_refit': 3, 'chem_compile': 2,
+                      'chem_h2i_refit': 3,
                       'invsqrt_parity': 3, 'invsqrt_optimize': 6, 'invsqrt_carry': 3}
 if FAST:
     for _name, _cfg in STAGES.items():

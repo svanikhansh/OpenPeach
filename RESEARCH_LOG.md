@@ -811,3 +811,22 @@ gadcheck.c, copycheck.c, silent.c, fit.py) in the session scratchpad; kmx export
   100 zero tests alone plus a correction that must be paid coherently on every shot, against a break-even of
   ~840 T/shot. **Killed** as a cheap private-board lever; only a decoder redesign (no division by transformed values)
   would remove it.
+
+## Dec 26 (evening): public-upgrade search on the 33.96825 set (invsqrt 6e067667, chemistry df0d5862 rebuild)
+
+Context: 166 teams tie at 33.96825 with identical files (ties ranked by the unrounded score, then time). The 9 teams at
+33.96911 are +0.125 invsqrt Toffoli-equivalents (or 1 chemistry T) above; 33.97172 is +0.5. Scratch: `tfold/`, `c44/`,
+`rotlp/` in the session scratchpad.
+* invsqrt T gates (5.5/shot = 3 unconditional + 5 under b667 at rate 1/2): no T acts on the same function as any
+  rotation or another T on all 3,133,452 x (`zfull.py`, two seeds). Lines 233/33114 looked complementary on 50,000
+  random x but differ on 55 small x (1-7, 16-28, ...), so they cannot merge. The three b667 gadgets are
+  T(a)T(b)S(c)·CCX·S†(c) = T(a xor b) + CCZ(a,b,c) with c nonzero on ~50% of x: genuine.
+* Firing census (`fire.py`, all x): 0 never-firing Toffolis; the rarest are the x in {1,2,3} patch (4 CCX + T before
+  the rotations, 3 CCX recompute after); no qubit is idle across the rotation window (12418-13340), so the flags
+  cannot stay alive.
+* Rotation LP re-solved on 6e067667: margin 44,650,115 -> 44,650,116 units. Optimal.
+* Chemistry: C = 44 at fixed words has error_2 floor > 20 mHa (21.3 after 600 its; doc says 20.55); C = 45 floor is
+  19.62 mHa. lambda_eff does not depend on lowercase w at all: every (r,c) has sign(w) opposite to sign(H2_I), so
+  sum|w| + |H2_I| = |W_native| (goodpjw2008's one-norm kink). H2_I moves of 1e-9 flip error_1 by +2.5e-4 (eigenvector
+  assignment knife edge). SLSQP on H2_I finds lambda_eff 46.86209259951303 -> ...297 (-6.4e-14), official verifier
+  PASS 243,730,212.23099297 (was .23099327): final score +2 ulps (1.4e-14). File `chem_tb/` in the scratchpad.

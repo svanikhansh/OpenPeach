@@ -67,6 +67,8 @@ def test_driver_cells_dry_run(tmp_path, monkeypatch):
             return dict(changed=True, before={'T': 12872}, after={'T': 12862}, log=[])
         if command == 'chem_refine':
             return dict(changed=False, log=[])
+        if command == 'chem_h2i_refit':
+            return dict(changed=False, lambda_before=46.86, log=[])
         if command == 'verify_chem':
             cost = 244.1e6 if np.load(Path(a['dir']) / 'submission.npz')['W'].sum() else 244.3e6
             return dict(status='PASS', score=cost, lambda_eff=46.86, num_qubits=405, toffoli_count=12862.0)
@@ -105,7 +107,7 @@ def test_driver_cells_dry_run(tmp_path, monkeypatch):
     summary = json.loads((g['REPORTS'] / 'summary.json').read_text())
     kept = {r['stage']: r['kept'] for r in summary['stages']}
     assert kept == {'chem_selector': False, 'invsqrt_parity': False, 'invsqrt_optimize': True, 'invsqrt_carry': False, 'dqi_optimize': False, 'chem_optimize': True,
-                    'chem_weight_refit': False, 'chem_compile': False, 'gpu_chem_fit': False,
+                    'chem_weight_refit': False, 'chem_compile': False, 'chem_h2i_refit': False, 'gpu_chem_fit': False,
                     'gpu_dqi_failsim': False}
     assert (g['WORK'] / 'submission.zip').exists()
 
@@ -283,7 +285,7 @@ def test_fast_mode_runs_the_file_optimizers_on_short_budgets(tmp_path, monkeypat
         if command == 'verify_dqi':   # dearer than the confirmed file even with 0 failures: extra salts skipped
             return dict(status='PASS', score=3.04e11 if top_public else 3.1e11, num_qubits=900, toffoli_count=3.2e5, value_errors=0,
                         phase_errors=0, repetition_factor=1.1913)
-        if command in ('chem_optimize', 'chem_refine', 'invsqrt_optimize', 'invsqrt_carry'):
+        if command in ('chem_optimize', 'chem_refine', 'chem_h2i_refit', 'invsqrt_optimize', 'invsqrt_carry'):
             return dict(changed=False, log=[], before={}, after={})
         raise AssertionError(f'unexpected {command}')
 

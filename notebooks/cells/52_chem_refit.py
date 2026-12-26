@@ -73,3 +73,15 @@ def propose_compile(budget_s):
     return dict(target=str(out), info=f"loaders {chosen}")
 
 CHEM_WIN = guarded('chem_compile', 'dfthcsos', CHEM_WIN, propose_compile, verify_chem_dir)
+
+def propose_h2i(budget_s):
+    """OpenSalt H2_I-only refit at fixed words and fixed lowercase w (stage_chem_h2i): lambda_eff depends only on
+    H2_I in the public tables, and the step is kept only on a strict official lambda_eff drop with every gate passing.
+    On the 33.96825 set: 46.86209259951303 -> ...297, which only breaks the tie with teams shipping the same files."""
+    out = BUILD / 'chem_h2i'
+    r = lib('chem_h2i_refit', dir=CHEM_WIN['target'], out=str(out))
+    save_json('chem_h2i_refit.json', r)
+    print('    chem_h2i_refit:', {k: r.get(k) for k in ('changed', 'lambda_before', 'lambda_after', 'gain', 'reason')})
+    return dict(target=str(out), info=f"lambda_eff {r['lambda_before']!r} -> {r['lambda_after']!r}") if r.get('changed') else None
+
+CHEM_WIN = guarded('chem_h2i_refit', 'dfthcsos', CHEM_WIN, propose_h2i, verify_chem_dir)
