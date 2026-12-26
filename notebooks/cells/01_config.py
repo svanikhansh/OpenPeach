@@ -37,11 +37,35 @@ LB_CONFIRMED = {'dqi': {'a245d193675198e073675895a0bff2b2877d027625ad53ed8438a9f
                         'Lavrentev e00da566 reroll variant 1 in our Version 11 (LB 33.95316 = 0 failed shots on the board)',
                         'f05f4d5712275940c3d210d0dff3dfe93e18373d0a529f101f973cc1debdf1bd':
                         'Atakan Aldemir V5 decoder: six-direction cache + x^64 coordinate change (LB 33.95328 in 29 '
-                        'teams on 25 Dec = 0 failed shots on the board)'}}
+                        'teams on 25 Dec = 0 failed shots on the board)',
+                        '316ce3d9772dc7c6c447dbaaf5d1ccc6dd9580fa95885c532c5d8c99008bf1f0':
+                        'Mingkang Yan beam relayout of V5 (LB 33.95330, 26 Dec = 0 failed shots on the board)',
+                        '9cb613b3e8588325d96ea94edcb82cc1bf19cd92b796fd5b8159587744954544':
+                        'Mingkang Yan word-placement relayout of V5 (LB 33.95324 = 0 failed shots)',
+                        'dddc399c9f4fa2058d2434097573999e372b9f710b9ad35517dfc3d1b948c4b7':
+                        'Mingkang Yan bit-placement relayout of V5 (LB 33.95326 = 0 failed shots)'}}
+# The board score of a confirmed file ranks it: two clean draws of the same decoder differ by ~1 Toffoli per shot
+# (the shots differ), which the default-salt run cannot see. sha256 -> (LB score, invsqrt cost, chemistry cost) of
+# the set it was scored in; the board dqi cost is backed out of those (dqi_board_cost in the runner). LB scores are
+# rounded to 5 decimals: +-0.14 Toffolis per shot.
+LB_BOARD = {'dqi': {
+    'd2f29d7d66344963ff00af2627d5e717fb2d56a293e95cd58d2cbf5309f93d0f': (33.95316, 58597.438634510036, 243995920.054),
+    'f05f4d5712275940c3d210d0dff3dfe93e18373d0a529f101f973cc1debdf1bd': (33.95328, 58597.438634510036, 243995920.2960325),
+    '316ce3d9772dc7c6c447dbaaf5d1ccc6dd9580fa95885c532c5d8c99008bf1f0': (33.95330, 58597.438634510036, 243995920.2960325),
+    '9cb613b3e8588325d96ea94edcb82cc1bf19cd92b796fd5b8159587744954544': (33.95324, 58597.438634510036, 243995920.2960325),
+    'dddc399c9f4fa2058d2434097573999e372b9f710b9ad35517dfc3d1b948c4b7': (33.95326, 58597.438634510036, 243995920.2960325),
+}}
 # dqi files whose public board draw we have seen, with failed shots: sha256 -> (failed shots, note). Such a file is
 # costed at that draw (its 0-failure cost x R(k) / R(0)), so a cheaper decoder cannot win on its default-salt run alone.
 LB_OBSERVED = {'dqi': {'e00da566299216a372e6b42a43ab6b503a93b694082234d1f8cdf17cd3baa60b':
-                       (2, 'Lavrentev V23 dqi in our Version 10 (zip 6f2707c0): LB 33.85737 = 2 failed shots')}}
+                       (2, 'Lavrentev V23 dqi in our Version 10 (zip 6f2707c0): LB 33.85737 = 2 failed shots'),
+                       '963dfdbce51f81ea2628612692031711bd75b63114281d91e4094f882280a7bd':
+                       (2, 'Mingkang Yan beam + SWAP relayout of V5: LB 33.85769 = 2 failed shots')}}
+# Mingkang Yan's relayouts of the V5 decoder (stage_dqi_relayout): only CX/SWAP ops and the input placement change, so
+# the cost at a draw is V5's, but the bytes, and so the board draw, are new. When V5's dqi (f05f4d57) is attached the
+# notebook rebuilds this layout (byte-checked against his file) and lets it compete. '' turns it off.
+DQI_RELAYOUT = os.environ.get('VQCC_DQI_RELAYOUT', 'beam')
+V5_DQI_SHA = 'f05f4d5712275940c3d210d0dff3dfe93e18373d0a529f101f973cc1debdf1bd'
 
 # ---- FAST mode (the default): a run of ~10-20 minutes instead of hours ------------------------------------------
 # A file whose full official run is public (every shot, default salt, the same verifier SHA-256) is not re-run: its
@@ -59,6 +83,10 @@ TRUSTED_VERIFIER_SHA = {
     'dqi': ('dqi/verify_submission_dqi.py', 'f14274bc0943fb9769ddb01131be6063191a15009fe1caf1d4bdd9fd25194e65'),
 }
 TRUSTED = {   # sha256 -> the published full official result
+    '6e0676676da03e4dd5aa00085e496712939177bc9697b1f2d52e1d374e8bb47b': dict(
+        task='invsqrt', score=58583.97265012504, num_qubits=36, toffoli_count=1388.281562240502,
+        verified_shots=200540928, note='V30 + carry reuse (kozykappa V36, Atakan Aldemir V6; KMB by Kaliden Aiarys), '
+        'rebuilt by stage_invsqrt_parity; OpenSalt full run Dec 26, worst tolerance 0.998744 at x=957 (verifier ddef520d)'),
     '064a11bfb481ac0cfb3edc58b718b83d3b5194c1b5b1aaff5d2207570f2d6beb': dict(
         task='invsqrt', score=58597.438634510036, num_qubits=36, toffoli_count=1388.655630994188,
         verified_shots=200540928, note='lijiancheng123 V30 inverse; full run in Atakan Aldemir V12 (verifier ddef520d)'),
@@ -82,6 +110,11 @@ TRUSTED = {   # sha256 -> the published full official result
         value_errors=0, phase_errors=0,
         note='Atakan Aldemir V5 decoder; full runs in its notebook output (dqi-full.json, 0 failures under both of its '
              'salts) and in our local check; LB 33.95328'),
+    '316ce3d9772dc7c6c447dbaaf5d1ccc6dd9580fa95885c532c5d8c99008bf1f0': dict(
+        task='dqi', score=304329472997.2246, num_qubits=900, toffoli_count=315393.15696289064, verified_shots=102400,
+        value_errors=0, phase_errors=0,
+        note='Mingkang Yan beam relayout of the V5 decoder, rebuilt here byte-identical; our full local check (num_ops '
+             '165,404,375 as in his notebook); LB 33.95330'),
 }
 # Preferred dqi: when a passing candidate has this SHA-256 it is chosen over the lottery guard. Off by default.
 # Dec 25: Version 10 preferred Vladislav Lavrentev's V23 decoder e00da566 (0.057% cheaper than f49a1192 at 0 failures)
@@ -148,7 +181,8 @@ TOP_PUBLIC = dict(
 # routing and a six-direction cache, then the x^64 coordinate change; its invsqrt is V30 and its chemistry is the V2
 # set (243,995,920.296; goodpjw2008's refit, 243,995,920.054, stays cheaper). On Kaggle, attach Version 5 (or the
 # latest) of atakanaldemir/qcc-phase-checks-and-shorter-xor-networks so the dqi above is found.
-BEST_PUBLIC = dict(name='Atakan Aldemir phase-checks V5 (dqi f05f4d57)', lb=33.95328)
+# Dec 26: Mingkang Yan's beam relayout of that dqi (316ce3d9) drew 33.95330; the notebook rebuilds it from V5's dqi.
+BEST_PUBLIC = dict(name='Kaliden Aiarys, carry reuse + Kirill Tymchishin four-selector loaders on the beam dqi', lb=33.96825)
 # Vladislav Lavrentev, "33.94229 | 15 Loaders · 6 Fewer Toffolis" V23: holds the DQI_PREFER decoder (attach its output).
 LAVRENTEV_ROOT = INPUT / 'notebooks' / 'lightningv08' / '33-94229-15-loaders-6-fewer-toffolis'
 EXTRA_CANDIDATE_ROOTS = [OPENSALT_INPUTS, *TOP_PUBLIC['roots'], LAVRENTEV_ROOT, 'auto']
@@ -163,9 +197,11 @@ CHEM_PARALLEL = WORKERS         # chemistry verifier runs in parallel (one core 
 # drops; otherwise the current winner stays. A stage is skipped when its budget would eat the reserve for the final
 # full-shot verification.
 STAGES = {   # minutes = budget; measured locally on 10 cores: chem ~1 min, invsqrt ~1-2 min, dqi ~2.5 min (x2-3 on Kaggle)
+    'chem_selector':     dict(on=True, minutes=3),    # Stage 2-: Kirill Tymchishin four-selector loaders, -14 T
     'chem_optimize':     dict(on=True, minutes=15),   # Stage 2a: cheaper same-word loaders, peephole, brot/J probes
     'chem_weight_refit': dict(on=True, minutes=10),   # Stage 2b: orecord's fixed-word W/H2_I refit
     'chem_compile':      dict(on=True, minutes=5),    # Stage 2c: OpenSalt chem_compiler, cheapest exact loader per slot
+    'invsqrt_parity':    dict(on=True, minutes=3),    # Stage 3a: V30 carry reuse (kozykappa V36 + Atakan V6), -0.375 T
     'invsqrt_optimize':  dict(on=True, minutes=30),   # Stage 3: peephole/MBU, qubit merge, rotation LP + drops
     'invsqrt_carry':     dict(on=True, minutes=15),   # Stage 3b: region / T-group phase resynthesis (0 found on 19ac00a3)
     'dqi_optimize':      dict(on=True, minutes=30),   # Stage 4: width, reverse-pass MBU, GF product census
@@ -179,8 +215,8 @@ GPU_STAGES_ON_CPU = False       # the GPU stages are research reports; without C
 # the guard keeps a candidate only if the official verifier passes with a strictly lower cost). Off in FAST:
 # dqi_optimize (it edits Tony Li's generator build, which FAST skips, never the winning dqi file) and the GPU stages
 # (research reports, never a submission file).
-FAST_STAGE_MINUTES = {'chem_optimize': 4, 'chem_weight_refit': 3, 'chem_compile': 2,
-                      'invsqrt_optimize': 6, 'invsqrt_carry': 3}
+FAST_STAGE_MINUTES = {'chem_selector': 3, 'chem_optimize': 4, 'chem_weight_refit': 3, 'chem_compile': 2,
+                      'invsqrt_parity': 3, 'invsqrt_optimize': 6, 'invsqrt_carry': 3}
 if FAST:
     for _name, _cfg in STAGES.items():
         _cfg['on'] = _cfg['on'] and _name in FAST_STAGE_MINUTES
@@ -189,6 +225,8 @@ if FAST:
 CHECKPOINTS = Path(os.environ.get('VQCC_CHECKPOINTS', WORK / 'checkpoints'))   # long GPU jobs resume from here
 os.environ['VQCC_CHECKPOINTS'] = str(CHECKPOINTS)
 CHEM_REFIT_ROUNDS = 150
+# Stage 3a input: lijiancheng123's V30 inverse. stage_invsqrt_parity rebuilds Kaliden Aiarys' 6e067667 from it.
+INV_PARITY_SOURCE_SHA = '064a11bfb481ac0cfb3edc58b718b83d3b5194c1b5b1aaff5d2207570f2d6beb'
 
 # ---- Time limit ------------------------------------------------------------------------------------------------
 KAGGLE_LIMIT_MIN = 12 * 60      # Kaggle session limit

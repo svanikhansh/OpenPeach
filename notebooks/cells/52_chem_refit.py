@@ -13,6 +13,19 @@ assert r0['status'] == 'PASS', r0
 CHEM_WIN = dict(name=best['name'], target=str(CHEM_DIR0), cost=float(r0['score']), result=r0, source=best['source'])
 verify_chem_dir = lambda d: lib('verify_chem', quiet=True, dir=str(d), salt=SALT)
 
+def propose_chem_selector(budget_s):
+    """Kirill Tymchishin's four-selector loader rebuild (V27): only when the winner carries the pinned V5 loaders.
+    Same words, same factor file; 3,217 -> 3,210 CCX per pass (12,856 -> 12,842 Toffolis)."""
+    if not chem_selector_applies(CHEM_WIN['target']):
+        return None
+    out = BUILD / 'chem_selector'
+    r = lib('chem_selector', dir=CHEM_WIN['target'], out=str(out))
+    save_json('chem_selector.json', r)
+    print('    chem_selector:', {k: r.get(k) for k in ('match', 'ccx_before', 'ccx', 'ops_before', 'ops', 'seconds')})
+    return dict(target=str(out), info=f"loaders CCX {r['ccx_before']} -> {r['ccx']} per pass, pins {r['match']}")
+
+CHEM_WIN = guarded('chem_selector', 'dfthcsos', CHEM_WIN, propose_chem_selector, verify_chem_dir)
+
 def propose_chem(budget_s):
     out = BUILD / 'chem_optimized'
     shutil.rmtree(out, ignore_errors=True)

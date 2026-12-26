@@ -34,12 +34,19 @@
    "score": 33.95316,
    "kind": "board",
    "note": "The same decoder with new bytes, so a new draw: 0 failed shots. Our best score."
+  },
+  {
+   "date": "2026-12-26",
+   "label": "Carry reuse and four-selector loaders",
+   "score": 33.96825,
+   "kind": "projected",
+   "note": "Notebook rebuilt with Mingkang Yan's beam decoder, the carry reuse on the V30 inverse (-0.375 Toffolis per shot) and Kirill Tymchishin's loaders (12,856 to 12,842 Toffolis), each byte for byte. Same files as the top public; not yet run on Kaggle."
   }
  ],
  "meta": [
   {
    "label": "Source",
-   "value": "RESEARCH_LOG.md sessions 1-5 and 25 Dec; public leaderboard for notebook Versions 10 and 11"
+   "value": "RESEARCH_LOG.md sessions 1-5 and 25 Dec; public leaderboard for notebook Versions 10 and 11; 26 Dec projection from the official verifier costs"
   }
  ]
 }

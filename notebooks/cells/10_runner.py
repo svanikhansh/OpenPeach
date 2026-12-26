@@ -123,10 +123,20 @@ DQI_R = [DQI_R0, 1.1967314991687559, 1.2013880602795501, 1.2055843238398525, 1.2
 def dqi_failures(r):
     return (r.get('value_errors') or 0) + (r.get('phase_errors') or 0)
 
+def dqi_board_cost(path):
+    """The dqi cost a confirmed file drew on the public board, backed out of its LB score (LB_BOARD), or None."""
+    b = LB_BOARD.get('dqi', {}).get(sha(path))
+    if not b:
+        return None
+    lb, inv, chem = b
+    ref = REFERENCE_COSTS
+    return ref['dqi'] * (ref['invsqrt'] / inv) * (ref['dfthcsos'] / chem) / lb ** 3
+
 def dqi_expected(path, r0, bar=None):
     """Expected leaderboard cost of a dqi file, from its default-salt result r0. Returns (cost, note).
 
-    A file in LB_CONFIRMED keeps its public leaderboard draw: its default cost stands. A file in LB_OBSERVED is costed
+    A file in LB_CONFIRMED keeps its public leaderboard draw: its board cost (LB_BOARD) or else its default cost
+    stands. A file in LB_OBSERVED is costed
     at its known board draw (k failed shots: the 0-failure cost x DQI_R[k] / DQI_R0). Any other file gets the mean
     over SALT + DQI_EXTRA_SALTS (a failing salt makes it inf). The extra checks are skipped when even a 0-failure draw
     of the file could not beat `bar`, or when time is short; the note says which."""
@@ -135,6 +145,9 @@ def dqi_expected(path, r0, bar=None):
     cost0 = float(r0['score'])
     known = LB_CONFIRMED.get('dqi', {}).get(sha(path))
     if known:
+        board = dqi_board_cost(path)
+        if board:
+            return board, f'leaderboard-confirmed, board cost from its LB score ({known})'
         return cost0, f'leaderboard-confirmed ({known})'
     floor = cost0 * DQI_R0 / float(r0.get('repetition_factor') or DQI_R0)   # its cost if no shot had failed
     seen = LB_OBSERVED.get('dqi', {}).get(sha(path))
@@ -255,6 +268,13 @@ def extra_files(task):
                 sub = p.parent.name if p.parent != root else ''
                 out.append((f'extra_{root.name}_{sub}_{p.stem}'[:52] + f'_{digest[:6]}', p, kind))
     return out
+
+CHEM_SELECTOR_INPUT_K0 = '5a6210db9527c43f84db9a6b97270b133f30080a14f3ea60f35cf9eafb4f8782'   # V5 angle_k_0.kmb
+
+def chem_selector_applies(d):
+    """Cheap pre-check for stage chem_selector (the module checks all 15 pins): the V5 loader 0 is present."""
+    p = Path(d) / 'angle_k_0.kmb'
+    return p.is_file() and sha(p) == CHEM_SELECTOR_INPUT_K0
 
 def extra_chem_dirs():
     out, seen = [], set()

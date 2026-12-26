@@ -21,8 +21,18 @@
    "kind": "leader"
   },
   {
-   "build": "Top public, Atakan Aldemir V5",
+   "build": "Atakan Aldemir V5",
    "score": 33.95328,
+   "kind": "public"
+  },
+  {
+   "build": "Mingkang Yan, beam relayout of V5",
+   "score": 33.9533,
+   "kind": "public"
+  },
+  {
+   "build": "Top public, Kaliden Aiarys",
+   "score": 33.96825,
    "kind": "public"
   },
   {
@@ -60,6 +70,10 @@
   {
    "label": "Source",
    "value": "our 24 Dec Kaggle run log (33.94226, older dqi) and the public leaderboard for notebook Version 11, 25 Dec (33.95316: dqi e00da566 reroll variant 1, 0 failed shots)"
+  },
+  {
+   "label": "Source",
+   "value": "Kaggle public notebooks, 26 Dec: Mingkang Yan \"Fewer gates, same failed shot\" (LB 33.95330, dqi 316ce3d9); Kaliden Aiarys \"Phase Blocks, 5-Word QROM and Carry Reuse\" and its chemistry refit, both 33.96825 (carry reuse on the V30 inverse + Kirill Tymchishin's four-selector loaders, same dqi)"
   }
  ]
 }

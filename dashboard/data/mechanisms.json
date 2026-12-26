@@ -416,12 +416,39 @@
   },
   {
    "id": "c11",
-   "mechanism": "Ship Atakan Aldemir V5's dqi (a clean board draw)",
+   "mechanism": "Ship Atakan Aldemir V5's dqi, beam-relaid by Mingkang Yan",
    "task": "dqi",
-   "max_points": 0.00012,
-   "status": "open",
-   "where": "his V5 notebook output; our local official check, 25 Dec",
-   "note": "f05f4d57: 315,395.5 Toffolis per shot, 0 failures; LB 33.95328 in 29 teams. Wired into the notebook; needs his V5 output attached"
+   "max_points": 2e-05,
+   "status": "done",
+   "where": "stage_dqi_relayout, 26 Dec",
+   "note": "316ce3d9: same Toffolis as V5, 192,591 fewer linear ops, new board draw with 0 failures; LB 33.95330"
+  },
+  {
+   "id": "c12",
+   "mechanism": "Carry reuse on the V30 inverse (kozykappa V36 + Atakan Aldemir V6)",
+   "task": "invsqrt",
+   "max_points": 0.0026,
+   "status": "done",
+   "where": "stage_invsqrt_parity, 26 Dec",
+   "note": "1,388.656 to 1,388.281 Toffolis per shot; full official check PASS at 58,583.97"
+  },
+  {
+   "id": "c13",
+   "mechanism": "Four-selector chemistry loaders (Kirill Tymchishin)",
+   "task": "dfthcsos",
+   "max_points": 0.0123,
+   "status": "done",
+   "where": "stage_chem_selector, 26 Dec",
+   "note": "7 loaders lose one CCX each way: 12,856 to 12,842 Toffolis; official verifier 243,730,212.23"
+  },
+  {
+   "id": "c14",
+   "mechanism": "Share repeated XORs in the dqi decoder",
+   "task": "dqi",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "public notebook on the 33.96825 archive, 26 Dec",
+   "note": "2.56 million CX removed, but the new bytes drew 4 failed shots; linear ops are free, so it only rerolls the draw"
   }
  ],
  "meta": [
@@ -440,6 +467,10 @@
   {
    "label": "Source",
    "value": "RESEARCH_LOG.md sessions 1-2 and 24-25 Dec"
+  },
+  {
+   "label": "Source",
+   "value": "RESEARCH_LOG.md 26 Dec"
   }
  ]
 }

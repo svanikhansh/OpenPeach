@@ -23,6 +23,20 @@ Third-party work is used under its original licence (Apache-2.0) and credited he
   free CNOT resynthesis of 4,094 linear blocks, wire routing, and his six-direction cache (12 products of a repeated
   multiply replaced by six cached directions, measured and paid back with conditional CZs, the 24-control zero test
   folded to free the wires), then the x^64 coordinate change of the field.
+* **Mingkang Yan**: "Fewer gates, same failed shot" (leaderboard 33.95330), whose notebook names **Syed Asad Ali** as
+  the original circuit builder and adapts Atakan Aldemir's V5. Its beam relayout of the V5 decoder (dqi 316ce3d9:
+  2,016 word swaps replaced by an input placement, the 55-XOR mask network by a 26-XOR beam-search one, 192,591 linear
+  instructions removed, every Toffoli unchanged) is rebuilt byte-for-byte by `stage_dqi_relayout.py`, a port of its
+  matrix searches, register allocator and streamed KMB rewrite.
+* **Kaliden Aiarys**: "VQCC | Phase Blocks, 5-Word QROM and Carry Reuse" (33.96825), whose notebook names **Syed Asad
+  Ali** as the original circuit builder. Its KMB form of **Kydyrbek Kozykorpesh** (kozykappa) V36's parity carry
+  reuse and of **Atakan Aldemir** V6's early carry window on lijiancheng123's V30 inverse (064a11bf -> 6e067667,
+  -0.375 expected Toffolis per shot) is rebuilt byte-for-byte by `stage_invsqrt_parity.py`, a port of its KMB
+  reader/writer, the two rewrites and kozykappa's exact expected-charge counter.
+* **Kirill Tymchishin** (kirilltym): "Quantum Circuits | Exact Gauge + 5-Word QROM" (V27), whose notebook names
+  **Syed Asad Ali** as the original circuit builder: its grouped-parity and four-selector rebuild of the 15 chemistry
+  loaders (12,856 -> 12,842 Toffolis per forward + reverse pass) is rebuilt byte-for-byte by `stage_chem_selector.py`,
+  which carries its compiler (code cells 6-18), fitted GF(2) tables and hash pins unchanged.
 * **Vladislav Lavrentev** (lightningv08): "33.94229 | 15 Loaders · 6 Fewer Toffolis" V23, the dqi decoder e00da566
   (DQI product routing, early writes, reuse before reset and rank-four caches), built on Atakan Aldemir's hybrid DQI
   and maoxin123's M15/M28 work, as its notebook credits. The matched-draw comparison with f49a1192 is from manwithacat's

@@ -19,12 +19,21 @@
    "step": "V30",
    "cost": 58597.44,
    "why": "shared products, threshold code, 11 products for 12; spends T to cut Toffolis"
+  },
+  {
+   "step": "Carry reuse",
+   "cost": 58583.97,
+   "why": "when two records agree, a saved carry skips one recomputation"
   }
  ],
  "meta": [
   {
    "label": "Source",
    "value": "RESEARCH_LOG.md session 2b cost split"
+  },
+  {
+   "label": "Source",
+   "value": "RESEARCH_LOG.md 26 Dec (full official check, 200,540,928 shots)"
   }
  ]
 }

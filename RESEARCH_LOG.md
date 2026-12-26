@@ -707,3 +707,51 @@ Scratchpad: trace/ (ftrace_live.c adds a live-qubit counter), c6/b111.py, c7/ (l
 - **Dashboard rebuilt as a six-page static site** (overview, invsqrt, dqi, chemistry, ideas, method) on shared
   assets/site.css, site.js and charts.js. The kept header, strip, hero and track keep the old markup and drawing
   code; only the top public changed, to V5 (33.95328), so the gap tile reads -0.00012 (it no longer says "Tied").
+
+### Dec 26: Mingkang Yan's beam relayout of V5 (LB 33.95330), rebuilt in the notebook
+
+- His notebook ("Fewer gates, same failed shot"; original builder Syed Asad Ali, adapted from Atakan Aldemir V5)
+  rewrites only V5's linear boundary: 2,016 three-XOR word swaps become an input placement, the 55-XOR mask network
+  becomes 26 XORs (beam search, width 1,024), the syndrome network stays 48 ops. 192,591 instructions removed, every
+  Toffoli and qubit unchanged. The verifier does not charge linear ops, so the cost at a draw is V5's; his five
+  layouts scored 33.95328 / .95324 / .95326 / .95330 / .85769 (beam + SWAP: 2 failed shots), which is the board
+  lottery, not the rewrite (he says so too). His replayed failure (batch 23, index 130) is the known 24-bit-zero bug.
+- Board Toffolis per shot backed out of the LB scores: beam 316ce3d9 315,393.22, V5 315,393.78, our V11 315,397.13.
+- Ported as src/opensalt/stage_dqi_relayout.py (cmd dqi_relayout): rebuilds 316ce3d9 byte-identical from V5's
+  f05f4d57 in ~2 s. Our official check: PASS, 0 failures, T 315,393.157 (default salt), num_ops 165,404,375.
+- Notebook: when V5's dqi is attached, the beam layout is rebuilt (DQI_RELAYOUT = 'beam'), trusted only on a byte
+  match. Confirmed files now rank by their board cost (LB_BOARD: LB score + the set's invsqrt and chemistry costs),
+  not by their default-salt run, which could not tell two clean draws apart. Expected board: 33.95330 (+1e-8 from our
+  cheaper chemistry). A visible lead needs a new draw: VQCC_DQI_REROLL_BASE=316ce3d9..., ~10% per draw.
+
+### Dec 26 (later): the two 33.96825 notebooks decomposed; carry reuse rebuilt in the notebook
+
+Both top public notebooks score 33.96825 with our own dqi (Mingkang Yan's beam 316ce3d9, byte-identical). The whole
++0.01495 over 33.95330 is two independent, single-member changes, each verified alone (exact from the reference
+costs: 33.95330 -> 33.9559 -> 33.96824):
+
+| Change | Author | Member | Effect | Points |
+|---|---|---|---|---|
+| Four-selector loaders | Kirill Tymchishin V27 ("Exact Gauge + 5-Word QROM") | 15 `angle_k_*.kmb` | 12,856 -> 12,842 Toffolis (7 loaders lose one CCX each way); lambda unchanged | +0.01234 |
+| Carry reuse on V30 | kozykappa V36 + Atakan Aldemir V6, KMB form by Kaliden Aiarys | `invsqrt.kmb` | 1,388.65625 -> 1,388.28125 expected Toffolis/shot | +0.00261 |
+
+* **Loaders.** In 7 of the 15 batches, XOR-ing the top two bits of each incoming word exposes 5 address products that
+  are the same in both directions; the main selector's 44 non-trivial rows then split into 4 groups of 11, one
+  indicator each, which frees a work wire and removes one CCX + its measurement repair. Pure GF(2) structure of the
+  fixed angle table; chemistry cost = lambda x 405 x T, so each static Toffoli is 0.00088 points.
+* **Carry reuse.** When two measurement records agree their sign corrections cancel, so a carry saved on a spare
+  wire need not be recomputed: wrapped in a parity test held in an unused classical record. Branches only on
+  measured ancilla records (measurement-based uncompute), no garbage reset. Each 1 Toffoli/shot = 0.0070 points.
+* **Built:** `stage_invsqrt_parity.py` (guarded stage 3a, V30 only) rebuilds 6e067667 byte-exact in 0.1 s;
+  official screen PASS 58,583.968; full run PASS, 200,540,928 shots, 58,583.97265, worst tolerance 0.998744 at
+  x=957 (same as V30). Added to TRUSTED.
+* **Built:** `stage_chem_selector.py` (guarded stage chem_selector, first in the chemistry chain, V5 loaders only)
+  carries Kirill's compiler cells 6-18 unchanged (stdlib only) and rebuilds all 15 loaders in 6.7 s; SDK KMX export,
+  compiled KMX and KMB match his pins on all 15; official chemistry verify PASS 243,730,212.23, 12,842 Toffolis,
+  405 qubits. On our own refit table the same loaders give 405 x 12,842 x 46.86209255302803 = 243,730,211.99.
+* **Dead end seen in the second notebook:** sharing repeated XORs in the dqi decoder (2.56 M CX removed, 167 blocks,
+  every block's 900x900 GF(2) map checked) re-rolled the board draw and got 4 value errors (33.95 -> fails). Linear
+  ops are free; byte changes to dqi are a lottery ticket, not a gain.
+* **Why they are ahead of us:** they stack small, member-isolated, exactly-proven edits from other authors and
+  re-verify only the changed member; they spend on the cheap levers (chemistry 1 T = 0.00088, invsqrt 1 T/shot =
+  0.0070) rather than dqi (1 T = 0.000036).

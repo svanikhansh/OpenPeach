@@ -104,14 +104,14 @@ def test_driver_cells_dry_run(tmp_path, monkeypatch):
     run_cell(g, '62_summary.py')
     summary = json.loads((g['REPORTS'] / 'summary.json').read_text())
     kept = {r['stage']: r['kept'] for r in summary['stages']}
-    assert kept == {'invsqrt_optimize': True, 'invsqrt_carry': False, 'dqi_optimize': False, 'chem_optimize': True,
+    assert kept == {'chem_selector': False, 'invsqrt_parity': False, 'invsqrt_optimize': True, 'invsqrt_carry': False, 'dqi_optimize': False, 'chem_optimize': True,
                     'chem_weight_refit': False, 'chem_compile': False, 'gpu_chem_fit': False,
                     'gpu_dqi_failsim': False}
     assert (g['WORK'] / 'submission.zip').exists()
 
 
 @pytest.mark.parametrize('mode', ['cheapest', 'prefer', 'observed', 'prefer_observed', 'reroll', 'reroll_confirmed',
-                                  'reroll_beaten'])
+                                  'reroll_beaten', 'relayout', 'relayout_mismatch'])
 def test_fast_mode_trusts_published_runs_and_verifies_only_chemistry(tmp_path, monkeypatch, mode):
     """FAST: trusted invsqrt/dqi files are never re-run, the cheapest trusted dqi wins (also from an auto-found
     output beside the listed dataset), no Tony/Atlas work happens, and the chemistry is verified under both salts.
@@ -119,7 +119,9 @@ def test_fast_mode_trusts_published_runs_and_verifies_only_chemistry(tmp_path, m
     A cheaper file whose public draw is known to have failed shots (LB_OBSERVED) is costed at that draw and loses to
     the confirmed file; named by DQI_PREFER it still wins, but its expected leaderboard cost carries the failures.
     A reroll variant whose own board draw is confirmed is not forced: it competes on cost with the other confirmed
-    files, so a cheaper confirmed file (Atakan Aldemir V5 against our Version 11 variant) wins."""
+    files, so a cheaper confirmed file (Atakan Aldemir V5 against our Version 11 variant) wins.
+    With V5's dqi attached, Mingkang Yan's relayout is rebuilt; confirmed files rank by their board cost (LB_BOARD), so
+    the relayout wins although its default-salt run is dearer. A rebuild that does not match his bytes is not used."""
     monkeypatch.setenv('VQCC_WORK', str(tmp_path / 'work'))
     monkeypatch.setenv('VQCC_INPUT', str(tmp_path / 'input'))
     monkeypatch.delenv('VQCC_FAST', raising=False)
@@ -166,6 +168,13 @@ def test_fast_mode_trusts_published_runs_and_verifies_only_chemistry(tmp_path, m
         g['DQI_REROLL'], g['DQI_REROLL_BASE'] = 3, s(dqi_new)
         if mode == 'reroll_beaten':   # a cheaper confirmed file, as the V5 decoder is against our Version 11 variant
             g['TRUSTED'][s(dqi_old)]['score'] = 3.0455e11
+    relaid = g['BUILD'] / 'dqi' / 'v5_beam.kmb'
+    if mode.startswith('relayout'):   # dqi_new plays V5; its beam relayout drew a better board score
+        g['V5_DQI_SHA'], g['DQI_RELAYOUT'] = s(dqi_new), 'beam'
+        beam_sha = hashlib.sha256((dqi_new.read_text() + '|beam').encode()).hexdigest()
+        g['TRUSTED'][beam_sha] = dict(task='dqi', score=3.0460e11, num_qubits=900, note='beam')
+        g['LB_CONFIRMED'] = {'dqi': {s(dqi_old): 'old', s(dqi_new): 'V5', beam_sha: 'beam'}}
+        g['LB_BOARD'] = {'dqi': {s(dqi_new): (33.95328, 58597.44, 2.4399e8), beam_sha: (33.95330, 58597.44, 2.4399e8)}}
     if mode == 'prefer':
         g['LB_CONFIRMED'] = {'dqi': {s(dqi_new): 'new'}}
         g['DQI_PREFER'] = s(dqi_old)
@@ -183,6 +192,10 @@ def test_fast_mode_trusts_published_runs_and_verifies_only_chemistry(tmp_path, m
             out = Path(a['out']); out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(Path(a['src']).read_text() + f"|reroll{a['n']}")
             return dict(out=str(out), sha256=s(out), n=a['n'], qubit=899)
+        if command == 'dqi_relayout':
+            out = Path(a['out']); out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(Path(a['src']).read_text() + ('|beam' if mode == 'relayout' else '|other'))
+            return dict(out=str(out), sha256=s(out), match=mode == 'relayout', instructions_removed=192591)
         if command == 'verify_dqi':
             return dict(status='PASS', score=3.04591e11, num_qubits=900, toffoli_count=315398.5, value_errors=0,
                         phase_errors=0, repetition_factor=1.1912604648115832)
@@ -200,13 +213,23 @@ def test_fast_mode_trusts_published_runs_and_verifies_only_chemistry(tmp_path, m
     assert g['RESULTS']['invsqrt']['score'] == 58597.44 and g['RESULTS']['invsqrt']['trusted'] == 'inv'
     want = {'cheapest': (3.0459e11, dqi_new), 'prefer': (3.0463e11, dqi_old), 'observed': (3.0463e11, dqi_old),
             'prefer_observed': (3.0459e11, dqi_new), 'reroll': (3.04591e11, g['BUILD'] / 'dqi' / 'reroll_3.kmb'),
-            'reroll_confirmed': (3.04591e11, g['BUILD'] / 'dqi' / 'reroll_3.kmb'), 'reroll_beaten': (3.0455e11, dqi_old)}[mode]
+            'reroll_confirmed': (3.04591e11, g['BUILD'] / 'dqi' / 'reroll_3.kmb'), 'reroll_beaten': (3.0455e11, dqi_old),
+            'relayout': (3.0460e11, relaid), 'relayout_mismatch': (3.0459e11, dqi_new)}[mode]
     assert g['RESULTS']['dqi']['score'] == want[0] and g['CHOSEN']['dqi']['path'] == str(want[1])
     if mode.startswith('reroll'):   # the variant ran the full official check
         assert ('dqi_variant', None) in calls and ('verify_dqi', g['SALT']) in calls
         assert g['RESULTS']['dqi']['expected_lb_cost'] == want[0]   # unknown draw: no failures assumed; known: its cost
         assert (g['DQI_PREFER'] is None) == (mode != 'reroll')      # only a new draw is forced
         calls[:] = [c for c in calls if c[0] not in ('dqi_variant', 'verify_dqi')]
+    if mode.startswith('relayout'):   # built from V5, never re-verified (trusted, or refused on a byte mismatch)
+        assert ('dqi_relayout', None) in calls and not any(c[0] == 'verify_dqi' for c in calls)
+        calls[:] = [c for c in calls if c[0] != 'dqi_relayout']
+        if mode == 'relayout':
+            ref = g['REFERENCE_COSTS']
+            board = {k: ref['dqi'] * (ref['invsqrt'] / inv_c) * (ref['dfthcsos'] / chem) / lb ** 3
+                     for k, (lb, inv_c, chem) in g['LB_BOARD']['dqi'].items()}
+            assert g['RESULTS']['dqi']['expected_lb_cost'] == pytest.approx(board[beam_sha])
+            assert board[beam_sha] < board[s(dqi_new)]
     if mode == 'prefer_observed':   # the projection uses the 2-failure board draw, not the 0-failure default run
         assert g['RESULTS']['dqi']['expected_lb_cost'] == pytest.approx(3.0459e11 * g['DQI_R'][2] / g['DQI_R'][0])
     assert calls == [('verify_chem', ''), ('preflight', None), ('verify_chem', g['SECOND_SALT'])]

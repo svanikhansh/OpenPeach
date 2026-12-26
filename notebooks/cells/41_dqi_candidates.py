@@ -49,6 +49,23 @@ if not dqi_cands:
 passing = [c for c in dqi_cands if c['status'] == 'PASS']
 if not passing:
     raise RuntimeError('No dqi candidate passed the full check. Not packaging a submission.')
+# Mingkang Yan's relayout of V5 (see DQI_RELAYOUT in the config): rebuilt from the attached V5 dqi, byte-checked.
+_v5 = next((c for c in passing if DQI_RELAYOUT and sha(c['path']) == V5_DQI_SHA), None)
+if _v5:
+    try:
+        _rl = lib('dqi_relayout', src=_v5['path'], out=str(BUILD / 'dqi' / f'v5_{DQI_RELAYOUT}.kmb'), layout=DQI_RELAYOUT)
+        _r = trusted_result('dqi', _rl['out']) if _rl['match'] else None
+        if _rl['match'] and not _r:   # no published run for this verifier: check it here
+            _r = lib('verify_dqi', path=_rl['out'], workers=WORKERS, salt=SALT)
+        print(f"dqi relayout {DQI_RELAYOUT}: sha256 {_rl['sha256']} ({'matches' if _rl['match'] else 'DOES NOT match'} "
+              f"Mingkang Yan's file), {_rl['instructions_removed']:,} linear instructions removed", flush=True)
+        if _r and _r.get('status') == 'PASS':
+            passing.append(dict(name=f'v5_{DQI_RELAYOUT}_relayout', path=_rl['out'], status='PASS',
+                                source=f"Mingkang Yan {DQI_RELAYOUT} relayout of {_v5['source']}", cost=_r['score'],
+                                failures=dqi_failures(_r), qubits=_r.get('num_qubits'), toffoli=_r.get('toffoli_count'),
+                                result=_r))
+    except Exception as e:   # a guarded extra: V5 itself stays a candidate
+        print(f'dqi relayout skipped: {type(e).__name__}: {e}')
 # dqi reroll (see DQI_REROLL in the config): variant n of the base, fully checked here, then preferred.
 _base = next((c for c in passing if DQI_REROLL > 0 and sha(c['path']) == DQI_REROLL_BASE), None)
 if _base:
