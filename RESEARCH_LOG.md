@@ -755,3 +755,59 @@ costs: 33.95330 -> 33.9559 -> 33.96824):
 * **Why they are ahead of us:** they stack small, member-isolated, exactly-proven edits from other authors and
   re-verify only the changed member; they spend on the cheap levers (chemistry 1 T = 0.00088, invsqrt 1 T/shot =
   0.0070) rather than dqi (1 T = 0.000036).
+
+## Dec 26 (night): can the four-selector trick go further? No cheap way
+
+Scripts in the session scratchpad (`pf_tools/chain.py`, `struct.py`, `famrank.py`, `valspan_legal.py`); all read
+the loaders as KMX text and use our own `stage_chem_selector` trace.
+
+* **Loaders 10, 13, 14 are already four-selector.** They have 199 CCX like batch 9 after its cut. Main is used only
+  by the four stored products 78-81, with no fifth main product (batches 2-8, 12 had 77-81; batch 9 had a terminal
+  write p198). Kirill's construction ends in exactly this state, so there is nothing for it to remove. Killed.
+* **The tag bits hold in every batch from 1 on.** A chained classical simulation of all 15 V5 loaders (batch k maps
+  words_{k-1} -> words_k) gives XOR(top two bits of word j) equal in both directions and equal to a0a1, a0a2, a1a2,
+  a0a3, a1a3 for all 2,048 addresses in batches 1-14 (batch 0 starts from zero words). The streamed loaders 1, 5,
+  7, 11 could therefore read the five products for free too.
+* **But no product is redundant.** On Kirill's 12,842 set, every CCX value over the 1,219 legal addresses lies
+  outside the GF(2) span of 1, the address bits, the incoming words, the five free products and all earlier
+  products: 0 of 3,210 in all 14 loaders checked (1-14). A planted a0*a1 pair is found (2 of 2). Products sharing a
+  control form are rank-independent in their consumers (0 merges in any loader). Any further cut needs a new
+  change of basis like Kirill's (a new GF(2) fit, three groups instead of four, or a streamed-loader version), with
+  no evidence it exists.
+* **invsqrt, same night:** a peephole census of 6e067667 (recomputed product, repeat, mergeable pair) finds 0
+  (validated on planted patterns). Its 87.5 conditioned Toffolis per shot are mostly 41 half-probability carry
+  recomputes in the measured uncompute chain, the 3-slot schedule already shown optimal on Dec 22.
+* **invsqrt, more carry-reuse windows: none.** `pf_tools/phhash.py` compares every phase-only group (inline or
+  wrapped) by its sampled phase function within 300 lines; it rediscovers all three windows Kaliden/kozykappa/Atakan
+  used (21719 b86/b681, 22010 b78/b680, 22193 b78/b681). Three more adder windows pair a deferred record with a
+  carry measurement (21200-21340 b91-b96/b619-b627, 22395-22548 b57-b66/b702-b708, 23000-23170 b43-b45/b740-b746),
+  but none has the ingredient that made the known ones pay: a top carry whose only non-phase job is a plain XOR into
+  its destination. In 22395 and 23000 the top carry controls `CCX q32 q3 q4`; 21200 is an AND chain whose top is
+  written straight into q14, and its b625 recompute (1.0 T/shot) needs a fifth live carry wire. Other leads ruled
+  out: block/block equal phases at 33199/33406 sit in exclusive b996 / not-b996 branches; the b535/b351 "zero-phase"
+  blocks are real conditional data writes. The largest conditioned cost left is the b399 uncompute of a high-degree
+  product (~16 T/shot), a design-level rewrite.
+
+## Dec 26 (night): the dqi zero divisor, traced in the shipped 316ce3d9
+
+Prompted by a public forum post (zero divisors in the M15 GF(2^24) inversions). Scratch: `zd/` (replay.py,
+gadcheck.c, copycheck.c, silent.c, fit.py) in the session scratchpad; kmx export of 316ce3d9 (165,458,520 lines).
+* e00da566's 8 zero-divisor syndromes all pass on 316ce3d9; only the weight-17 one (the k <= 17 hole) fails. The
+  relayout moved the failing set. Fresh hunt on 316ce3d9 (official sampler, 307,200 shots, seed 301): 1 failure,
+  weight 32, 431 syndrome bits wrong, clean ancillas (same signature as Dec 25).
+* No measure-and-replace "copy" identity in 316ce3d9: of 1,700 HMR runs of >= 4 qubits only 2 measure a value that is
+  a linear copy of nearby live qubits, so the Dec 25 gadget picture does not carry over.
+* Silent-cluster test (a Toffoli cluster that fires on none of its CCX on the failing shot and on 0 of 1,023 random
+  shots): first hit at line 117,542,748, a 13-CCX inverter (inv6 size), the 3rd of a 9-iteration run spaced 18,380
+  lines; its reverse copies are silent at 158.55M/158.57M and 160.10M/160.13M; a 43-CCX multiply at 155.5M is
+  collateral (by then 434 qubits differ). The forward pass has exactly 100 inverters of this size: 100 x 2^-24 =
+  6.0e-6 per shot = 0.61 per 102,400-shot draw, the post's measured rate (our 0.75 includes the k <= 17 hole).
+* Second hunt (seed 302, 614,400 shots): 5 failures (one weight 16 = the k <= 17 hole). Together 5 zero-divisor-type
+  failures in 921,600 shots = 5.4e-6/shot. First silent forward block per failing shot: inverter 117,542,748 (3rd of
+  a 9-run), inverter 113,209,979 (11th of a 14-run), inverter 115,635,187 (11th of a 13-run), a 42-CCX multiply at
+  124,117,614, and none in the forward for one shot (first silence at 152.3M in the reverse). So the failures are
+  spread over many sites (3 different inverters + 2 other mechanisms in 5 shots), as in the forum post (6 of 11 with a
+  zero register). A targeted guard on one or two inverters cannot catch most of them; a full guard is ~450 T for the
+  100 zero tests alone plus a correction that must be paid coherently on every shot, against a break-even of
+  ~840 T/shot. **Killed** as a cheap private-board lever; only a decoder redesign (no division by transformed values)
+  would remove it.
