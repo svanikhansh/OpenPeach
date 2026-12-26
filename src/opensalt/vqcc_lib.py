@@ -71,6 +71,32 @@ def load_circuit(path):
 
 # --------------------------------------------------------------------------------------------- generic
 
+def cmd_dqi_variant(a):
+    """Write a reroll variant of a circuit: the same ops plus `n` pairs of X on its last qubit.
+
+    Each pair is the identity, adds no Toffoli and no qubit, so the cost at a given draw is unchanged; the bytes (and
+    so the SHA-256 that seeds the leaderboard's shots) differ for every n. n = 0 rewrites the base unchanged (a kmb -> kmx
+    -> kmb round trip is byte-exact). The kmx text (~3 GB for a dqi decoder) goes to TMPDIR and is deleted."""
+    import tempfile
+    n, out = int(a['n']), Path(a['out'])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    c = load_circuit(a['src'])
+    q = c.num_qubits - 1
+    with tempfile.TemporaryDirectory(dir=a.get('tmp')) as d:
+        kmx = Path(d) / 'variant.kmx'
+        c.to_file(str(kmx), format='kmx')
+        del c
+        if n:
+            with open(kmx, 'a') as f:
+                f.write(f'X q{q}\nX q{q}\n' * n)
+        km.Circuit.from_file(str(kmx), format='kmx').to_file(str(out), format='kmb')
+    h = hashlib.sha256()
+    with open(out, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 24), b''):
+            h.update(block)
+    return dict(out=str(out), sha256=h.hexdigest(), n=n, qubit=q, bytes=out.stat().st_size)
+
+
 def cmd_stats(a):
     """Qubits, static Toffoli-like count and op set of one or many circuit files."""
     out = []

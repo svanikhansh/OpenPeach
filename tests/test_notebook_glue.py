@@ -2,6 +2,7 @@
 and checks the guard wiring end to end (a cheaper stage candidate is kept, the archive holds the kept files).
 No kickmix or verifier work is done here, so it runs in a second.
 """
+import hashlib
 import json
 import shutil
 import sys
@@ -109,9 +110,16 @@ def test_driver_cells_dry_run(tmp_path, monkeypatch):
     assert (g['WORK'] / 'submission.zip').exists()
 
 
-def test_fast_mode_trusts_published_runs_and_verifies_only_chemistry(tmp_path, monkeypatch):
+@pytest.mark.parametrize('mode', ['cheapest', 'prefer', 'observed', 'prefer_observed', 'reroll', 'reroll_confirmed',
+                                  'reroll_beaten'])
+def test_fast_mode_trusts_published_runs_and_verifies_only_chemistry(tmp_path, monkeypatch, mode):
     """FAST: trusted invsqrt/dqi files are never re-run, the cheapest trusted dqi wins (also from an auto-found
-    output beside the listed dataset), no Tony/Atlas work happens, and the chemistry is verified under both salts."""
+    output beside the listed dataset), no Tony/Atlas work happens, and the chemistry is verified under both salts.
+    With DQI_PREFER naming an unconfirmed (here costlier) trusted file, that file wins and no extra salt is run.
+    A cheaper file whose public draw is known to have failed shots (LB_OBSERVED) is costed at that draw and loses to
+    the confirmed file; named by DQI_PREFER it still wins, but its expected leaderboard cost carries the failures.
+    A reroll variant whose own board draw is confirmed is not forced: it competes on cost with the other confirmed
+    files, so a cheaper confirmed file (Atakan Aldemir V5 against our Version 11 variant) wins."""
     monkeypatch.setenv('VQCC_WORK', str(tmp_path / 'work'))
     monkeypatch.setenv('VQCC_INPUT', str(tmp_path / 'input'))
     monkeypatch.delenv('VQCC_FAST', raising=False)
@@ -145,12 +153,39 @@ def test_fast_mode_trusts_published_runs_and_verifies_only_chemistry(tmp_path, m
                     s(dqi_old): dict(task='dqi', score=3.0463e11, num_qubits=900, note='old'),
                     s(dqi_new): dict(task='dqi', score=3.0459e11, num_qubits=900, note='new')}
     g['LB_CONFIRMED'] = {'dqi': {s(dqi_old): 'old', s(dqi_new): 'new'}}
+    g['DQI_PREFER'] = None
+    g['DQI_REROLL'] = 0
+    if mode == 'reroll':   # variant 3 of the (observed, 2-failure) cheaper file is built, fully verified and shipped
+        g['LB_CONFIRMED'] = {'dqi': {s(dqi_old): 'old'}}
+        g['LB_OBSERVED'] = {'dqi': {s(dqi_new): (2, 'new on the board')}}
+        g['DQI_REROLL'], g['DQI_REROLL_BASE'] = 3, s(dqi_new)
+    if mode in ('reroll_confirmed', 'reroll_beaten'):   # variant 3 of the observed file drew clean on the board
+        variant = hashlib.sha256((dqi_new.read_text() + '|reroll3').encode()).hexdigest()
+        g['LB_OBSERVED'] = {'dqi': {s(dqi_new): (2, 'new on the board')}}
+        g['LB_CONFIRMED'] = {'dqi': {s(dqi_old): 'old', variant: 'variant 3'}}
+        g['DQI_REROLL'], g['DQI_REROLL_BASE'] = 3, s(dqi_new)
+        if mode == 'reroll_beaten':   # a cheaper confirmed file, as the V5 decoder is against our Version 11 variant
+            g['TRUSTED'][s(dqi_old)]['score'] = 3.0455e11
+    if mode == 'prefer':
+        g['LB_CONFIRMED'] = {'dqi': {s(dqi_new): 'new'}}
+        g['DQI_PREFER'] = s(dqi_old)
+    if mode in ('observed', 'prefer_observed'):   # old is confirmed; new is cheaper but drew 2 failures on the board
+        g['LB_CONFIRMED'] = {'dqi': {s(dqi_old): 'old'}}
+        g['LB_OBSERVED'] = {'dqi': {s(dqi_new): (2, 'new on the board')}}
+        g['DQI_PREFER'] = s(dqi_new) if mode == 'prefer_observed' else None
     calls = []
 
     def fake_lib(command, quiet=False, **a):
         calls.append((command, a.get('salt')))
         if command == 'verify_chem':
             return dict(status='PASS', score=2.4399e8, lambda_eff=46.86, num_qubits=405, toffoli_count=12856.0)
+        if command == 'dqi_variant':
+            out = Path(a['out']); out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(Path(a['src']).read_text() + f"|reroll{a['n']}")
+            return dict(out=str(out), sha256=s(out), n=a['n'], qubit=899)
+        if command == 'verify_dqi':
+            return dict(status='PASS', score=3.04591e11, num_qubits=900, toffoli_count=315398.5, value_errors=0,
+                        phase_errors=0, repetition_factor=1.1912604648115832)
         if command == 'preflight':
             root = Path(a['root'])
             return dict(members=['invsqrt.kmb', 'dqi.kmb'] + sorted(f'dfthcsos/{p.name}' for p in
@@ -163,7 +198,17 @@ def test_fast_mode_trusts_published_runs_and_verifies_only_chemistry(tmp_path, m
                  '53_chem_final.py', '54_gpu_search.py', '61_package.py', '62_summary.py'):
         run_cell(g, cell)
     assert g['RESULTS']['invsqrt']['score'] == 58597.44 and g['RESULTS']['invsqrt']['trusted'] == 'inv'
-    assert g['RESULTS']['dqi']['score'] == 3.0459e11 and g['CHOSEN']['dqi']['path'] == str(dqi_new)
+    want = {'cheapest': (3.0459e11, dqi_new), 'prefer': (3.0463e11, dqi_old), 'observed': (3.0463e11, dqi_old),
+            'prefer_observed': (3.0459e11, dqi_new), 'reroll': (3.04591e11, g['BUILD'] / 'dqi' / 'reroll_3.kmb'),
+            'reroll_confirmed': (3.04591e11, g['BUILD'] / 'dqi' / 'reroll_3.kmb'), 'reroll_beaten': (3.0455e11, dqi_old)}[mode]
+    assert g['RESULTS']['dqi']['score'] == want[0] and g['CHOSEN']['dqi']['path'] == str(want[1])
+    if mode.startswith('reroll'):   # the variant ran the full official check
+        assert ('dqi_variant', None) in calls and ('verify_dqi', g['SALT']) in calls
+        assert g['RESULTS']['dqi']['expected_lb_cost'] == want[0]   # unknown draw: no failures assumed; known: its cost
+        assert (g['DQI_PREFER'] is None) == (mode != 'reroll')      # only a new draw is forced
+        calls[:] = [c for c in calls if c[0] not in ('dqi_variant', 'verify_dqi')]
+    if mode == 'prefer_observed':   # the projection uses the 2-failure board draw, not the 0-failure default run
+        assert g['RESULTS']['dqi']['expected_lb_cost'] == pytest.approx(3.0459e11 * g['DQI_R'][2] / g['DQI_R'][0])
     assert calls == [('verify_chem', ''), ('preflight', None), ('verify_chem', g['SECOND_SALT'])]
     assert not (g['BUILD'] / 'tony').exists() and (g['WORK'] / 'submission.zip').exists()
 

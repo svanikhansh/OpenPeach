@@ -117,6 +117,8 @@ def guarded(name, task, current, propose, verify):
 
 # ---- The dqi lottery -------------------------------------------------------------------------------------------
 DQI_R0 = 1.1912604648115832   # the verifier's repetition factor at 0 failed shots of 102,400 (Clopper-Pearson, 2^-128)
+# ... and at k = 0..5 failed shots (from the official repetition_overhead(clopper_pearson_upper_bound(k, 102400)))
+DQI_R = [DQI_R0, 1.1967314991687559, 1.2013880602795501, 1.2055843238398525, 1.209464049815962, 1.2131052140444296]
 
 def dqi_failures(r):
     return (r.get('value_errors') or 0) + (r.get('phase_errors') or 0)
@@ -124,7 +126,8 @@ def dqi_failures(r):
 def dqi_expected(path, r0, bar=None):
     """Expected leaderboard cost of a dqi file, from its default-salt result r0. Returns (cost, note).
 
-    A file in LB_CONFIRMED keeps its public leaderboard draw: its default cost stands. Any other file gets the mean
+    A file in LB_CONFIRMED keeps its public leaderboard draw: its default cost stands. A file in LB_OBSERVED is costed
+    at its known board draw (k failed shots: the 0-failure cost x DQI_R[k] / DQI_R0). Any other file gets the mean
     over SALT + DQI_EXTRA_SALTS (a failing salt makes it inf). The extra checks are skipped when even a 0-failure draw
     of the file could not beat `bar`, or when time is short; the note says which."""
     if r0.get('status') != 'PASS':
@@ -134,6 +137,12 @@ def dqi_expected(path, r0, bar=None):
     if known:
         return cost0, f'leaderboard-confirmed ({known})'
     floor = cost0 * DQI_R0 / float(r0.get('repetition_factor') or DQI_R0)   # its cost if no shot had failed
+    seen = LB_OBSERVED.get('dqi', {}).get(sha(path))
+    if seen:   # its public draw is known: that is its leaderboard cost, whatever the default salt gave
+        k, note = seen
+        if k >= len(DQI_R):
+            return math.inf, f'leaderboard draw had {k} failed shots ({note})'
+        return floor * DQI_R[k] / DQI_R0, f'leaderboard draw: {k} failed shot(s) ({note})'
     if bar is not None and floor * 0.999 >= bar:
         return max(cost0, floor), 'cannot beat the confirmed file even with 0 failures: extra salts skipped'
     costs, fails = [cost0], [dqi_failures(r0)]
