@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemistry | OpenSalt</title>
+<meta name="description" content="Where the chemistry cost goes: λ_eff, the T count and the qubits.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Crect x='5.5' y='5.5' width='21' height='21' rx='4.5' fill='none' stroke='%23D6BF94' stroke-width='1.5'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='%23EEEAE2' stroke-width='1.5'/%3E%3Crect x='12.5' y='12.5' width='7' height='7' rx='1.5' fill='%23F7B267'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+<body class="t-dfthcsos">
+<nav class="nav" aria-label="Site">
+  <div class="nav-in">
+    <a class="nav-mark" href="index.html" aria-label="OpenSalt overview">open<span>salt</span></a>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="invsqrt.html">invsqrt</a></li>
+      <li><a href="dqi.html">dqi</a></li>
+      <li><a href="chemistry.html" aria-current="page">Chemistry</a></li>
+      <li><a href="ideas.html">Ideas</a></li>
+      <li><a href="method.html">Method</a></li>
+    </ul>
+  </div>
+</nav>
+<main class="pg">
+  <header class="page-head">
+    <h1 class="page-title">Chemistry</h1>
+    <p class="page-lede">The chemistry task, dfthcsos, block-encodes a molecular Hamiltonian. <b>Its cost multiplies three numbers</b>: the one-norm λ_eff of the encoding, the T count and the qubits. Most of the circuit is fixed by its factorization shape; the 15 angle loaders are the part still open.</p>
+    <dl class="keyfacts" data-draw="taskfacts" data-task="dfthcsos"></dl>
+  </header>
+
+  <section class="wide">
+    <h2>Where the T count goes</h2>
+    <p class="sub">The 12,856 T of the chemistry circuit, by part. Blue parts are fixed by the factorization shape; the angle loaders, in sun, are the only part still open.</p>
+    <div class="chart" data-draw="chemstrip" style="min-height:96px"></div>
+  </section>
+
+  <section class="chapter">
+    <header class="chapter-head">
+      <h2>Three numbers, multiplied</h2>
+      <p>Because the cost is a product, <b>1% off any one factor is worth the same 0.114 points</b>.</p>
+      <p>λ_eff is already within 0.154% of its floor of 46.79, and it equals the best public set's. The room left is in the T count of the loaders.</p>
+    </header>
+    <div class="figs">
+      <figure class="fig">
+        <h3>The cost</h3>
+        <p class="sub">λ_eff times T times qubits, as the official verifier computes it.</p>
+        <div class="chart" data-draw="costeq" style="min-height:80px"></div>
+      </figure>
+      <figure class="fig">
+        <h3>Distance to the floor</h3>
+        <p class="sub">Ours and the best public set's are the same value.</p>
+        <div class="chart" data-draw="lambda" style="min-height:70px"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <header class="chapter-head">
+      <h2>Ideas for chemistry</h2>
+      <p>Every chemistry idea we tested, open leads first. The biggest ideas we ruled out each missed the 20 mHa error limit by a wide margin.</p>
+    </header>
+    <div class="figs">
+      <div data-draw="taskideas" data-task="dfthcsos"></div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div>
+      <p>Costs are local runs of the official verifiers with the default salt, which match the Kaggle receipts. The leaderboard draws its own salt, so a build's score there can differ, mostly through the dqi failure count.</p>
+      <p>Snapshot of 25 Dec 2026. The <a href="method.html#data">data behind every chart</a> and its source are listed on the Method page.</p>
+    </div>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="invsqrt.html">invsqrt</a></li>
+      <li><a href="dqi.html">dqi</a></li>
+    </ul>
+    <ul>
+      <li><a href="chemistry.html">Chemistry</a></li>
+      <li><a href="ideas.html">Ideas</a></li>
+      <li><a href="method.html">Method and credits</a></li>
+    </ul>
+  </footer>
+</main>
+
+<script src="assets/site.js"></script>
+<script src="assets/charts.js"></script>
+
+<!-- Vercel Web Analytics -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

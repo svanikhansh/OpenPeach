@@ -395,6 +395,33 @@
    "status": "killed",
    "where": "RESEARCH_LOG 25 Dec",
    "note": "refit error 241 mHa vs the 20 mHa limit (B = 119: 113)"
+  },
+  {
+   "id": "c9",
+   "mechanism": "Build on Syed Asad Ali's editable D70 dqi generator",
+   "task": "dqi",
+   "max_points": 0.0,
+   "status": "killed",
+   "where": "stage-by-stage trace of both decoders, 25 Dec",
+   "note": "ratio 1.106 at 890 qubits: its converter costs 34k more Toffolis per shot; weeks of edits would reach about 1.09"
+  },
+  {
+   "id": "c10",
+   "mechanism": "Narrow e00da566 to 890 qubits",
+   "task": "dqi",
+   "max_points": 0.25,
+   "status": "open",
+   "where": "stage-by-stage trace of both decoders, 25 Dec",
+   "note": "Syed holds 879 qubits through the scan against our 890; at the same Toffolis the ratio is 0.978. A large rebuild"
+  },
+  {
+   "id": "c11",
+   "mechanism": "Ship Atakan Aldemir V5's dqi (a clean board draw)",
+   "task": "dqi",
+   "max_points": 0.00012,
+   "status": "open",
+   "where": "his V5 notebook output; our local official check, 25 Dec",
+   "note": "f05f4d57: 315,395.5 Toffolis per shot, 0 failures; LB 33.95328 in 29 teams. Wired into the notebook; needs his V5 output attached"
   }
  ],
  "meta": [

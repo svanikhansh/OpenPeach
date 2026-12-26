@@ -1,0 +1,34 @@
+{
+ "rows": [
+  {
+   "name": "e00da566 variant 1",
+   "qubits": 900,
+   "toffolis": 315398.494,
+   "kind": "ours",
+   "note": "the decoder we ship",
+   "short": "ours"
+  },
+  {
+   "name": "Syed Asad Ali's D70",
+   "qubits": 890,
+   "toffolis": 356677.49,
+   "kind": "public",
+   "note": "his best public profile (paired-plain receipt)",
+   "short": "D70"
+  },
+  {
+   "name": "e00da566 at 890 qubits",
+   "qubits": 890,
+   "toffolis": 315398.494,
+   "kind": "idea",
+   "note": "not built: what narrowing by 10 qubits would give",
+   "short": "at 890 qubits"
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "official dqi verifier receipts; cost = R x Q^2 x T, so cost relative to ours = (Q/900)^2 x T / 315,398.494"
+  }
+ ]
+}

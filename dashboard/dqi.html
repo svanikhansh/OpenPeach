@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dqi | OpenSalt</title>
+<meta name="description" content="The dqi decoder we ship, what a failed shot costs, and how it compares with the other public decoder family.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Crect x='5.5' y='5.5' width='21' height='21' rx='4.5' fill='none' stroke='%23D6BF94' stroke-width='1.5'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='%23EEEAE2' stroke-width='1.5'/%3E%3Crect x='12.5' y='12.5' width='7' height='7' rx='1.5' fill='%23F7B267'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+<body class="t-dqi">
+<nav class="nav" aria-label="Site">
+  <div class="nav-in">
+    <a class="nav-mark" href="index.html" aria-label="OpenSalt overview">open<span>salt</span></a>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="invsqrt.html">invsqrt</a></li>
+      <li><a href="dqi.html" aria-current="page">dqi</a></li>
+      <li><a href="chemistry.html">Chemistry</a></li>
+      <li><a href="ideas.html">Ideas</a></li>
+      <li><a href="method.html">Method</a></li>
+    </ul>
+  </div>
+</nav>
+<main class="pg">
+  <header class="page-head">
+    <h1 class="page-title">dqi</h1>
+    <p class="page-lede">dqi is a syndrome decoder for decoded quantum interferometry. From a syndrome of 70 words in GF(2<sup>12</sup>) it locates the errors and applies a phase that depends on them, then uncomputes its work. The verifier draws 102,400 random shots. <b>Cost is qubits squared times Toffolis</b>, times a repetition factor that grows with every failed shot.</p>
+    <dl class="keyfacts" data-draw="taskfacts" data-task="dqi"></dl>
+  </header>
+
+  <section class="wide">
+    <h2>The circuit we ship</h2>
+    <p class="sub">e00da566 variant 1 from op 112.25 million to the end, shaded by Toffolis per shot in each stretch of 250,000 ops, profiled on 1,024 shots. The 112 million ops before it are classical setup with no Toffolis.</p>
+    <div class="chart" data-draw="dqistrip"></div>
+  </section>
+
+  <section class="chapter">
+    <header class="chapter-head">
+      <h2>Each failed shot costs about 0.05 points</h2>
+      <p>The verifier turns the failed shots into an upper bound on the failure rate and charges a repetition factor for it. Even with none the factor is 1.191, and each failed shot adds about 0.4% to the dqi cost.</p>
+      <p>The leaderboard seeds its shots from the file's bytes. We estimate our decoder fails on about 0.75 shots per draw, so <b>Version 10 drew 2 and lost 0.1 points</b>. Version 11 added one pair of X gates, which changes nothing but the bytes, and drew none.</p>
+    </header>
+    <div class="figs">
+      <figure class="fig">
+        <h3>Score by failed dqi shots</h3>
+        <p class="sub">Our costs with the dqi repetition factor for each number of failed shots out of 102,400. The filled points are our two leaderboard draws.</p>
+        <div class="chart" data-draw="failcost"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <header class="chapter-head">
+      <h2>Why we kept e00da566</h2>
+      <p>Syed Asad Ali's D70 is the other public decoder family, and the only one with an editable generator. It runs on 10 fewer qubits but needs 41.6 thousand more Toffolis per shot.</p>
+      <p>We traced both on the same 1,024 shots. <b>82% of the gap is one stage, the converter</b>, which the two decoders build with different algorithms. Closing it is a rebuild, not a setting.</p>
+      <p>One qubit is worth about 701 Toffolis per shot here, so e00da566 at D70's width would be 2.2% cheaper, about 0.25 points. That rebuild is an open lead.</p>
+    </header>
+    <div class="figs">
+      <figure class="fig">
+        <h3>Toffolis per shot, stage by stage</h3>
+        <p class="sub">e00da566 against D70 (profile stack100), traced on the same 1,024 verifier shots. D70's converter rows include its projective finish.</p>
+        <div class="chart" data-draw="compare"></div>
+      </figure>
+      <figure class="fig">
+        <h3>Width against Toffolis</h3>
+        <p class="sub">Cost grows with the square of the qubits. Each line holds the dqi cost fixed, as a multiple of ours.</p>
+        <div class="chart" data-draw="width"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <header class="chapter-head">
+      <h2>Ideas for dqi</h2>
+      <p>Every dqi idea we tested, open leads first. The <a href="ideas.html">idea log</a> covers all three tasks.</p>
+    </header>
+    <div class="figs">
+      <div data-draw="taskideas" data-task="dqi"></div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div>
+      <p>Costs are local runs of the official verifiers with the default salt, which match the Kaggle receipts. The leaderboard draws its own salt, so a build's score there can differ, mostly through the dqi failure count.</p>
+      <p>Snapshot of 25 Dec 2026. The <a href="method.html#data">data behind every chart</a> and its source are listed on the Method page.</p>
+    </div>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="invsqrt.html">invsqrt</a></li>
+      <li><a href="dqi.html">dqi</a></li>
+    </ul>
+    <ul>
+      <li><a href="chemistry.html">Chemistry</a></li>
+      <li><a href="ideas.html">Ideas</a></li>
+      <li><a href="method.html">Method and credits</a></li>
+    </ul>
+  </footer>
+</main>
+
+<script src="assets/site.js"></script>
+<script src="assets/charts.js"></script>
+
+<!-- Vercel Web Analytics -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

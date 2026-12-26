@@ -13,7 +13,7 @@
    "task": "dqi",
    "reference_cost": 24439474177519.598,
    "our_cost": 304334622886.0144,
-   "public_cost": 304509667136.7114,
+   "public_cost": 304331762856.4709,
    "qubits": 900,
    "toffolis": 315398.494,
    "unit": "Toffolis/shot"
@@ -22,7 +22,7 @@
    "task": "dfthcsos",
    "reference_cost": 3355599588.3155365,
    "our_cost": 243995920.054,
-   "public_cost": 243995920.054,
+   "public_cost": 243995920.2960325,
    "qubits": 405,
    "toffolis": 12856,
    "unit": "T (Toffolis)"
@@ -39,7 +39,7 @@
   },
   {
    "label": "Source",
-   "value": "local official verifier runs, 24-25 Dec (dqi: e00da566 reroll variant 1, sha d2f29d7d, against the top public f49a1192; chemistry from goodpjw2008 kink)"
+   "value": "local official verifier runs, 24-25 Dec (dqi: e00da566 reroll variant 1, sha d2f29d7d, against the top public, Atakan Aldemir V5 (dqi f05f4d57: 304,331,762,856.47, chemistry 243,995,920.296, both from its notebook output and our local check); chemistry from goodpjw2008 kink)"
   }
  ]
 }

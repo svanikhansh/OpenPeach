@@ -1,0 +1,45 @@
+{
+ "rows": [
+  {
+   "stage": "Extraction, forward",
+   "e00da": 58529,
+   "syed": 63379
+  },
+  {
+   "stage": "Synthesis, forward",
+   "e00da": 27928,
+   "syed": 28030
+  },
+  {
+   "stage": "Converter, forward",
+   "e00da": 39892,
+   "syed": 56481
+  },
+  {
+   "stage": "Scan",
+   "e00da": 44219,
+   "syed": 43964
+  },
+  {
+   "stage": "Converter, closing",
+   "e00da": 43262,
+   "syed": 60709
+  },
+  {
+   "stage": "Synthesis, closing",
+   "e00da": 34686,
+   "syed": 36395
+  },
+  {
+   "stage": "Extraction, reverse",
+   "e00da": 66883,
+   "syed": 68025
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "our trace of both decoders on 1,024 verifier-law shots (Syed's D70 profile stack100, sha a31716fa; e00da566); Syed's converter rows include his projective finish"
+  }
+ ]
+}

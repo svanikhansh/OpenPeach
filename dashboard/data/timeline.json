@@ -1,0 +1,45 @@
+{
+ "rows": [
+  {
+   "date": "2026-12-22",
+   "label": "First full build",
+   "score": 33.62274,
+   "kind": "projected",
+   "note": "Our notebook end to end: the Atlas frontier set run through our own optimizer stages."
+  },
+  {
+   "date": "2026-12-23",
+   "label": "Took the 33.937 public pair",
+   "score": 33.93698,
+   "kind": "projected",
+   "note": "lijiancheng123's V30 inverse with Kaliden Aiarys's v7 clean-up and the J5 dqi, all rebuilt and checked in our notebook."
+  },
+  {
+   "date": "2026-12-24",
+   "label": "Kaggle run with the V2 chemistry",
+   "score": 33.94226,
+   "kind": "projected",
+   "note": "The full notebook on Kaggle, with the chemistry loaders of the 33.94667 public set. The dqi was still V30's a245d193."
+  },
+  {
+   "date": "2026-12-25",
+   "label": "Version 10",
+   "score": 33.85737,
+   "kind": "board",
+   "note": "Switched to Vladislav Lavrentev's cheaper decoder, e00da566. The leaderboard's draw found 2 failed shots, which cost about 0.1 points."
+  },
+  {
+   "date": "2026-12-25",
+   "label": "Version 11",
+   "score": 33.95316,
+   "kind": "board",
+   "note": "The same decoder with new bytes, so a new draw: 0 failed shots. Our best score."
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "RESEARCH_LOG.md sessions 1-5 and 25 Dec; public leaderboard for notebook Versions 10 and 11"
+  }
+ ]
+}

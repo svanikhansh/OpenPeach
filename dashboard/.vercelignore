@@ -1,3 +1,4 @@
 .env*
 .vercel
 .gitignore
+.DS_Store

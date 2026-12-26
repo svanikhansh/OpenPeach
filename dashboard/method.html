@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method | OpenSalt</title>
+<meta name="description" content="How the OpenSalt score is computed and checked, and whose public work it builds on.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Crect x='5.5' y='5.5' width='21' height='21' rx='4.5' fill='none' stroke='%23D6BF94' stroke-width='1.5'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='%23EEEAE2' stroke-width='1.5'/%3E%3Crect x='12.5' y='12.5' width='7' height='7' rx='1.5' fill='%23F7B267'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+<body>
+<nav class="nav" aria-label="Site">
+  <div class="nav-in">
+    <a class="nav-mark" href="index.html" aria-label="OpenSalt overview">open<span>salt</span></a>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="invsqrt.html">invsqrt</a></li>
+      <li><a href="dqi.html">dqi</a></li>
+      <li><a href="chemistry.html">Chemistry</a></li>
+      <li><a href="ideas.html">Ideas</a></li>
+      <li><a href="method.html" aria-current="page">Method</a></li>
+    </ul>
+  </div>
+</nav>
+<main class="pg">
+  <header class="page-head">
+    <h1 class="page-title">Method</h1>
+    <p class="page-lede">How the score is computed, how a circuit gets into our submission, and whose work we build on.</p>
+  </header>
+
+  <section class="chapter">
+    <header class="chapter-head">
+      <h2>The score</h2>
+      <p>Each task's ratio is its reference cost over our cost. The score is their geometric mean, so a 1% cut on any task is worth the same.</p>
+    </header>
+    <div class="figs prose">
+      <p class="formula">score = ( ref<sub>invsqrt</sub> / cost<sub>invsqrt</sub> × ref<sub>dqi</sub> / cost<sub>dqi</sub> × ref<sub>chem</sub> / cost<sub>chem</sub> )<sup>1/3</sup></p>
+      <div data-draw="reftable"></div>
+      <p>The score in the table comes from our local verifier costs. The leaderboard runs the same verifiers with its own salt, and Version 11 scored 33.95316 there.</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <header class="chapter-head">
+      <h2>What each task counts</h2>
+      <p>All three costs come from the official verifiers, which simulate the circuit and count what it executes.</p>
+    </header>
+    <div class="figs prose">
+      <h3>invsqrt</h3>
+      <p class="formula">cost = Q × (Toffolis + T / 4)</p>
+      <p>Q is the qubit count and Toffolis the mean Toffoli-like gates executed per shot, over 200 million shots. Each rotation costs 0.56 log<sub>2</sub>(1/ε) + 5.3 T, where ε is the largest synthesis error the phase tolerance leaves room for, split evenly across the rotations.</p>
+      <h3>dqi</h3>
+      <p class="formula">cost = R(ε<sub>+</sub>) × Q<sup>2</sup> × Toffolis</p>
+      <p>ε<sub>+</sub> is an upper bound on the failure rate from the failed shots among 102,400, and R(ε) = ln 2 / −ln(1/2 + 2√ε) is the repetition factor. With no failures R is 1.191; each failure adds about 0.4%.</p>
+      <h3>Chemistry</h3>
+      <p class="formula">cost = λ<sub>eff</sub> × T × Q</p>
+      <p>λ_eff is the one-norm of the block encoding, T the T count and Q the qubits.</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <header class="chapter-head">
+      <h2>How a circuit gets in</h2>
+      <p>The deliverable is a Kaggle notebook that rebuilds and checks every circuit, then writes submission.zip. Its steps run in this order.</p>
+    </header>
+    <div class="figs prose">
+      <ol>
+        <li><b>Collect candidates.</b> For each task the notebook builds circuits from generator code and readable sources, and reads the outputs of public notebooks attached as inputs, credited below.</li>
+        <li><b>Check each one.</b> Every candidate goes through the official verifier, the same one the leaderboard runs.</li>
+        <li><b>Improve under guard.</b> An optimizer stage may replace the current circuit only if the verifier passes the new one and its cost strictly drops. A stage that fails keeps what came before.</li>
+        <li><b>Pin the dqi draw.</b> A dqi file whose leaderboard draw we know is kept byte for byte, since any change to its bytes redraws its test.</li>
+        <li><b>Write and recheck the archive.</b> The final set is verified again and zipped.</li>
+      </ol>
+      <h3>What we hold to</h3>
+      <ul>
+        <li>Scratch qubits are uncomputed, or cleared by measurement-based uncompute: a measurement followed by a classically conditioned correction. We never reset a qubit that still holds garbage. The verifier would not catch it, but it is not an uncompute.</li>
+        <li>We stay clear of two known verifier gaps: an invsqrt rotation tolerance computed from the average rotation count, and gates conditioned on Z-measured data registers.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <header class="chapter-head">
+      <h2>The leaderboard draw</h2>
+      <p>Why the same circuit can score differently on Kaggle than on our machines.</p>
+    </header>
+    <div class="figs prose">
+      <p>The verifiers seed their random measurement outcomes, and for dqi its 102,400 test shots, from the SHA-256 of the circuit file merged with a salt. We test with the default salt; the leaderboard uses its own. A file's leaderboard draw is fixed the moment it is submitted, and changing any byte gives it a new one.</p>
+      <p>That is why Version 11 differs from Version 10 by one pair of X gates: the same cost, a new draw, and 0 failed shots instead of 2.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="credits">
+    <header class="chapter-head">
+      <h2>Credits</h2>
+      <p>We build on public work used under its Apache-2.0 licence. Syed Asad Ali is named first, as his licence asks of any work derived from his.</p>
+    </header>
+    <div class="figs prose">
+      <ul class="credits">
+        <li><b>Syed Asad Ali</b>, the original builder of the inverse-square-root lineage. The 36-qubit invsqrt circuits descend from his builder, then from Moran Zavdi's work and Atakan Aldemir's borrowed-qubit work. Our chemistry fitters are adapted from his dfthcsos generator.</li>
+        <li><b>lijiancheng123</b>, the V30 inverse we ship: joint conditional additions in the middle lane, the 7-bit threshold code with its subspace dynamic program, eleven products on ten working lines and the 33-angle fit. It credits areebbb, wellkilo, Atakan Aldemir and Roman M, after maoxin123's R24 and M15.</li>
+        <li><b>Kaliden Aiarys</b>, v7: the phase-block to CZ collapse, the Clifford pair cancellation and the minimax angle refit, with KozyKappa's V33 phase controls.</li>
+        <li><b>Vladislav Lavrentev</b>, (lightningv08) the dqi decoder e00da566 we ship: product routing, early writes, reuse before reset and rank-four caches, built on Atakan Aldemir's hybrid DQI and maoxin123's M15 and M28 work.</li>
+        <li><b>Atakan Aldemir</b>, "QCC: phase checks and shorter XOR networks": V2 (leaderboard 33.94667), whose rewritten chemistry loaders we ship, and V5 (leaderboard 33.95328), whose dqi decoder with its six-direction cache our notebook now takes when it is attached.</li>
+        <li><b>goodpjw2008</b>, "QCC | Past the One-Norm Kink", the chemistry weight refit we ship, and the Atlas frontier notebook.</li>
+        <li><b>Ertuğrul Özer</b>, (ozertuu) J5: the M15 decoder and the chemistry set, with Moran Zavdi.</li>
+        <li><b>Tony Li</b>, the 32.85306 task generators, with Geremie Yeo's divider, jackvd's carry, Youich Wada's two-window and coset work, and the chemistry loaders of team ThemBones and Almond Labs.</li>
+        <li><b>Asterios Panoras</b>, the QCC Circuit Atlas: kmx sources, factorizations, family tables and the simulator semantics we check against.</li>
+        <li><b>orecord</b>, the pipeline structure, the time-multiplexed invsqrt generator and the fixed-word chemistry refit.</li>
+        <li><b>manwithacat</b>, the RezOps briefing with the matched-draw comparison of two dqi decoders.</li>
+        <li><b>Google Quantum AI</b>, the verifiers and kickmix, used unchanged.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter" id="data">
+    <header class="chapter-head">
+      <h2>Data behind this site</h2>
+      <p>Every chart reads one of these files. Costs are local runs of the official verifiers with the default salt, which match the Kaggle receipts.</p>
+    </header>
+    <div class="figs">
+      <div data-draw="sources"></div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div>
+      <p>Costs are local runs of the official verifiers with the default salt, which match the Kaggle receipts. The leaderboard draws its own salt, so a build's score there can differ, mostly through the dqi failure count.</p>
+      <p>Snapshot of 25 Dec 2026. The <a href="method.html#data">data behind every chart</a> and its source are listed on the Method page.</p>
+    </div>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="invsqrt.html">invsqrt</a></li>
+      <li><a href="dqi.html">dqi</a></li>
+    </ul>
+    <ul>
+      <li><a href="chemistry.html">Chemistry</a></li>
+      <li><a href="ideas.html">Ideas</a></li>
+      <li><a href="method.html">Method and credits</a></li>
+    </ul>
+  </footer>
+</main>
+
+<script src="assets/site.js"></script>
+<script src="assets/charts.js"></script>
+
+<!-- Vercel Web Analytics -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

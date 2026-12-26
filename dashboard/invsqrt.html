@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>invsqrt | OpenSalt</title>
+<meta name="description" content="How the invsqrt circuit we ship spends its Toffolis, and how the public builds got there.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Crect x='5.5' y='5.5' width='21' height='21' rx='4.5' fill='none' stroke='%23D6BF94' stroke-width='1.5'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='%23EEEAE2' stroke-width='1.5'/%3E%3Crect x='12.5' y='12.5' width='7' height='7' rx='1.5' fill='%23F7B267'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+<body class="t-invsqrt">
+<nav class="nav" aria-label="Site">
+  <div class="nav-in">
+    <a class="nav-mark" href="index.html" aria-label="OpenSalt overview">open<span>salt</span></a>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="invsqrt.html" aria-current="page">invsqrt</a></li>
+      <li><a href="dqi.html">dqi</a></li>
+      <li><a href="chemistry.html">Chemistry</a></li>
+      <li><a href="ideas.html">Ideas</a></li>
+      <li><a href="method.html">Method</a></li>
+    </ul>
+  </div>
+</nav>
+<main class="pg">
+  <header class="page-head">
+    <h1 class="page-title">invsqrt</h1>
+    <p class="page-lede">invsqrt applies the phase e<sup>2πi/√x</sup> to every input x from 1 to 3,133,452 and must return its scratch qubits to zero. The verifier runs each x 64 times, 200 million shots in all. <b>Cost is qubits times Toffolis</b>, with each of the 33 rotations charged in T gates, four to a Toffoli.</p>
+    <dl class="keyfacts" data-draw="taskfacts" data-task="invsqrt"></dl>
+  </header>
+
+  <section class="wide">
+    <h2>The circuit we ship</h2>
+    <p class="sub">V30, op 0 to op 33,447, shaded by Toffolis per shot in each stretch of ops. The bracket marks the 33 rotations. Hover a stretch for what it spends.</p>
+    <div class="chart" data-draw="invstrip"></div>
+  </section>
+
+  <section class="chapter">
+    <header class="chapter-head">
+      <h2>How the leaders gained</h2>
+      <p>Four generations of the public invsqrt circuit, profiled the same way. The gains came from rewriting whole blocks, not from tuning single gates.</p>
+      <p>Each column is a class of gates, by the share of inputs a gate acts on. <b>V30 still spends 36 Toffolis per shot on gates that serve only x ≤ 4,095</b>, one input in 765.</p>
+    </header>
+    <div class="figs">
+      <figure class="fig">
+        <h3>Toffolis per shot by how many inputs a gate serves</h3>
+        <p class="sub">Each cell is one build's Toffolis per shot in one class of gates. Shade is the difference from V30: sunset where a build spends more, blue where it spends less.</p>
+        <div class="chart" data-draw="lineage"></div>
+      </figure>
+      <figure class="fig">
+        <h3>The V30 line, step by step</h3>
+        <p class="sub">invsqrt cost at each public step from R24 to V30. Hover a step for what changed.</p>
+        <div class="chart" data-draw="steps"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <header class="chapter-head">
+      <h2>Where V30 still spends</h2>
+      <p>Gates that act on 4,095 inputs or fewer cost 36.0 Toffolis per shot, 2.6% of the circuit, for 0.13% of the inputs.</p>
+      <p>The six Toffolis that serve only x = 1, 2 and 3 would be worth about 0.04 points. Two ways to remove them are ruled out; a rewrite that handles those inputs first is still open.</p>
+    </header>
+    <div class="figs">
+      <figure class="fig">
+        <h3>Toffolis that serve only small inputs</h3>
+        <p class="sub">The 36.0 Toffolis per shot in gates that act on 4,095 inputs or fewer, by block. Area is Toffolis per shot; sunset marks the blocks that serve the fewest inputs.</p>
+        <div class="chart" data-draw="treemap"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <header class="chapter-head">
+      <h2>Ideas for invsqrt</h2>
+      <p>Every invsqrt idea we tested, open leads first. Most were ruled out by an exact count rather than a hunch. The <a href="ideas.html">idea log</a> covers all three tasks.</p>
+    </header>
+    <div class="figs">
+      <div data-draw="taskideas" data-task="invsqrt"></div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div>
+      <p>Costs are local runs of the official verifiers with the default salt, which match the Kaggle receipts. The leaderboard draws its own salt, so a build's score there can differ, mostly through the dqi failure count.</p>
+      <p>Snapshot of 25 Dec 2026. The <a href="method.html#data">data behind every chart</a> and its source are listed on the Method page.</p>
+    </div>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="invsqrt.html">invsqrt</a></li>
+      <li><a href="dqi.html">dqi</a></li>
+    </ul>
+    <ul>
+      <li><a href="chemistry.html">Chemistry</a></li>
+      <li><a href="ideas.html">Ideas</a></li>
+      <li><a href="method.html">Method and credits</a></li>
+    </ul>
+  </footer>
+</main>
+
+<script src="assets/site.js"></script>
+<script src="assets/charts.js"></script>
+
+<!-- Vercel Web Analytics -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+ "rows": [
+  {
+   "label": "Forward",
+   "a": 112250000,
+   "b": 124000000,
+   "toffolis": 126349
+  },
+  {
+   "label": "Scan",
+   "a": 124000000,
+   "b": 148250000,
+   "toffolis": 43439
+  },
+  {
+   "label": "Reverse",
+   "a": 148250000,
+   "b": 171827841,
+   "toffolis": 145611
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "stage cuts from the gate patterns of e00da566 (forward, scan, reverse)"
+  }
+ ]
+}
